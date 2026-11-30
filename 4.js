@@ -376,23 +376,23 @@ schedule(step);
 schedule(step);
 });
 window.addEventListener('DOMContentLoaded',()=>{
-function populateDropdownObj(selectId,dataObj,nameIdx1,nameIdx2){
+function populateDropdownObj(selectId,dataObj,nameIdx2){
 let selectElement=byId(selectId);
 if(!selectElement)return;
 Object.keys(dataObj).forEach(key=>{
 let item=dataObj[key];
 let option=document.createElement("option");
 option.value=key;
-option.text=`${item[nameIdx1]} ${item[nameIdx2]}`;
+option.text=`${item[0]} ${item[nameIdx2]}`;
 selectElement.appendChild(option);
 });
 }
 MAP_RANK.forEach(r=>{const h=hex2(r),d=r===0xDD;byId('rank').add(new Option(h,'0x'+h,d,d));byId('mrt_inRank').add(new Option(h,h,d,d));});
-populateDropdownObj('cond_prefix',PREFIX_NAMES,0,1);
-populateDropdownObj('cond_suffix',SUFFIX_NAMES,0,1);
-populateDropdownObj('cond_locale',LOCALE_NAMES,0,1);
-populateDropdownObj('cond_env',ENV_NAMES,0,1);
-populateDropdownObj('cond_boss',BOSS_NAMES,0,2);
+populateDropdownObj('cond_prefix',PREFIX_NAMES,1);
+populateDropdownObj('cond_suffix',SUFFIX_NAMES,1);
+populateDropdownObj('cond_locale',LOCALE_NAMES,1);
+populateDropdownObj('cond_env',ENV_NAMES,1);
+populateDropdownObj('cond_boss',BOSS_NAMES,2);
 const boxRow=document.querySelector('.chest-count-row');
 for(let r=10;r>=1;r--)boxRow.insertAdjacentHTML('beforeend',`<label>${CHEST_RANK[r]} <input type="number" id="cond_box_${CHEST_RANK[r]}" min="0" max="40" class="cbox-in"></label>`);
 const anomOpts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}" data-i18n="${v.i18n}"></option>`).join('');
@@ -827,7 +827,7 @@ if(mrtCustomHL1Item)MRT_HL[mrtCustomHL1Item]=MRT_CUSTOM_HL1;
 if(mrtCustomHL2Item)MRT_HL[mrtCustomHL2Item]=MRT_CUSTOM_HL2;
 mrtRenderRows();
 }
-window.addEventListener('resize',()=>{if(byId('marathonModal').classList.contains('open'))mrtResizeMain();});
+window.addEventListener('resize',()=>{const modal=byId('marathonModal');if(modal&&modal.classList.contains('open'))mrtResizeMain();});
 const DW_L={
 TW:{
 name:md=>md.jp,mainFmt:md=>`${md.jp} (${md.en})`,
@@ -872,7 +872,6 @@ nomon:'この地形×FloorMRでは選択可能なモンスターがいません�
 const DW_CLSC={cr:'#f88',ct:'#39C5BB',cy:'#ffd700',cp:'#c8c',ck:'#cc8'};
 const _dwSel={TW:0,EN:0,JP:0};
 const _dwTmr={};
-function dwSupPool(envType,floorMR){return getEncounterSupportPool(envType,floorMR).supportPool.map(s=>s.hex);}
 function dwInit(){
 ['TW','EN','JP'].forEach((L,li)=>{
 const patSel=byId('dw_pat_'+L);
@@ -898,19 +897,6 @@ const monSel=$('dw_mon');
 monSel.innerHTML='';
 const spawnList=getSpawnList(envType,floorMR);
 if(spawnList.length)appendSpawnMonsterOptions(monSel,spawnList,X.mainFmt);
-const pool=dwSupPool(envType,floorMR);
-['dw_sup1','dw_sup2'].forEach(id=>{
-const sel=$(id);
-if(!sel)return;
-sel.innerHTML='<option value="">—</option>';
-for(const hx of pool){
-const md=MONSTER_DB[hx];
-const opt=document.createElement('option');
-opt.value=hx;
-opt.textContent=md?X.name(md):hx;
-sel.appendChild(opt);
-}
-});
 dwRender(L);
 }
 function dwChanged(L){_dwSel[L]=0;dwRender(L);}
@@ -922,11 +908,13 @@ const out=$('dw_out');
 if(!out)return;
 const X=DW_L[L];
 const monHex=$('dw_mon').value;
-if(!monHex){out.innerHTML=`<span style="color:#888;font-size:11px">${X.nomon}</span>`;return;}
 const nameOf=hx=>{const md=MONSTER_DB[hx];return md?X.name(md):'?';};
+const envType=parseInt($('dw_env').value,10),floorMR=parseInt($('dw_mr').value,10);
+const sup=fillSupportSelects([$('dw_sup1'),$('dw_sup2')],getEncounterModel(envType,floorMR,monHex),envType,floorMR,nameOf,true);
+if(!monHex){out.innerHTML=`<span style="color:#888;font-size:11px">${X.nomon}</span>`;return;}
 const groups=[{name:nameOf(monHex),color:'#fff',tag:X.tag[0]}];
-const s1=$('dw_sup1').value;
-const s2=$('dw_sup2').value;
+const s1=sup&&$('dw_sup1').value;
+const s2=sup&&$('dw_sup2').value;
 if(s1)groups.push({name:nameOf(s1),color:'#a8f',tag:X.tag[1]});
 if(s2)groups.push({name:nameOf(s2),color:'#8cf',tag:X.tag[2]});
 const n=groups.length;
@@ -942,11 +930,10 @@ if(!/^[0-9A-Fa-f]{1,4}$/.test(seedStr)){
 scanHtml=`<div style="color:#f66;font-size:11px;margin-bottom:4px">${X.bad}</div>`;
 }else{
 const seed=parseInt(seedStr,16)>>>0;
-const rr=parseInt($('dw_rr').value,10);
-const nr=parseInt($('dw_nr').value,10);
+const{rare,norm}=dropRarities([monHex,s1,s2].filter(Boolean));
 const lv=Math.min(99,Math.max(1,parseInt($('dw_lv').value,10)||99));
 const tLvs=[lv,lv,lv,lv];
-const evidence=scanDropPatternStarts(seed,patKey,buildDropSlots(n,rr,nr,tLvs),38,2037,60);
+const evidence=scanDropPatternStarts(seed,patKey,buildDropSlots(n,rare,norm,tLvs),38,2037,60);
 const matches=evidence.map(item=>item.start);
 if(!matches.length){
 scanHtml=`<div style="color:#f80;font-size:11px;margin-bottom:4px">${X.nf}</div>`;
@@ -1069,3 +1056,158 @@ alert(A07+error.message);
 console.error("匯出錯誤詳細資訊：",error);
 }
 }
+window.addEventListener('DOMContentLoaded',()=>{
+const{userAgent,platform,maxTouchPoints}=navigator;
+const appleTouch=/iPhone|iPad|iPod/.test(userAgent)||(platform==='MacIntel'&&maxTouchPoints>1);
+if(!appleTouch&&!/Android/.test(userAgent))return;
+const fields='input[type="number"],#seed,#si_seed,#mrt_inSeed,#fq_seed,#fq_fq,#cond_location,#cond_seed_min,#cond_seed_max,input[id^="dw_seed_"]';
+const keypadFields=new Set();
+for(const field of document.querySelectorAll(fields)){
+if(field.readOnly)continue;
+field.setAttribute('inputmode','none');
+if(appleTouch)field.readOnly=true;
+keypadFields.add(field);
+}
+const keypadFreePercent=37.5;
+const style=document.createElement('style');
+style.textContent=`
+${fields}{touch-action:manipulation}
+#mobileKeypad{position:fixed;z-index:10002;transform:translate(-50%,-100%);max-width:324px;height:308px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));grid-gap:4px;padding:7px;background:#111128;border:1px solid #4a4a8a;border-radius:8px;box-shadow:0 4px 16px #0009;touch-action:manipulation}
+#mobileKeypad[hidden],#mobileKeypad[data-mode="number"] [data-hex]{display:none}
+#mobileKeypad[data-mode="number"]{height:204px;grid-template-rows:repeat(4,minmax(0,1fr))}
+html[data-keypad="page"] body{padding-bottom:var(--keypad-inset)}
+html[data-keypad="modal"] .modal-overlay[data-keypad]{flex-direction:column;padding:var(--keypad-inset)}
+html[data-keypad="modal"] .modal-overlay[data-keypad]>div{min-height:0}
+#mobileKeypad button{min-height:0;border:1px solid #4a4a8a;border-radius:4px;background:#224;color:#eee;font:700 18px monospace;cursor:pointer}
+#mobileKeypad [data-hex]{color:#fa0}
+#mobileKeypad button[value="Enter"]{color:#0ff;border-color:#088}
+#mobileKeypad button:active{background:#345}
+`;
+document.head.appendChild(style);
+const keypad=document.createElement('div');
+keypad.id='mobileKeypad';
+keypad.hidden=true;
+keypad.setAttribute('role','group');
+keypad.innerHTML=Array.from('DEFABC7894561230',key=>`<button type="button" value="${key}"${/[A-F]/.test(key)?' data-hex':''}>${key}</button>`).join('')
++'<button type="button" value="Enter">↵</button><button type="button" value="Backspace">⌫</button>';
+document.body.appendChild(keypad);
+const numberName=T('Numeric keypad','數字鍵盤','数字キーパッド');
+const hexName=T('Hexadecimal keypad','十六進位鍵盤','16進数キーパッド');
+const backspaceName=T('Backspace','退格','後退');
+const enterName=T('Enter','確認','確定');
+const viewport=window.visualViewport;
+const root=document.documentElement;
+let input=null,modal=null,initialValue='',keypadEdited=false,replaceNumber=false;
+const placeKeypad=event=>{
+if(!input)return;
+const width=viewport?viewport.width:innerWidth;
+const height=viewport?viewport.height:innerHeight;
+const left=viewport?viewport.offsetLeft:0;
+const top=viewport?viewport.offsetTop:0;
+const panning=event&&event.type==='scroll';
+keypad.style.left=(left+width/2)+'px';
+keypad.style.top=(top+height-8)+'px';
+keypad.style.width=(width-16)+'px';
+keypad.style.maxHeight=(height*(1-keypadFreePercent/100))+'px';
+if(!root.dataset.keypad||(panning&&!modal))return;
+const bottom=keypad.getBoundingClientRect().top-8;
+if(modal){
+const rect=modal.getBoundingClientRect();
+const insets=[top-rect.top,rect.right-left-width,rect.bottom-bottom,left-rect.left];
+root.style.setProperty('--keypad-inset',insets.map(n=>Math.max(0,n)+'px').join(' '));
+if(!panning)input.scrollIntoView({block:'nearest',inline:'nearest'});
+}else{
+root.style.setProperty('--keypad-inset',Math.max(0,innerHeight-bottom)+'px');
+const overlap=input.getBoundingClientRect().bottom-bottom;
+if(overlap>0)window.scrollBy(0,Math.ceil(overlap));
+}
+};
+window.addEventListener('resize',placeKeypad);
+if(viewport){
+viewport.addEventListener('resize',placeKeypad);
+viewport.addEventListener('scroll',placeKeypad);
+}
+document.addEventListener('mousedown',event=>{
+const field=event.target;
+if(event.button!==0||!keypadFields.has(field)||document.activeElement===field)return;
+field.focus({preventScroll:true});
+if(document.activeElement===field)event.preventDefault();
+});
+document.addEventListener('focusin',event=>{
+const field=event.target;
+if(field===input||!keypadFields.has(field))return;
+const nextModal=field.closest('.modal-overlay');
+if(modal&&modal!==nextModal)delete modal.dataset.keypad;
+modal=nextModal;
+if(modal)modal.dataset.keypad='';
+root.dataset.keypad=modal?'modal':'page';
+input=field;
+initialValue=field.value;
+keypadEdited=false;
+replaceNumber=field.type==='number';
+if(replaceNumber)keypad.dataset.mode='number';
+else keypad.dataset.mode='hex';
+keypad.setAttribute('aria-label',replaceNumber?numberName:hexName);
+keypad.querySelector('[value="Backspace"]').setAttribute('aria-label',backspaceName);
+keypad.querySelector('[value="Enter"]').setAttribute('aria-label',enterName);
+if(!replaceNumber)field.select();
+keypad.hidden=false;
+placeKeypad();
+});
+document.addEventListener('input',event=>{
+if(event.target===input)replaceNumber=false;
+});
+document.addEventListener('change',event=>{
+if(event.target===input)keypadEdited=false;
+},true);
+document.addEventListener('focusout',event=>{
+if(!input||event.relatedTarget===input||keypad.contains(event.relatedTarget))return;
+const field=input;
+input=null;
+keypad.hidden=true;
+requestAnimationFrame(()=>{
+if(input)return;
+if(modal)delete modal.dataset.keypad;
+modal=null;
+delete root.dataset.keypad;
+root.style.removeProperty('--keypad-inset');
+});
+if(keypadEdited&&field.value!==initialValue)field.dispatchEvent(new Event('change',{bubbles:true}));
+});
+document.addEventListener('keydown',event=>{
+if(input&&event.target===input&&(event.key==='Enter'||event.key==='Escape'))document.activeElement.blur();
+});
+keypad.addEventListener('mousedown',event=>event.preventDefault());
+const pressKey=event=>{
+if(!input||!(event.target instanceof HTMLButtonElement))return;
+if(event.type==='touchstart'){
+if(!event.cancelable||event.touches.length!==1)return;
+event.preventDefault();
+}
+const key=event.target.value;
+if(key==='Enter'){
+input.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+return;
+}
+const previous=input.value;
+const backspace=key==='Backspace';
+if(input.type==='number'){
+if(!backspace&&!/^\d$/.test(key))return;
+const value=replaceNumber?'':previous;
+replaceNumber=false;
+input.value=backspace?value.slice(0,-1):value+key;
+}else{
+const end=input.selectionEnd;
+let start=input.selectionStart;
+if(backspace&&start===end)start=Math.max(0,start-1);
+else if(!backspace&&previous.length-(end-start)>=input.maxLength)return;
+input.setRangeText(backspace?'':key,start,end,'end');
+}
+if(input.value!==previous){
+keypadEdited=true;
+input.dispatchEvent(new Event('input',{bubbles:true}));
+}
+};
+keypad.addEventListener('touchstart',pressKey,{passive:false});
+keypad.addEventListener('click',pressKey);
+});

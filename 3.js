@@ -272,7 +272,8 @@ worker.postMessage(spec&&spec===worker.solverSpec?{...t.msg,spec:null}:t.msg);
 worker.solverSpec=spec;
 }
 }
-const SOLVER_DONE_TYPES=new Set(['solveDone','solveKmcShardDone','solveKillAllShardDone']);
+const solverIdleWorkers=(except,taken)=>Math.max(0,(_dq9Pool?_dq9Pool.idle.filter(w=>w!==except).length:0)-_siSolveQueue.length-(taken||0));
+const SOLVER_DONE_TYPES=new Set(['solveDone','solveKmcShardDone','solveKillAllShardDone','solveProveDone']);
 function handleSolveMessage(workerIdx,m){
 const t=_siSolveBusy.get(workerIdx);
 if(!t||m.solveId!==t.solveId)return;
@@ -343,6 +344,43 @@ const ensureCurrent=()=>{
 if(operation.cancelled||operation.gen!==_siSolveGen||_solverResultPending.get(cacheKey)!==operation)
 throw operation.error||makeSolverCancellationError('Solver generation changed');
 };
+const proving={owner:new Map(),pending:new Map(),done:new Map(),next:0,shut:new Map()};
+const shutLog=ctx=>solverMapEntry(proving.shut,ctx,()=>({log:[],sent:new Map()}));
+const shutFor=(ctx,w)=>{const s=shutLog(ctx),out=[];for(let i=s.sent.get(w)||0;i<s.log.length;i++)if(s.log[i][0]!==w)out.push(...s.log[i][1]);s.sent.set(w,s.log.length);return out;};
+const proofs=async(msg,result)=>{
+const chain=solverMapEntry(operation.chains||(operation.chains=new Map()),msg.proveKey,()=>[]);
+if(!chain.includes(msg))chain.push(msg);
+while(result.needsProofs){
+for(const[ctx,events]of result.learned||[])shutLog(ctx).log.push([result.worker,events]);
+const idle=pool.idle.indexOf(result.worker)<0?pool.idle.concat(result.worker):pool.idle.slice(),fresh=[];
+for(const t of result.needsProofs)if(!proving.done.has(t.id)&&!proving.pending.has(t.id)){
+const k=t.ctx+'\x1e'+t.key;let w=proving.owner.get(k);
+if(w===undefined)proving.owner.set(k,w=idle[proving.next++%idle.length]);
+fresh.push([t,w]);
+}
+for(let i=fresh.length-1;i>=0;i--){
+const[t,w]=fresh[i];
+t.shut=shutFor(t.ctx,w);
+const p=queueSolverWorkerMessage(Object.assign({},common,{type:'solveProve',task:t}),true,operation,w).then(r=>{proving.pending.delete(t.id);const learned=r.result.learned;delete r.result.learned;proving.done.set(t.id,r.result);if(learned.length)shutLog(t.ctx).log.push([w,learned]);});
+p.catch(()=>{});proving.pending.set(t.id,p);
+}
+const first=result.needsProofs[0].id;
+if(result.waitAll)await Promise.all(result.needsProofs.map(t=>proving.pending.get(t.id)));
+else if(!proving.done.has(first))await proving.pending.get(first);
+ensureCurrent();
+const delivered=[...proving.done.values()];proving.done.clear();
+const rerun=Object.assign({},common,{type:'solve',rerun:true,proveKey:msg.proveKey,proofs:delivered,proveIdle:solverIdleWorkers(result.worker),shut:[...proving.shut.keys()].map(ctx=>[ctx,shutFor(ctx,result.worker)]).filter(x=>x[1].length)});
+result=await queueSolverWorkerMessage(rerun,true,operation,result.worker).catch(err=>{
+if(!/proof run lost/.test(err&&err.message))throw err;
+ensureCurrent();
+return queueSolverWorkerMessage(Object.assign(rerun,{restore:chain}),true,operation,result.worker);
+});
+ensureCurrent();
+}
+for(const task of _siSolveQueue)if(task.owner===operation&&task.msg.type==='solveProve')proving.pending.delete(task.msg.task.id);
+solverRejectQueued(makeSolverCancellationError('Solver proofs settled'),task=>task.owner!==operation||task.msg.type!=='solveProve');
+return result;
+};
 const round2=async(msg,result)=>{
 while(result.needsKillAll&&result.resumeKey){
 const first=result.needsKillAll==='r1',kmc=!first&&!!msg.prebuiltKmc,r2=await buildStage(kmc?'kmc':'killAll',result.needsKillAll),r1=first?{}:(kmc?msg.prebuiltKmc:msg.prebuiltKillAll)||{};
@@ -350,6 +388,7 @@ msg=Object.assign({},msg,{resume:result.resumeKey,resumeKey:result.resumeKey,rou
 [kmc?'prebuiltKmc':'prebuiltKillAll']:r2?Object.assign({},r1,r2,{incomplete:!!(r1.incomplete||r2.incomplete),limited:!!(r1.limited||r2.limited)}):kmc?r1:null});
 result=await queueSolverWorkerMessage(msg,true,operation,result.worker);
 ensureCurrent();
+result=await proofs(msg,result);
 }
 return result;
 };
@@ -359,18 +398,24 @@ const msg=Object.assign({},common,{type:'solve',render,idBase,bucketBase,incompl
 const sig=JSON.stringify([extra||{},searchIncomplete,searchLimited]),resume=work&&work.stopped&&work.stopped.sig===sig?work.stopped:null;
 let result=work&&work.replies.get(sig);
 if(!result){
-if(resume)msg.resume=resume.key;
-else if(operation.owner==='probe')Object.assign(msg,{verdict:true,resumeKey:cacheKey+'#'+(++_siSolveSeq)});
+if(resume){Object.assign(msg,{resume:resume.key,proveKey:resume.proveKey,proveWidth:resume.proveWidth});if(resume.chain)(operation.chains||(operation.chains=new Map())).set(resume.proveKey,resume.chain.slice());if(resume.owners)for(const[k,w]of resume.owners)proving.owner.set(k,w);}
+else{
+if(operation.owner==='probe')Object.assign(msg,{verdict:true,resumeKey:cacheKey+'#'+(++_siSolveSeq)});
+if(pool.workers.length>1&&!options.useStats)Object.assign(msg,{proveKey:cacheKey+'#p'+(++_siSolveSeq),proveWidth:pool.workers.length*2});
+}
+if(msg.proveKey){(operation.proveKeys||(operation.proveKeys=new Set())).add(msg.proveKey);msg.proveIdle=solverIdleWorkers(-1,1);}
 result=await queueSolverWorkerMessage(msg,true,operation,resume?resume.worker:undefined);
 ensureCurrent();
+result=await proofs(msg,result);
 result=await round2(msg,result);
 if(result.verdictOnly&&operation.owner!=='probe'){
 const take=Object.assign({},msg,{verdict:false,resume:msg.resumeKey});
 result=await queueSolverWorkerMessage(take,true,operation,result.worker);
 ensureCurrent();
+result=await proofs(take,result);
 result=await round2(take,result);
 }
-if(result.verdictOnly)operation.stopped={sig,key:msg.resumeKey,worker:result.worker};
+if(result.verdictOnly)operation.stopped={sig,key:msg.resumeKey,worker:result.worker,proveKey:msg.proveKey,proveWidth:msg.proveWidth,chain:operation.chains&&operation.chains.get(msg.proveKey),owners:proving.owner};
 else operation.replies.set(sig,result);
 }
 (searchIncomplete||(searchIncomplete=!!result.incomplete));
@@ -416,6 +461,7 @@ probeWork.set(cacheKey,{stages:operation.stages,replies:operation.replies,stoppe
 solverTrimCache(probeWork,SOLVER_RESULT_CACHE_MAX);
 return{result,idBase:idBase||0,bucketBase:bucketBase||0};
 }
+if(operation.proveKeys)for(const key of operation.proveKeys)broadcastToPool({type:'solveProveDrop',key});
 if(!options.blockFallback&&result&&result.solvable===false&&!result.incomplete&&solverFieldBlock(render.monGroups.filter(g=>g.count>0).map(g=>g.hex))>0){
 result.needsBlockFallback=true;
 result.blockStages=operation.stages;
@@ -996,7 +1042,7 @@ const searchOnlyWithD=byId('searchOnlyWithD').checked;
 executeSharedSearch({
 conds,
 btnId:'searchBtnSpecific',
-btnText:'🎯 Search',
+btnText:'Search',
 emptyRankMsg:B07,
 sortTopN:isMaxTile?undefined:((mode==='floor'&&!useDepth2)?Infinity:50),
 sortDesc:slowest||(isMaxTile&&metricType!=='mintile'),
@@ -1223,11 +1269,8 @@ function Box3Search(){
 const m=qlMode();
 if(m==='9A'||m==='5A'){alert(A05);return;}
 const targetValue=uiVal('searchItem');
-const supportedForBox3=['Ethereal stone','Lucida shard','Sainted soma','Hephaestus\' flame','Millionaire'];
-if(!supportedForBox3.includes(targetValue)){
-alert(A05);
-return;
-}
+const supportedForBox3=['Ethereal stone','Lucida shard','Orichalcum','Sainted soma','Hephaestus\' flame','Millionaire'];
+if(!supportedForBox3.includes(targetValue)){alert(A05);return;}
 ThirdChestSearch(targetValue==='Sainted soma');
 }
 function JFireSearch(qlSec){
@@ -1518,6 +1561,16 @@ patSel.options.add(new Option('----','none'));
 appendPatternOptions(patSel);
 }
 }
+function fillSupportSelects(sels,model,envType,floorMR,nameOf,empty){
+const alone=!!(model&&model.isAlone),pool=alone?null:(model||getEncounterSupportPool(envType,floorMR)).supportPool.map(s=>s.hex),vals=pool&&(empty?[''].concat(pool):pool);
+for(const sel of sels){
+if(!sel)continue;
+if(empty||alone)sel.disabled=alone;
+if(alone)sel.innerHTML='<option disabled selected>Alone</option>';
+else if(sel.options.length!==vals.length||vals.some((v,i)=>sel.options[i].value!==v)){sel.innerHTML='';for(const v of vals)sel.options.add(new Option(v?nameOf(v):'—',v));}
+}
+return pool;
+}
 function _addResult(resultsByT,T,effMon,desc,monGroups,killAllDesc,fleeDesc){
 const bucket=solverMapEntry(resultsByT,T,()=>({mixes:[],flee:[],nextOrder:0}));
 const order=bucket.nextOrder++;
@@ -1546,16 +1599,6 @@ const n=parseInt(uiVal('si_n'),10)||0;
 let groupSize=parseInt(uiVal('si_group_size'),10)||1;
 const supSel1=byId('si_sup1');
 const supSel2=byId('si_sup2');
-const supPool=[],byEnv=GROTTO_SUPPORT[envType];
-forEachPoolEntry(byEnv&&byEnv[floorMR]||[],e=>{if(!supPool.includes(e[0]))supPool.push(e[0]);});
-const supKey=envType+':'+floorMR;
-[supSel1,supSel2].forEach(sel=>{
-if(sel.dataset.poolKey!==supKey||sel.options.length!==supPool.length||supPool.some((hx,i)=>sel.options[i].value!==hx)){
-sel.innerHTML='';
-for(const hx of supPool){sel.options.add(new Option(getMonsterShieldName(hx),hx));}
-sel.dataset.poolKey=supKey;
-}
-});
 const tLvs=[parseInt(uiVal('si_t1'),10)||0,parseInt(uiVal('si_t2'),10)||0,parseInt(uiVal('si_t3'),10)||0,parseInt(uiVal('si_t4'),10)||0];
 const scanMax=parseInt(uiVal('si_scan_max'),10)||0;
 const targetTotalStep=parseInt(uiVal('si_target_step'),10)||35;
@@ -1563,6 +1606,7 @@ const pSelect=byId('si_pattern');
 const pTypeStr=pSelect.value;
 const pType=AT_PAT[pTypeStr]||0;
 if(!/^[0-9A-Fa-f]{1,4}$/.test(seedHex)){
+fillSupportSelects([supSel1,supSel2],null,envType,floorMR,getMonsterShieldName);
 _siDtlSignature=null;
 closeSolverBucket();
 byId('si_at_results').innerHTML='<div style="color:#f44;">'+C17+'</div>';
@@ -1573,26 +1617,19 @@ const N=atPopIndex(n);
 const{atN:atN_val,atN1:atN1_val}=getATPair(seed,N);
 const monId=getMonsterIdByAT(atN_val,envType,floorMR);
 const monName=getMonsterNameByAT(atN_val,envType,floorMR,monId);
-const _md=monId?MONSTER_DB[monId]:null;
 const encounterModel=getEncounterModel(envType,floorMR,monId);
-const _isAlone=!!(encounterModel==null?void 0:encounterModel.isAlone);
+const supPool=fillSupportSelects([supSel1,supSel2],encounterModel,envType,floorMR,getMonsterShieldName),_isAlone=!supPool;
 if(_isAlone)groupSize=1;
 const grpSel=byId('si_group_size');
 grpSel.disabled=_isAlone;
 if(_isAlone)grpSel.value='1';
-if(_isAlone){[supSel1,supSel2].forEach(s=>{s.innerHTML='<option disabled selected>Alone</option>';s.disabled=true;});}
-else{
+if(!_isAlone){
 if((supSel1.disabled=groupSize<=1))supSel1.value='';
 else if(!supSel1.value&&supPool.length)supSel1.value=supPool[0];
 if((supSel2.disabled=groupSize<=2))supSel2.value='';
 else if(!supSel2.value&&supPool.length)supSel2.value=supPool[0];
 }
-const _supId1=supSel1.value||null;
-const _supId2=supSel2.value||null;
-const _mdR=(md)=>md?md.d[3]:256;
-const _mdN=(md)=>md?md.d[1]:128;
-const rareRarity=groupSize>=2?[_mdR(_md),_mdR(_supId1?MONSTER_DB[_supId1]:_md),_mdR(_supId2?MONSTER_DB[_supId2]:_md)]:_mdR(_md);
-const normRarity=groupSize>=2?[_mdN(_md),_mdN(_supId1?MONSTER_DB[_supId1]:_md),_mdN(_supId2?MONSTER_DB[_supId2]:_md)]:_mdN(_md);
+const{rare:rareRarity,norm:normRarity}=dropRarities([monId,supSel1.value||monId,supSel2.value||monId]);
 const mapDeft=calcDeftness(atN1_val);
 const atContext=battleATContext(N,mapDeft,userDeft);
 const{canRound2}=atContext;
@@ -1692,7 +1729,7 @@ if(atDtlGen===_siDtlGen)updATDetail(new Map(atDtlProbes.map((t,i)=>[solverResult
 }
 const s_target=advanceATRng(seed,targetTotalStep);
 const atTarget_val=atFromRng(s_target);
-const _mainRR=Array.isArray(rareRarity)?rareRarity[0]:rareRarity;
+const _mainRR=rareRarity[0];
 const DropThreshold=dropATThreshold(_mainRR);
 let firstThiefLv=tLvs[0]>0?tLvs[0]:99;
 const ThiefThreshold=thiefATThreshold(_mainRR,firstThiefLv);

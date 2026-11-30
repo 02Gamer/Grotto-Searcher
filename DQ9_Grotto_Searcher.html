@@ -1437,16 +1437,16 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <p class=k47>もしあるフロアの面積が非常に大きく、白マスが多い場合になると：</p>
 <ul class=k2>
 <li>レイアウトデータが肥大化する</li>
-<li>全体データの大きさが「フロアデータ全般のメモリ上限」を超える</li>
+<li>全体データの大きさが「フロアデータ全般のメモリ領域の上限」を超える</li>
 <li>その結果、<strong>データ末端の「敵リスト」</strong>が<strong class=cf88>メモリに押し出されてしまう</strong></li>
 <li><strong class=cf88>その「押し出し」によって、出現可能なモンスターの種類が減少する</strong></li>
 <li>数種類減ったものを <strong class=cf8f>敵減</strong>、1 種類だけ残ったものを <strong class=cf8f>オンリー</strong>、全てが押し出されたものを <strong class=cf8f>敵無</strong> と呼ぶ</li>
 </ul>
 <h4 class=h1h4>派生バグ</h4>
 <ul class=k2>
-<li class=mb6><strong>トラップモンスター消失バグ</strong>：全てのフロアの「敵リスト」に<strong class=cf88>トラップモンスター (ひとくいばこ、ミミック、パンドラボックス)</strong> が存在するものの、マップ上には出現しない。<br>一般的に「敵リスト」の先頭にいるのはトラップモンスターだが、<code>はぐれメタル</code>等 8 種類のモンスターの順番はトラップモンスターよりも先である。その結果、はぐれメタルオンリーフロア、もしくは敵無フロアの場合、トラップモンスターが「出た瞬間に消滅する」という奇妙な現象が発生する。</li>
+<li class=mb6><strong>トラップモンスター消失バグ</strong>：全てのフロアの「敵リスト」に<strong class=cf88>トラップモンスター (ひとくいばこ、ミミック、パンドラボックス)</strong> が存在するものの、マップ上には出現しない。<br>一般的に「敵リスト」の先頭にいるのはトラップモンスターだが、<code>はぐれメタル</code>等 8 種類のモンスターは、順番がトラップモンスターよりも先であるため、はぐれメタルオンリーフロア、あるいは敵無フロアの場合、トラップモンスターが「出た瞬間に消滅する」という奇妙な現象が発生する。</li>
 <li class=mb6><strong>「くちぶえ」失敗バグ</strong>：戦士の「ゆうかん」スキル「くちぶえ」を使うとき、もし呼び出されるモンスターが「押し出されたモンスター」であれば、「しかし なにもおこらなかった！」という呼び出し判定の失敗が発生する。</li>
-<li class=mb6><strong>Flag0 マスと地図法：</strong>一部の大面積フロアでは、白マスが多すぎるため、「レイアウトデータ専用のメモリ上限」も超えてしまう。その結果、右下の白マスが「隣接辺の数が強制的にゼロとしてみなされる」状態になる (いわゆる Flag0 マス。この領域の白マスは、実際の隣接数にかかわらず全て対象となる)。<br>このマスの中にはモンスターが出現せず、外で湧いたモンスターも入ってこない (プレイヤーを追跡中の場合を除く)。しかし、Flag0 マスの中で「くちぶえ」を使うと、「押し出されないモンスター」を正常に呼び出すことができる上で、<strong class=h2k>戦闘に突入した後も AT が止まっている状態を維持する (普段では戦闘に突入すると AT が高速で進む)</strong>。 この特徴は「第 3 世代地図法」に利用され、宝の地図ダンジョン内のモンスターのアイテムドロップに活用されている。</li>
+<li class=mb6><strong>Flag0 マスと地図法：</strong>一部の大面積フロアでは、白マスが多すぎるため、「レイアウトデータ専用のメモリ上限」も超えてしまう。その結果、右下の白マスが「隣接辺の数が強制的にゼロとしてみなされる」状態になる (いわゆる Flag0 マス。この領域の白マスは、実際の隣接数にかかわらず全て対象となる)。<br>このマスの中にはモンスターが出現せず、外で湧いたモンスターも入ってこない (プレイヤーを追跡中の場合を除く)。しかし、Flag0 マスの中で「くちぶえ」を使うと、「押し出されないモンスター」を正常に呼び出すことができる上で、<strong class=h2k>戦闘に突入した後も AT が止まっている状態を維持する (普段では戦闘に突入すると AT が高速で進む)</strong>。この特徴は「第 3 世代地図法」に利用され、宝の地図ダンジョン内のモンスターのアイテムドロップに活用されている。</li>
 </ul>
 <h4 class=h1h4>dq9tmap101.exe の誤判定の歴史</h4>
 <p class=k48>　このメカニズムは <code>dq9tmap101.exe</code> の作者 43 氏に発見され、<strong class=cfff>ElistOfs (Enemy List Offsets)</strong> として命名された。しかし、当時の作者さんは <strong>Flag0</strong> の存在に気づいておらず、Flag0 マスを持つ全ての地図の ElistOfs 値を過大算出してしまった。その結果、<strong class=cfff>「オンリー や 敵減」を「敵無」として間違い判定するケースが大量に発生した</strong>。
@@ -1948,17 +1948,65 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <tr><td>先制判定</td><td>第 36+29n 步</td></tr>
 <tr><td>戰鬥起始 AT 步數</td><td>第 38/39/40/41+29n 步</td></tr>
 </table></li>
-<li>多人連線且每片 DQ9 卡帶都有 盜賊秘傳書 時，「湊 AT」可以湊「戰-2／戰-4／戰-6」而不影響 掉寶個數／掉寶內容<br><span style=color:#888>因程式碼維護難度高，本工具暫不支援「戰-2／戰-4／戰-6」的 招式組合計算，敬請諒解</span><br><table class=h1t>
+<li>多人連線且每片 DQ9 卡帶都有 盜賊秘傳書 時，「湊 AT」可以湊「戰-2／戰-4／戰-6」而不影響 掉寶個數／掉寶內容
+<br>原理: 把判定起始點往前移 2/4/6 步，犧牲前面的判定順序 使 AT 比移動起始點之前 更容易被湊出
+<br>更多相關知識 見下方「<a href=#det-ATorder-TW class=k1>掉寶判定流程</a>」
+<br><span style=color:#888>因程式碼維護難度高，本工具暫不支援「戰-2／戰-4／戰-6」的 招式組合計算，敬請諒解</span>
+<br><table class=h1t>
 <tr><td>Pattern</td><td>戰</td><td>戰-2</td><td>戰-4</td><td>戰-6</td></tr>
 <tr><td>具體湊多少 AT<br>(舉例)</td><td>17</td><td>15</td><td>13</td><td>11</td></tr>
 <tr><td>對應招式組合<br>(舉例)</td><td>マヒャデドス<br>(打1隻怪:17)</td><td>とうこん討ち⚔<br>(打1隻怪2下:15)</td><td>パワフルスロー<br>(打2隻怪各1下:13)</td><td>メラゾーマ<br>(打1隻怪:11)</td></tr>
-<tr><td>浪費頭幾個人<br>的盜賊書判定</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>浪費頭幾個人<br>的盜賊書判定</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
 </table></li>
 </ul>
-<p class=k47>注意：</p>
 </div>
 </details>
-<strong>　本工具的 AT 按鈕及 M 按鈕 均能搜尋您想要的 地圖 A：</strong>
+<details class="h1det">
+<summary>📖 地圖法 開發的歷史</summary>
+<div>
+<p class=k47>(以下人物省略敬稱)</p>
+<h4 class=h1h4>第 1 代地圖法</h4>
+<ul class=k8>
+<li>時期：2009 年末～2010 年初</li>
+<li>開發者：5ch「DQ9検証総合スレ」的住民</li>
+<li>內容：在大地圖上特定區域 使用 まさゆきの地図／臼倉地図 讓怪物 必掉種子</li>
+<li>評價：ちからのたね 良，ふしぎなきのみ・まりょくのたね 惡，其餘 普通</li>
+<li>經緯：詳見 5ch「DQ9検証総合スレ」</li>
+</ul>
+<h4 class=h1h4>第 2 代地圖法</h4>
+<ul class=k8>
+<li>時期：2012～2013 年</li>
+<li>開發者：ちゃづけ、としゅき 以及其他關係者</li>
+<li>內容：<br>① 在大地圖上特定區域 使用 特定地圖 讓怪物 必掉種子，掉率大致翻倍<br>② 在藏寶圖 讓特定金屬怪物 必定出現</li>
+<li>評價：<br>① ちからのたね 優，命のきのみ 大幅改善，ふしぎなきのみ 效果不佳，まりょくのたね 未被開發，其餘 一定程度改善<br>② B1F 必出金屬王 至今仍是最優練功手段之一，B13F 必出白金王 使不存在 ONLY 地圖的白金王 終於能成為 現實可行的 練功對象</li>
+<li>經緯：ちゃづけ 提供 AT 亂數的技術支援，としゅき 發現 連續 2 個掉落 等 Pattern 的實用化潛能 並將其實用化 (選擇地圖時，還專門考慮了如何用最簡單的攻擊手段)，以及發現<br>① 藏寶圖中 可以在 無敵 Zone 通過地圖法基本操作 必出指定怪物 (操作完畢後 角色往 指定方向走 遇敵)<br>②「先制」現象由「靈巧值」決定，且角色往 指定方向走 遇敵 進入戰鬥時，若角色身處敵怪後方 則 先制 所需靈巧值 -200</li></ul>
+<h4 class=h1h4>第 3 代地圖法</h4>
+<ul class=k8>
+<li>時期：2025 年初</li>
+<li>開發者：TKG 以及其他關係者</li>
+<li>內容：在擁有 Flag0 區域 的 敵減地圖 使用 特定地圖 讓怪物 必掉有價值物品</li>
+<li>評價：まりょくのたね 優，金策 優，スライムのかんむり 及其他物品 良～普通，スキルのたね 敵減地圖未發現</li>
+<li>經緯：TKG 發現被 dq9tmap101.exe 誤判為 無無無 的 <a href=?id=C95FB1 target=_blank>呪われし花の火口Lv50</a> B13F 右下的 敵無區域 (後來被 TKG 命名為 Flag0 區域) 中，使用「くちぶえ」召喚怪物進入戰鬥時 AT 停止跑動 (一般情況下 藏寶圖中發生戰鬥時 AT 會在後台 高速跑動) —— 這意味著 Flag0 區域 本身就是一塊大面積的 無敵 Zone (雖然因為它是 ONLY/敵減 樓層，能出現的怪物種類有限) —— 這使得從前一直被認為不可能的 藏寶圖怪物必定掉寶 成為了可能。
+<br>　隨後 TKG 及 本工具作者 從這類 誤判定 ONLY/敵減 地圖中尋找有價值怪物 (以及能 必出這些怪物 的 地圖法用地圖) 並讓它們初步實用化。例如：<a href=?id=DD6D6B target=_blank>ロボット大富豪DD</a> (B13F 敵減，右下 21 方格為 Flag0 區域)×<a href=?id=A10360 target=_blank>新宿早弁A1</a> 使用 メラゾーマ→とうこん討ち→ドルマドン 打 ゴールドマジンガ 每次戰鬥掉 2 個 ふんさいのおおなた 時速 380 萬 G。
+<br>　TKG 提出 此法最理想的 地圖法用地圖 是 <a href=?id=B57340 target=_blank>Seed 7340</a>，但要直到 2025 年 12 月才被 3 首次發掘出來 (後來被命名為 森羅万象斬大富豪，時速提升到 420 萬 G)。</li>
+<li>備考：使用「くちぶえ」呼叫怪物的方法 早在 2022 年 已被其他跑 RTA 的玩家應用，但用於 掉寶／必出金屬 則是 2024 年開始的研究。</li>
+</ul>
+<h4 class=h1h4>第 3.5 代地圖法</h4>
+<ul class=k8>
+<li>時期：2026 年 1 月 2 日</li>
+<li>開發者：夜明前 以及其他關係者</li>
+<li>內容：發現多人連線時，一般藏寶圖的 無敵 Zone 也能使 戰鬥中 AT 停止跑動 —— 這使得 所有地圖怪物 都能 必定掉寶，且 不再需要依賴 敵減地圖的 Flag0 區域</li>
+<li>評價：所有的種子 優，金策及其他物品 優～良 (不再需要敵減地圖後，可以找 B1F 出現目標怪物的地圖 或 B5/B9/B13 較快的地圖，因此大幅改善了怪物出現條件)</li>
+<li>備考：與此同時，Seed 6A8F 這類 一次掉 3 個稀有寶物 的地圖 也被擴展到 大地圖 也能使用，並由 YouTuber リズ 等製作動畫宣傳 讓使用方法被有效傳播。</li></ul>
+<h4 class=h1h4>第 4 代地圖法</h4>
+<ul class=k8>
+<li>時期：2026 年中</li>
+<li>開發者：TKG 以及其他關係者</li>
+<li>內容：發現多人連線時，Guest 的地圖也能一併用於操控 AT 亂數</li>
+</ul>
+</div>
+</details>
+<h3 class="h3sec">如何用本工具搜尋「地圖法」相關的地圖</h3>
 <table class="h3t">
 <tr class="hdr">
 <th style="width:70px">按鈕</th>
@@ -1974,7 +2022,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </tr>
 <tr>
 <td class="tl">DETAIL</td>
-<td class="cc">指定 <strong style=color:#FFAEC9>地圖 Seed、①地形、②FloorMR、④靈巧値上限、⑤魯拉、⑧掉寶 Pattern、⑥最大步數</strong>，<strong style=color:#99D9EA>Solver (Stats → 讓 隊伍 4 人的職業及數値 生效，Multi → 多人連線 解鎖多人使用 おうえん / 秘傳書招式)</strong>，<strong style=color:#B5E61D>敵組 (敵怪有幾組)、⑦稀有/普通掉寶率、盜賊秘傳書持有者 Lv</strong> 的情況下，算出 戰鬥中 應該出甚麼招式組合 才能精準掉寶。<br>注：DETAIL 是一個 附加的小工具，與搜尋無關。將來作者會在 DETAIL 的界面中提供 DETAIL 專用的說明書 (現在還沒開始做)。</td>
+<td class="cc">指定 <strong style=color:#FFAEC9>地圖 Seed、①地形、②FloorMR、④靈巧値上限、⑤魯拉、⑧掉寶 Pattern、⑥最大步數</strong>，<strong style=color:#99D9EA>Solver (Stats → 讓 隊伍 4 人的職業及數値 生效，Multi → 多人連線 解鎖多人使用 おうえん / 秘傳書招式)</strong>，<strong style=color:#B5E61D>敵組 (敵怪有幾組)、跟班怪物種類、盜賊秘傳書持有者 Lv</strong> 的情況下，算出 戰鬥中 應該出甚麼招式組合 才能精準掉寶。<br>注：DETAIL 是一個 附加的小工具，與搜尋無關。將來作者會在 DETAIL 的界面中提供 DETAIL 專用的說明書 (現在還沒開始做)。<br>⑦掉寶率 已讓程式自動根據怪物來判定。</td>
 </tr>
 </table>
 <h3 class="h3sec">面板參數說明（由左到右按順序）</h3>
@@ -1985,16 +2033,25 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li><strong>④靈巧</strong>：當 隊伍成員 的 最高靈巧値 ≥ 地圖靈巧値 時，可觸發「先制攻擊」（遊戲內顯示為「怪物受驚嚇」或「怪物未察覺」，效果相同）。填入上限値後，會過濾掉靈巧要求高於該値的地圖。</li>
 <li><strong>⑤魯拉</strong>：在 AT 靜止區域 使用魯拉 會改變 使用「くちぶえ」呼叫怪物時 所使用的 AT 步數。不使用時為第 35 步；使用 <code class=h2k>n</code> 次則推進為第 <code class=h2k>35 + 29n</code> 步。勾選 <strong style="color:#eee">前面的方框</strong> 後，搜尋結果將依據「第 <code class=h2k>35 + 29n</code> 步的 AT 具體數値」來排序。</li>
 <li><strong>⑥最大步數</strong>：僅在指定的最大步數之內，尋找符合 掉寶率 與 掉寶 Pattern 的 AT 結果。</li>
-<li><strong>⑦掉寶率</strong>：怪物掉寶的機率。遊戲內最高 1/8，最低 1/256。本專案支援搜尋的上限為 1/32。</li>
+<li><strong>⑦掉寶率</strong>：怪物掉寶的機率。遊戲內最高 1/8，最低 1/256。<br>本專案「AT」與「M」為手動指定，最高支援搜尋 1/32，「DETAIL」則是自動根據怪物來判定。</li>
 <li><strong>⑧掉寶 Pattern</strong>：見下方。</li>
 </ul>
-<h3 class="h3sec">掉落判定機制與 ⑧掉寶 Pattern 對照表</h3>
+<h3 class="h3sec" id=det-ATorder-TW>掉寶判定流程與 ⑧掉寶 Pattern 對照表</h3>
 <div class="h3box">
-<p class=mb8>針對第 <strong>X</strong> 步 AT 亂數的判定流程如下：</p>
+<p class=mb8>針對第 <strong>X</strong> 步 AT 的判定流程如下：</p>
+<p class=mb8>① 只幹掉 1 組怪物時：</p>
 <ol class=k34>
-<li>優先判定「掉落」的 Rare (稀有) 機率。</li>
-<li>若 Rare 判定成功，跳過該次 Normal 判定，由 <strong>X+1</strong> 步繼續判定「書1」的 Rare。</li>
-<li>若 Rare 判定失敗，由 <strong>X+1</strong> 步判定該次 Normal。接著不論結果，由 <strong>X+2</strong> 步判定「書1」的 Rare。依此類推。</li>
+<li>先判定「掉落」的 Rare (稀有) 機率。</li>
+<li>若 Rare 判定成功，跳過 Normal 判定，用第 <strong>X+1</strong> 步判定「第 1 本盜賊秘傳書自動偷盜」的 Rare。</li>
+<li>若 Rare 判定失敗，用第 <strong>X+1</strong> 步判定 Normal。接著不管 Normal 判定成功與否，用第 <strong>X+2</strong> 步判定「第 2 本盜賊秘傳書自動偷盜」的 Rare。</li>
+<li>後面依此類推，總的順序是「掉落→秘傳書1自動偷盜→秘傳書2自動偷盜→秘傳書3自動偷盜→秘傳書4自動偷盜」。</li>
+</ol>
+<p class=mb8>② 幹掉好幾組怪物時：</p>
+<ol class=k34>
+<li>先判定「第 1 組怪物掉落」的 Rare (稀有) 機率。</li>
+<li>若 Rare 判定成功，跳過 Normal 判定，用第 <strong>X+1</strong> 步判定「第 2 組怪物掉落」的 Rare。</li>
+<li>若 Rare 判定失敗，用第 <strong>X+1</strong> 步判定 Normal。接著不管 Normal 判定成功與否，用第 <strong>X+2</strong> 步判定「第 3 組怪物掉落」的 Rare。</li>
+<li>後面依此類推，總的順序是「第1組掉落→第2組掉落→第3組掉落→第1組秘傳書1自動偷盜→第2組秘傳書1自動偷盜→第3組秘傳書1自動偷盜→第1組秘傳書2自動偷盜→第2組秘傳書2自動偷盜→第3組秘傳書2自動偷盜→第1組秘傳書3自動偷盜→第2組秘傳書3自動偷盜→第3組秘傳書3自動偷盜→第1組秘傳書4自動偷盜→第2組秘傳書4自動偷盜→第3組秘傳書4自動偷盜」。</li>
 </ol>
 </div>
 <table class="h3t sm ctr">
@@ -2002,8 +2059,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </table>
 <p class=k29>※ 註：「書」為盜賊秘傳書，僅能透過多人 / 多卡帶連線配置增加。</p>
 <div class="h3box" style="margin-top:12px">
-<p class=mb4><strong class=h2m>🎯 掉落歸屬速査</strong><span class=c888>（前提：4 名玩家、每人各帶 1 本盜賊秘傳書 → 書1～書4 全部生效）</span></p>
-<p class=k40>選好 主怪 與 跟班 後，自動列出上表各欄位的「掉」與「書」分別歸屬於哪隻怪。判定組序：主怪＝A，跟班依序＝B、C（同種跟班仍為獨立組；跟班為「—」時不佔組位）。再輸入 Seed 與 Pattern，會自動掃出錨點、標示命中的亂數落在哪個判定上。</p>
+<p class=mb4><strong class=h2m>掉落歸屬速査</strong><span class=c888>（前提：4 名玩家、每人各帶 1 本盜賊秘傳書 → 書1～書4 全部生效）</span></p>
 <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px">
 <select id="dw_env_TW" onchange="dwUpd('TW')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px">
 <option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5" selected></option></select>
@@ -2021,15 +2077,11 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <input id="dw_seed_TW" maxlength="4" placeholder="7854" oninput="dwRenderDeb('TW')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:52px;text-align:center">
 <span class=k17>Pattern</span>
 <select id="dw_pat_TW" onchange="dwChanged('TW')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"></select>
-<span class=k17>掉率R</span>
-<select id="dw_rr_TW" onchange="dwChanged('TW')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128">1/128</option><option value="256" selected>1/256</option></select>
-<span class=k17>掉率N</span>
-<select id="dw_nr_TW" onchange="dwChanged('TW')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128" selected>1/128</option></select>
 <span class=k17>盜賊Lv</span>
 <input type="number" id="dw_lv_TW" value="99" min="1" max="99" oninput="dwRenderDeb('TW')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:45px;text-align:center">
 </div>
 <div id="dw_out_TW"></div>
-<p class=k52>※ 判定 6 以後不在上表 Pattern 的搜尋範圍內（Pattern 錨定於判定 1），該處命中屬額外收穫。掃描與命中判定和 AT Detail 完全同源。</p>
+<p class=k52>※ 判定 6 以後不在上表 Pattern 的搜尋範圍內</p>
 </div>
 <h3 class="h3sec">搜尋結果解讀與 AT 消耗公式</h3>
 <div class=k28>
@@ -2170,10 +2222,6 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <input id="dw_seed_EN" maxlength="4" placeholder="7854" oninput="dwRenderDeb('EN')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:52px;text-align:center">
 <span class=k17>Pattern</span>
 <select id="dw_pat_EN" onchange="dwChanged('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"></select>
-<span class=k17>Rare</span>
-<select id="dw_rr_EN" onchange="dwChanged('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128">1/128</option><option value="256" selected>1/256</option></select>
-<span class=k17>Norm</span>
-<select id="dw_nr_EN" onchange="dwChanged('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128" selected>1/128</option></select>
 <span class=k17>Thief Lv</span>
 <input type="number" id="dw_lv_EN" value="99" min="1" max="99" oninput="dwRenderDeb('EN')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:45px;text-align:center">
 </div>
@@ -2309,10 +2357,6 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <input id="dw_seed_JP" maxlength="4" placeholder="7854" oninput="dwRenderDeb('JP')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:52px;text-align:center">
 <span class=k17>パターン</span>
 <select id="dw_pat_JP" onchange="dwChanged('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"></select>
-<span class=k17>レア率</span>
-<select id="dw_rr_JP" onchange="dwChanged('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128">1/128</option><option value="256" selected>1/256</option></select>
-<span class=k17>通常率</span>
-<select id="dw_nr_JP" onchange="dwChanged('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128" selected>1/128</option></select>
 <span class=k17>盗賊Lv</span>
 <input type="number" id="dw_lv_JP" value="99" min="1" max="99" oninput="dwRenderDeb('JP')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:45px;text-align:center">
 </div>
