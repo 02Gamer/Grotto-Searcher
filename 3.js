@@ -272,7 +272,7 @@ let available;
 if(pool&&pool.waiting&&pool.waiting.size)for(const[op,start]of[...pool.waiting].sort((a,b)=>(a[0].owner==='probe')-(b[0].owner==='probe')||b[0].size-a[0].size)){
 if(pool.reserved+op.slots<=pool.workers.length){pool.reserved+=op.slots;op.admitted=true;start();}
 else{
-if(_siSolveQueue.length||pool.idle.length<=pool.waking)break;
+if(op.slots>1||_siSolveQueue.length||pool.idle.length<=pool.waking)break;
 if(available===undefined){available=pool.idle.length;for(const w of pool.idle)if(pool.parked.has(w))available--;}
 if(available<=pool.waking)break;
 start();
@@ -294,7 +294,7 @@ worker.postMessage(spec&&spec===worker.solverSpec?{...t.msg,spec:null}:t.msg);
 worker.solverSpec=spec;worker.solverType=t.msg.type;if(t.msg.task)worker.solverProofCtx=t.msg.task.ctx;
 }
 }
-const solverIdleWorkers=(except,taken,parallelOnly)=>Math.max(0,(_dq9Pool?_dq9Pool.idle.length-Number(_dq9Pool.idle.includes(except))-(_dq9Pool.waiting?_dq9Pool.waiting.size:0):0)-(parallelOnly?0:_siSolveQueue.length)-(taken||0));
+const solverIdleWorkers=(except,taken,parallelOnly)=>Math.max(0,(_dq9Pool?_dq9Pool.idle.length-Number(_dq9Pool.idle.includes(except))-(!(parallelOnly&&_dq9Pool.workers.length>8)&&_dq9Pool.waiting?_dq9Pool.waiting.size:0):0)-(parallelOnly?0:_siSolveQueue.length)-(taken||0));
 const SOLVER_DONE_TYPES=new Set(['solveDone','solveKmcShardDone','solveKillAllShardDone','solveProveDone']);
 function handleSolveMessage(workerIdx,m){
 const t=_siSolveBusy.get(workerIdx);
@@ -471,7 +471,7 @@ return result;
 const round2=async(msg,result)=>{
 while(result.needsKillAll&&result.resumeKey){
 const kind=result.stageKind,stage=result.needsKillAll,field=kind==='kmc'?'prebuiltKmc':'prebuiltKillAll';
-const part=await buildStage(kind,stage),prior=stage==='r2'&&await buildStage(kind,'r1');
+const part=await buildStage(kind,stage,result.priority),prior=stage==='r2'&&await buildStage(kind,'r1');
 const prepared=part&&prior?{...prior,...part,incomplete:!!(prior.incomplete||part.incomplete),limited:!!(prior.limited||part.limited)}:part||prior||null;
 msg={...msg,resume:result.resumeKey,resumeKey:result.resumeKey,round2:true,deferKillAll:!!part,
 ...(kind==='killAll'?{prebuiltKmc:null}:{}),[field]:prepared};
@@ -496,12 +496,12 @@ result=await round2(take,await proofs(take,result.worker));
 if(result.verdictOnly)operation.stopped={key:msg.resumeKey,worker:result.worker,proveKey:msg.proveKey,proveWidth:msg.proveWidth,chain:operation.chains&&operation.chains.get(msg.proveKey),owners:proving.owner};
 return result;
 };
-const buildStage=async(kind,stage)=>{
+const buildStage=async(kind,stage,priority)=>{
 ensureCurrent();
-const key=kind+':'+(stage||'')+(options.blockFallback&&render.monGroups.every(g=>!(g.count>0)||MONSTER_DB[g.hex].s[4]>0)?':open':'');
+const key=kind+':'+(stage||'')+(priority?':gold':'')+(options.blockFallback&&render.monGroups.every(g=>!(g.count>0)||MONSTER_DB[g.hex].s[4]>0)?':open':'');
 let pending=operation.stages.get(key);
 if(!pending){
-const spec=prepareParallelSolverSpec(render,options,kind,stage);
+const spec=prepareParallelSolverSpec(render,options,kind,stage,priority);
 pending=spec?runParallelSolverShards(kind==='kmc'?'solveKmcShard':'solveKillAllShard',spec,common,pool,operation):Promise.resolve(null);
 operation.stages.set(key,pending);
 }
@@ -511,7 +511,7 @@ return result;
 };
 const execute=async()=>{
 if(!pool.waiting){pool.waiting=new Map();pool.reserved=pool.waking=0;}
-operation.slots=1;
+operation.slots=parallelOnly&&pool.workers.length>8?Math.floor(pool.workers.length/2):1;
 await new Promise(resolve=>{
 operation.wake=()=>{pool.waiting.delete(operation);operation.wake=null;pool.waking++;resolve();};
 pool.waiting.set(operation,operation.wake);

@@ -922,7 +922,7 @@ if(s1)groups.push({name:nameOf(s1),color:'#a8f',tag:X.tag[1]});
 if(s2)groups.push({name:nameOf(s2),color:'#8cf',tag:X.tag[2]});
 const n=groups.length;
 const LET=['A','B','C'];
-const BOOK_CLS=['','ct','cy','cp','ck'];
+const BOOK_CLS=['','ct','cgd','cp','ck'];
 const slots=[];
 forEachDropSlot(n,[1,1,1,1],(g,bk)=>{slots.push({lbl:bk?X.book(bk,n>1?LET[g]:''):X.drop(n>1?LET[g]:''),cls:bk?BOOK_CLS[bk]:'cr',g});});
 const seedStr=($('dw_seed')?$('dw_seed').value:'').trim();
@@ -960,7 +960,7 @@ scanHtml=`<div style="font-size:11px;margin-bottom:4px;color:#0ca">${X.anchor}${
 let html=scanHtml+'<div style="margin-bottom:6px;font-size:12px">'+
 groups.map((gr,i)=>`<span style="color:#0ff">${n>1?LET[i]:X.single}</span>＝<span style="color:${gr.color}">${gr.name}</span><span style="color:#666;font-size:10px">(${gr.tag})</span>`).join('　')+
 `　<span style="color:#888;font-size:11px">${X.corr(n)}</span></div>`;
-html+='<table class="h3t sm ctr" style="margin-bottom:4px">';
+html+='<table class="h1c" style="margin-bottom:4px">';
 for(let r=0;r*5<slots.length;r++){
 html+='<tr><td class="bg" style="width:18%">'+X.jr(r*5+1,r*5+5)+(
 r===0?`<br><span style="color:#0ca;font-size:10px">${X.eq5}</span>`:`<br><span style="color:#666;font-size:10px">${X.no}</span>`)+'</td>';
@@ -969,11 +969,11 @@ const s=slots[r*5+c];
 let stat='',bg='';
 if(st){
 const v=st[r*5+c];
-if(v==='R'){stat='<br><span class="cr b">R</span>';bg=';background:#2a0a0a';}
-else if(v==='N'){stat='<br><span class="cc b">xN</span>';bg=';background:#0a2020';}
+if(v==='R'){stat='<br><b class="cr">R</b>';bg=';background:#2a0a0a';}
+else if(v==='N'){stat='<br><b class="cc">xN</b>';bg=';background:#0a2020';}
 else stat='<br><span class="cx">xx</span>';
 }
-html+=`<td style="padding:4px${bg}"><span class="${s.cls} b">${s.lbl}</span><br><span style="color:${groups[s.g].color};font-size:11px">${groups[s.g].name}</span>${stat}</td>`;
+html+=`<td style="padding:4px${bg}"><b class="${s.cls}">${s.lbl}</b><br><span style="color:${groups[s.g].color};font-size:11px">${groups[s.g].name}</span>${stat}</td>`;
 }
 html+='</tr>';
 }

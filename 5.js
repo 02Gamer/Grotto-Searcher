@@ -75,6 +75,7 @@ for(const prior of solverProveStores.values())if(prior.base===base){field=prior;
 const ctx={...spec,_offTargets:field?field.ctx._offTargets:spec._offTargets,dispatched:true,mon:MONSTER_DB[spec.hexId]||null,_offProofs:new Map(),mercyTrials:new Map(),shutLog:[]};
 st={base,ctx,build:t.spec.build,cache:field&&field.cache,keys:new Map(),shared:field?field.shared:Object.assign({simFields:new WeakMap(),damageOrders:new Map(),blockForms:new WeakMap()},t.spec.estimates?{estimates:solverEstimates()}:{})};
 }
+if(t.spec.ctx.planType==='kill_all'&&solverLongBat(t.spec.ctx.T,t.spec.ctx.bat))for(const[id,prior]of solverProveStores)if(prior.base!==st.base&&!prior.keys.size)solverProveStores.delete(id);
 solverCachePut(solverProveStores,t.ctx,st,32);
 if(t.shut&&t.shut.length)solverShutApply(st.ctx,t.shut);
 solverApplyBuildContext(st.build);
@@ -155,7 +156,7 @@ type:'solveDone',
 html,...(stopped?{resumeKey:key,confirmed,...(nextStage?{}:{verdictOnly:true})}:{}),
 comboMap:window._solverComboMap,buckets:window._solverBuckets,
 fallback:window._solverFallback||false,solvable:window._solverSolvable,...solverSearchFlags(),renderError:!!window._solverRenderError,needsKillAll:nextStage&&nextStage.stage||null,
-...(nextStage?{stageKind:nextStage.kind}:{})
+...(nextStage?{stageKind:nextStage.kind,priority:!!(stopped&&stopped.gold.gold&&!stopped.gold.below)}:{})
 };
 }
 self.addEventListener('message',(e)=>{
