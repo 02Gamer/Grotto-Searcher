@@ -354,7 +354,25 @@ const bar=byId(config.id).querySelector('.modal-tabs');
 if(!bar.firstChild)bar.innerHTML=config.langs.map(key=>`<div id="${config.prefix}Tab${key}" class="modal-lang-tab${key==='SP'?' modal-lang-tab-compact':''}" onclick="switchTab('${configKey}', '${key}')">${MODAL_TAB_LABELS[key]}</div>`).join('');
 config.langs.forEach(key=>{
 byId(config.prefix+'Tab'+key).classList.toggle('active',key===lang);
-byId(config.prefix+'List'+key).hidden=key!==lang;
+const pane=byId(config.prefix+'List'+key);
+pane.hidden=key!==lang;
+if(pane.hidden||pane.dataset.tables||!pane.parentNode.classList.contains('modal-lang-scroll-help'))return;
+const walker=document.createTreeWalker(pane,NodeFilter.SHOW_COMMENT),range=document.createRange();
+const previous=_L;
+try{
+_L=key==='EN'?0:key==='JP'?2:1;
+let next=walker.nextNode();
+while(next){
+const marker=next;
+next=walker.nextNode();
+if(marker.data[0]!=='@')continue;
+const template=byId(marker.data.slice(1));
+range.selectNode(marker);
+const content=new Function('T','return `'+template.text+'`')(T);
+marker.replaceWith(range.createContextualFragment(content));
+}
+pane.dataset.tables='1';
+}finally{_L=previous;}
 });
 }
 function openModal(configKey){

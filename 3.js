@@ -269,7 +269,7 @@ return at<0?-2:p.idle.splice(at,1)[0];
 function dispatchSolveQueue(){
 const pool=_dq9Pool;
 let available;
-if(pool&&pool.waiting&&pool.waiting.size)for(const[op,start]of[...pool.waiting].sort((a,b)=>(a[0].owner==='probe')-(b[0].owner==='probe')||b[0].size-a[0].size)){
+if(pool&&pool.waiting&&pool.waiting.size&&(pool.reserved<pool.workers.length||!_siSolveQueue.length&&pool.idle.length>pool.waking))for(const[op,start]of[...pool.waiting].sort((a,b)=>(a[0].owner==='probe')-(b[0].owner==='probe')||b[0].size-a[0].size)){
 if(pool.reserved+op.slots<=pool.workers.length){pool.reserved+=op.slots;op.admitted=true;start();}
 else{
 if(op.slots>1||_siSolveQueue.length||pool.idle.length<=pool.waking)break;
@@ -421,13 +421,14 @@ for(const[ctx,events]of result.learned||[])shutLog(ctx).log.push([result.worker,
 const fresh=result.needsProofs.filter(t=>!proving.done.has(t.id)&&!proving.pending.has(t.id));
 const dense=fresh.length>1&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='P'&&t.hist&&!t.hist.length&&!t.carry&&!proving.owner.has(t.ctx+'\x1e'+t.key));
 const lanes=Math.max(1,pool.idle.length-Number(!!result.more&&proving.pending.size>0&&pool.parked.has(result.worker)&&pool.idle.includes(result.worker)));
-const size=dense?Math.max(1,Math.min(4,Math.floor(fresh.length/lanes))):1;
+const carry=operation.size===1&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='D'&&t.carry&&t.hist.length===1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
+const size=dense||carry?Math.max(1,Math.min(4,Math.floor(fresh.length/(carry?pool.workers.length:lanes)))):1;
 if(!result.more)wave=0;
 else if(dense)wave=Math.max(wave,4*lanes);
 for(let end=fresh.length;end>0;){
 const i=Math.max(0,end-size),t=fresh[i],batch=end-i>1?fresh.slice(i,end):null;
 const route={key:t.ctx+'\x1e'+t.key+(t.carry?'\x1ec':''),owners:proving.owner,shutFor};
-if(batch)route.keys=batch.map(item=>item.ctx+'\x1e'+item.key);
+if(batch)route.keys=batch.map(item=>item.ctx+'\x1e'+item.key+(carry?'\x1ec':''));
 const p=queueSolverWorkerMessage({...common,type:'solveProve',task:t,batch},true,operation,undefined,route).then(r=>{
 for(let j=0;j<(batch?batch.length:1);j++){
 const item=batch?r.results[j]:r.result,learned=item.learned;
@@ -1682,7 +1683,7 @@ const targetTotalStep=parseInt(uiVal('si_target_step'),10)||35;
 const pSelect=byId('si_pattern');
 const pTypeStr=pSelect.value;
 const pType=AT_PAT[pTypeStr]||0;
-if(!/^[0-9A-Fa-f]{1,4}$/.test(seedHex)){
+if(seed>0x7FFF||!/^[0-9A-Fa-f]{1,4}$/.test(seedHex)){
 fillSupportSelects([supSel1,supSel2],null,envType,floorMR,getMonsterShieldName);
 _siDtlSignature=null;
 closeSolverBucket();
