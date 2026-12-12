@@ -103,7 +103,7 @@ boxCountHtmlArr.push(`<span style="margin-right:5px;display:inline-flex;align-it
 }
 }
 let boxString=boxCountHtmlArr.length>0?boxCountHtmlArr.join(''):'<span style="color:#888;">'+C09+'</span>';
-const nm=(l,a,b)=>`<span style="display:inline-flex;align-items:flex-start;"><span>${l}:&nbsp;</span><strong style="line-height:1.4;"><span style="display:block;color:#ffd700">${a}</span><span style="display:block;color:#ffd700">${b}</span></strong></span>`;
+const nm=(l,a,b)=>`<span style="display:inline-flex;align-items:flex-start;"><span>${l}:&nbsp;</span><strong style="line-height:1.4;"><span class="map-name">${a}</span><span class="map-name">${b}</span></strong></span>`;
 const col=(l,c,ta,h)=>`<span style="display:inline-block;vertical-align:top;border-left:1px dashed #4a4a8a;padding-left:10px;margin-left:4px;">${l}:
 <strong style="display:block;${c}font-family:monospace;font-size:12px;margin-top:2px;${ta}">${h}</strong></span>`;
 let html=`<div class="info-bar">
@@ -511,7 +511,7 @@ itemSelect.value=[...itemSelect.options].some(o=>!o.disabled&&o.value===currentV
 };
 let rows='';
 for(let i=1;i<=3;i++){
-rows+=`<div style="display:flex;gap:2px;align-items:center;">
+rows+=`<div class="flex-center gap2">
 <span style="color:#0ff;font-size:10px;width:10px;text-align:center;">${i}</span>
 <select id="fs_f_${i}" class="fs-ctl" style="width:45px;">${floorOpts}</select>
 <select id="fs_b_${i}" class="fs-ctl" style="width:50px;">${boxOpts}</select>
@@ -699,7 +699,7 @@ let hdr='<div class="mrt-vhdr-time">sec</div>';
 for(let ci=0;ci<mrtVisChests.length;ci++){
 const cd=mrtVisChests[ci];
 const clr=MRT_RK_COLORS[cd.rank]||'#888';
-hdr+='<div class="mrt-vhdr" data-ck="'+cd.floor+':'+cd.box+'" style="cursor:pointer"><span class="mrt-vhdr-floor">'+cd.floorLabel+'</span><br><span class="mrt-vhdr-rk" style="color:'+clr+'">'+cd.rankName+(cd.box+1)+'</span></div>';
+hdr+='<div class="mrt-vhdr" data-ck="'+cd.floor+':'+cd.box+'"><span class="mrt-vhdr-floor">'+cd.floorLabel+'</span><br><span class="mrt-vhdr-rk" style="color:'+clr+'">'+cd.rankName+(cd.box+1)+'</span></div>';
 }
 area.innerHTML='<div class="mrt-vgrid" style="grid-template-columns:'+gridCols+'">'+hdr+'<div id="mrt_vbody" style="display:contents"></div></div>';
 area.querySelector('.mrt-vgrid').addEventListener('click',function(e){
@@ -932,7 +932,7 @@ const monHex=$('dw_mon').value;
 const nameOf=hx=>{const md=MONSTER_DB[hx];return md?X.name(md):'?';};
 const envType=parseInt($('dw_env').value,10),floorMR=parseInt($('dw_mr').value,10);
 const sup=fillSupportSelects([$('dw_sup1'),$('dw_sup2')],getEncounterModel(envType,floorMR,monHex),envType,floorMR,nameOf,true);
-if(!monHex){out.innerHTML=`<span style="color:#888;font-size:11px">${X.nomon}</span>`;return;}
+if(!monHex){out.innerHTML=`<span class="dw-hint">${X.nomon}</span>`;return;}
 const groups=[{name:nameOf(monHex),color:'#fff',tag:X.tag[0]}];
 const s1=sup&&$('dw_sup1').value;
 const s2=sup&&$('dw_sup2').value;
@@ -970,18 +970,18 @@ else if(e.red&&st[si]==='x')st[si]='N';
 }
 const chips=matches.slice(0,12).map((s,i)=>
 `<span onclick="dwSelStep('${L}',${i})" style="cursor:pointer;padding:0 5px;border:1px solid ${i===sel?'#0f0':'#555'};border-radius:3px;color:${i===sel?'#0f0':'#aaa'};margin:0 3px 2px 0;display:inline-block">${s}</span>`).join('');
-const moreTxt=matches.length>12?`<span style="color:#666;font-size:10px">${X.more(matches.length)}</span>`:'';
+const moreTxt=matches.length>12?`<span class="dw-detail">${X.more(matches.length)}</span>`:'';
 scanHtml=`<div style="font-size:11px;margin-bottom:4px;color:#0ca">${X.anchor}${chips}${moreTxt}</div>`;
 }
 }
 }
 let html=scanHtml+'<div style="margin-bottom:6px;font-size:12px">'+
-groups.map((gr,i)=>`<span style="color:#0ff">${n>1?LET[i]:X.single}</span>＝<span style="color:${gr.color}">${gr.name}</span><span style="color:#666;font-size:10px">(${gr.tag})</span>`).join('　')+
-`　<span style="color:#888;font-size:11px">${X.corr(n)}</span></div>`;
+groups.map((gr,i)=>`<span style="color:#0ff">${n>1?LET[i]:X.single}</span>＝<span style="color:${gr.color}">${gr.name}</span><span class="dw-detail">(${gr.tag})</span>`).join('　')+
+`　<span class="dw-hint">${X.corr(n)}</span></div>`;
 html+='<table class="h1c" style="margin-bottom:4px">';
 for(let r=0;r*5<slots.length;r++){
 html+='<tr><td class="bg" style="width:18%">'+X.jr(r*5+1,r*5+5)+(
-r===0?`<br><span style="color:#0ca;font-size:10px">${X.eq5}</span>`:`<br><span style="color:#666;font-size:10px">${X.no}</span>`)+'</td>';
+r===0?`<br><span style="color:#0ca;font-size:10px">${X.eq5}</span>`:`<br><span class="dw-detail">${X.no}</span>`)+'</td>';
 for(let c=0;c<5;c++){
 const s=slots[r*5+c];
 let stat='',bg='';

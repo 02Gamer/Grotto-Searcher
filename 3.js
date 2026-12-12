@@ -287,7 +287,7 @@ _siSolveBusy.set(wi,t);_dq9Pool.parked.delete(wi);
 if(route){
 if(route.keys)for(const key of route.keys)route.owners.set(key,wi);
 else route.owners.set(route.key,wi);
-t.msg.task.shut=route.shutFor(t.msg.task.ctx,wi);
+const events=route.shutFor(t.msg.task.ctx,wi);if(events)t.msg.task.shut=events;
 }
 const worker=_dq9Pool.workers[wi],spec=t.msg.spec;
 worker.postMessage(spec&&spec===worker.solverSpec?{...t.msg,spec:null}:t.msg);
@@ -374,7 +374,7 @@ function queueSolveTask(render,options,idBase,bucketBase,owner){
 const cacheKey=solverResultCacheKey(render,options);
 const cached=getCachedSolverResult(cacheKey,idBase,bucketBase);
 if(cached)return Promise.resolve(cached);
-if(solverBatUnreachable(render))return Promise.resolve(rebaseSolverCachedResult(setCachedSolverResult(cacheKey,solverDashResult(false),idBase,bucketBase),idBase,bucketBase));
+if(solverBatUnreachable(render,options.useStats?options.chars:null))return Promise.resolve(rebaseSolverCachedResult(setCachedSolverResult(cacheKey,solverDashResult(false),idBase,bucketBase),idBase,bucketBase));
 if(!options.metalGate&&render.metal!==false&&solverMetalCompanionGated(render.monGroups,render.monId,options.chars))return Promise.resolve(solverDashResult(null,{needsMetalGate:true}));
 const oldPending=_solverResultPending.get(cacheKey);
 if(oldPending&&!oldPending.cancelled&&oldPending.gen===_siSolveGen){
@@ -397,7 +397,7 @@ throw operation.error||makeSolverCancellationError('Solver generation changed');
 };
 let proving;
 const shutLog=ctx=>solverMapEntry(proving.shut,ctx,()=>({log:[],sent:new Map()}));
-const shutFor=(ctx,w)=>{const s=shutLog(ctx),out=[];for(let i=s.sent.get(w)||0;i<s.log.length;i++)if(s.log[i][0]!==w)out.push(...s.log[i][1]);s.sent.set(w,s.log.length);return out;};
+const shutFor=(ctx,w)=>{const s=proving.shut.get(ctx);if(!s||s.sent.get(w)===s.log.length)return;const out=[];for(let i=s.sent.get(w)||0;i<s.log.length;i++)if(s.log[i][0]!==w)out.push(...s.log[i][1]);s.sent.set(w,s.log.length);if(out.length)return out;};
 const proofs=async(msg,worker)=>{
 let result=await queueSolverWorkerMessage(msg,true,operation,worker);
 if(!msg.proveKey&&result.resumeKey)(operation.proveKeys||(operation.proveKeys=new Set())).add(result.resumeKey);
@@ -421,7 +421,7 @@ for(const[ctx,events]of result.learned||[])shutLog(ctx).log.push([result.worker,
 const fresh=result.needsProofs.filter(t=>!proving.done.has(t.id)&&!proving.pending.has(t.id));
 const dense=fresh.length>1&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='P'&&t.hist&&!t.hist.length&&!t.carry&&!proving.owner.has(t.ctx+'\x1e'+t.key));
 const lanes=Math.max(1,pool.idle.length-Number(!!result.more&&proving.pending.size>0&&pool.parked.has(result.worker)&&pool.idle.includes(result.worker)));
-const carry=operation.size===1&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='D'&&t.carry&&t.hist.length===1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
+const carry=operation.size===1&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='D'&&t.carry&&t.hist.length<=1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
 const size=dense||carry?Math.max(1,Math.min(4,Math.floor(fresh.length/(carry?pool.workers.length:lanes)))):1;
 if(!result.more)wave=0;
 else if(dense)wave=Math.max(wave,4*lanes);
@@ -454,7 +454,8 @@ proving.wake=null;
 if(proving.error)throw proving.error;
 ensureCurrent();
 const delivered=[...proving.done.values()];proving.done.clear();
-const rerun={...common,type:'solve',rerun:true,proveKey:msg.proveKey,proveWidth:Math.max(msg.proveWidth,wave),proofs:delivered,proveIdle:Math.max(+(operation.size===1),solverIdleWorkers(result.worker,0,parallelOnly)),shut:[...proving.shut.keys()].map(ctx=>[ctx,shutFor(ctx,result.worker)]).filter(x=>x[1].length)};
+const rerun={type:'solve',rerun:true,proveKey:msg.proveKey,proveWidth:Math.max(msg.proveWidth,wave),proofs:delivered,proveIdle:Math.max(+(operation.size===1),solverIdleWorkers(result.worker,0,parallelOnly))};
+for(const ctx of proving.shut.keys()){const events=shutFor(ctx,result.worker);if(events)(rerun.shut||(rerun.shut=[])).push([ctx,events]);}
 result=await queueSolverWorkerMessage(rerun,true,operation,result.worker).catch(err=>{
 if(!/proof run lost/.test(err&&err.message))throw err;
 ensureCurrent();
@@ -619,7 +620,7 @@ return supported;
 }
 function start(){
 if(supportsFlexGap())return;
-var selector='.header,.checkbox-field,.cb-pair,.chest-count-row,.si-grid,.si-field,'+'#solverPanel .sv-row,#solverPanel .sv-hdr,#marathonModal .mrt-topbar,'+'#marathonModal .mrt-tbg,.chest-count-row>label,[style*="gap:"]';
+var selector='.header,.checkbox-field,.cb-pair,.chest-count-row,.si-grid,.si-field,#solverPanel .sv-row,#solverPanel .sv-hdr,.mrt-topbar,.mrt-tbg,.gap2,.gap4,.gap6,.gap8,.chest-count-row>label,[style*="gap:"]';
 var states=new WeakMap(),bases=new WeakMap(),applied=new WeakMap(),ownedStyle=new WeakMap();
 function base(child){
 var saved=bases.get(child);
@@ -1942,7 +1943,7 @@ function solverResultCacheKey(render,options){return[DISPLAY_LANG,render.monId,r
 function solverRewriteComboIds(html,comboFn,bucketFn){return html.replace(/expandCombo\((\d+)\)/g,(_,n)=>'expandCombo('+comboFn(n)+')').replace(/combo_detail_(\d+)/g,(_,n)=>'combo_detail_'+comboFn(n)).replace(/\bsb(\d+)(?=[_'"\s]|$)/g,(_,n)=>'sb'+bucketFn(n));}
 function rebaseSolverCachedResult(entry,idBase,bucketBase){
 const src=entry.result,idDelta=(idBase||0)-(entry.idBase||0),bucketDelta=(bucketBase||0)-(entry.bucketBase||0);
-const html=solverRewriteComboIds(src.html||'',n=>+n+idDelta,n=>+n+bucketDelta);
+const html=idDelta||bucketDelta?solverRewriteComboIds(src.html||'',n=>+n+idDelta,n=>+n+bucketDelta):src.html||'';
 const comboMap={},buckets={};
 for(const[id,value]of Object.entries(src.comboMap||{}))comboMap[+id+idDelta]={...value};
 for(const[id,value]of Object.entries(src.buckets||{})){const m=/^sb(\d+)$/.exec(id);buckets[m?'sb'+(+m[1]+bucketDelta):id]={...value};}

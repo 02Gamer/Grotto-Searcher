@@ -85,7 +85,7 @@ let k=st.keys.get(t.key);
 const n=t.hist.length,same=k&&k.hist.every((tag,i)=>i>=n||tag===t.hist[i]);
 if(same&&k.hist[n]===t.tag&&k.res[n])return Object.assign({id:t.id,learned:[]},k.res[n]);
 if(!same||k.hist.length>n){
-const c=t.carry,state=c&&{raw:c.raw,tension:c.tension,fEls:c.fEls,accept:c.mercy?solverMercyChipPrefixOK:undefined,battles:new Map(c.parties?[[c.raw.assign.join(','),new Map(c.parties)]]:[])};
+const c=t.carry,state=c&&{raw:c.raw,tension:c.tension,fEls:c.fEls,accept:c.mercy?solverMercyChipPrefixOK:undefined};
 st.ctx._offProofs.delete(t.key);st.keys.set(t.key,k={e:{combo:k?k.e.combo:t.combo,offKey:t.key},hist:c?t.hist.slice():[],res:[],gold:Object.assign({gold:false,mode:st.ctx.mode,walk:st.ctx.walk},st.shared),fin:new Map(c?[[t.tag.split('|')[4],{combo:c.combo,conditionState:state}]]:[])});}
 const run=tag=>{const[kind,g,b,o,x]=tag.split('|'),H=k.gold;_solverGoldState=H;if(g!=='0'&&!H.gold){H.below=g==='B';solverNoteGold('gold');}
 const was=H.gold;
@@ -185,7 +185,13 @@ if(run)at=run.chain.push(m)-1;
 out=step(m,null);
 }
 if(run&&!out.needsProofs&&!out.resumeKey)solverProofRuns.delete(m.proveKey);
-else if(run)run.live=out.needsProofs&&solverProof.live?{at,kept:solverProof.live}:null;
+else if(run){
+run.live=out.needsProofs&&solverProof.live?{at,kept:solverProof.live}:null;
+if(!out.needsProofs){
+run.chain.length=0;
+for(const[id,item]of run.inbox)if(!item)run.inbox.delete(id);
+}
+}
 if(out.needsProofs&&!(run&&run.live))out.waitAll=true;
 out.solveId=m.solveId;
 self.postMessage(out);

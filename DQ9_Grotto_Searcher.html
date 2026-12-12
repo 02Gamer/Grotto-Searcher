@@ -10,7 +10,7 @@
 <div class="header">
 <div class="lang-spacer" style="min-width:160px;"></div>
 <h1 style="flex:1;text-align:center;">DQ9 Grotto Searcher (Celestria Version)</h1>
-<div class="lang-row" style="display:flex;gap:4px;">
+<div class="lang-row flex-row gap4">
 <button class="lang-sw" data-lang="TW" onclick="switchUILang('TW')">中文</button>
 <button class="lang-sw" data-lang="EN" onclick="switchUILang('EN')">English</button>
 <button class="lang-sw" data-lang="JP" onclick="switchUILang('JP')">日本語</button>
@@ -86,21 +86,21 @@
 <div class="si-section">
 <div class="si-grid">
 <div class="si-field"><label for="si_seed">Seed</label><input type="text" id="si_seed" data-hex value="7340" maxlength="4" style="width:65px;text-transform:uppercase;" oninput="debUpdATDetail()"></div>
-<div class="si-field"><label for="si_env" data-i18n="C02"></label><select id="si_env" style="width:65px;" onchange="debUpdATDetail()"><option value="1"></option><option value="2" selected></option><option value="3"></option><option value="4"></option><option value="5"></option></select></div>
+<div class="si-field"><label for="si_env" data-i18n="C02"></label><select id="si_env" onchange="debUpdATDetail()"><option value="1"></option><option value="2" selected></option><option value="3"></option><option value="4"></option><option value="5"></option></select></div>
 <div class="si-field"><label for="si_mr" data-i18n="G09"></label><select id="si_mr" onchange="debUpdATDetail()"></select></div>
-<div class="si-field"><label for="si_deft" data-i18n="G18"></label><input type="number" id="si_deft" value=910 min=1 max=999 style="width:60px;" oninput="debUpdATDetail()"></div>
+<div class="si-field"><label for="si_deft" data-i18n="G18"></label><input type="number" id="si_deft" value=910 min=1 max=999 oninput="debUpdATDetail()"></div>
 <div class="si-field"><label for="si_n" data-i18n="G19"></label><input type="number" id="si_n" value=0 min=0 oninput="debUpdATDetail()"></div>
-<div class="si-field"><label for="si_pattern" data-i18n="G20"></label><select id="si_pattern" style="width:85px;" onchange="debUpdATDetail()"></select></div>
-<div class="si-field"><label for="si_scan_max" data-i18n="G21"></label><input type="number" id="si_scan_max" value=2000 min=0 style="width:60px;" oninput="debUpdATDetail()"></div>
+<div class="si-field"><label for="si_pattern" data-i18n="G20"></label><select id="si_pattern" onchange="debUpdATDetail()"></select></div>
+<div class="si-field"><label for="si_scan_max" data-i18n="G21"></label><input type="number" id="si_scan_max" value=2000 min=0 oninput="debUpdATDetail()"></div>
 </div>
 </div>
 <div class="si-section"><div class="si-result-box" id="si_at_results"></div></div>
-<div class="si-section" style="border:1px solid #335;border-radius:4px;padding:8px;background:#1a1a3a;">
+<div class="si-section" style="border-radius:4px;padding:8px;background:#1a1a3a;">
 <div style="display:flex;justify-content:space-between;align-items:center;">
 <span style="color:#0ff;font-size:11px;font-weight:bold;">⚔ Solver</span>
-<div style="display:flex;gap:6px;align-items:center;">
-<label style="font-size:9px;color:#888;cursor:pointer;"><input type="checkbox" id="si_useStats" onchange="debUpdATDetail()" style="width:13px;height:13px;vertical-align:middle;cursor:pointer;"> Stats</label>
-<label style="font-size:9px;color:#f80;cursor:pointer;"><input type="checkbox" id="si_multiPlayer" onchange="debUpdATDetail()" style="width:13px;height:13px;vertical-align:middle;cursor:pointer;"> Multi</label>
+<div class="flex-center gap6">
+<label style="font-size:9px;color:#888;cursor:pointer;"><input type="checkbox" id="si_useStats" onchange="debUpdATDetail()"> Stats</label>
+<label style="font-size:9px;color:#f80;cursor:pointer;"><input type="checkbox" id="si_multiPlayer" onchange="debUpdATDetail()"> Multi</label>
 <button onclick="var p=document.getElementById('solverPanel');p.style.display=p.style.display==='none'?'':'none'" style="background:none;border:1px solid #555;color:#888;font-size:10px;padding:1px 6px;border-radius:3px;cursor:pointer;">▼</button>
 </div>
 </div>
@@ -141,16 +141,16 @@
 </div>
 </div>
 <div class="si-section">
-<div class="si-grid" style="gap:6px;">
-<div class="si-field"><label for="si_group_size" data-i18n="G22"></label><select id="si_group_size" onchange="debUpdATDetail()" style="width:45px;"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
-<div class="si-field"><label for="si_sup1" data-i18n="G23"></label><select id="si_sup1" style="width:85px;" onchange="debUpdATDetail()"></select></div>
-<div class="si-field"><label for="si_sup2" data-i18n="G24"></label><select id="si_sup2" style="width:85px;" onchange="debUpdATDetail()"></select></div>
+<div class="si-grid gap6">
+<div class="si-field"><label for="si_group_size" data-i18n="G22"></label><select id="si_group_size" onchange="debUpdATDetail()"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+<div class="si-field"><label for="si_sup1" data-i18n="G23"></label><select id="si_sup1" onchange="debUpdATDetail()"></select></div>
+<div class="si-field"><label for="si_sup2" data-i18n="G24"></label><select id="si_sup2" onchange="debUpdATDetail()"></select></div>
 <div class="si-field"><label for="si_t1" data-i18n="G25"></label>
-<div style="display:flex;gap:4px;">
-<select id="si_t1" onchange="debUpdATDetail()" style="width:45px;"></select>
-<select id="si_t2" onchange="debUpdATDetail()" style="width:45px;"></select>
-<select id="si_t3" onchange="debUpdATDetail()" style="width:45px;"></select>
-<select id="si_t4" onchange="debUpdATDetail()" style="width:45px;"></select>
+<div class="flex-row gap4">
+<select id="si_t1" onchange="debUpdATDetail()"></select>
+<select id="si_t2" onchange="debUpdATDetail()"></select>
+<select id="si_t3" onchange="debUpdATDetail()"></select>
+<select id="si_t4" onchange="debUpdATDetail()"></select>
 </div>
 </div>
 </div>
@@ -158,7 +158,7 @@
 <div class="si-section">
 <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
 <label for="si_target_step" style="color:#aaa;font-size:12px;">AT Debug</label>
-<input type="number" id="si_target_step" value="35" min="1" style="width:65px;" oninput="debUpdATDetail()">
+<input type="number" id="si_target_step" value="35" min="1" oninput="debUpdATDetail()">
 </div>
 <div class="si-result-box" id="si_target_results" style="border-color:#f44;"></div>
 </div>
@@ -373,7 +373,7 @@
 </details>
 <h3 class="h1sec" id="sec-location-TW">位置</h3>
 <p class=mb8>地圖入口的所在位置。<a href="#sec-bq-fq-TW" class=k1>FQ (Final Quality)</a> 能改變它的最大取値範圍：</p>
-<table class=h1t style="width:100%;max-width:250px">
+<table class="h1t table-full" style="max-width:250px">
 <!--@Loc_Table-->
 </table>
 <details class="h1det">
@@ -391,7 +391,7 @@
 </div>
 </details>
 <h3 class="h1sec" id="sec-rank-seed-TW">Rank、Seed</h3>
-<p style="margin-bottom:12px;">藏寶圖表面上由 <span class=cfff>地圖名稱</span> 組成，實際上由 <strong class=c0ff>Rank</strong> 和 <strong class=cf8f>Seed</strong> 兩個隱藏參數構成。<br>本工具的運作原理，就是用您輸入的各種「表面特徵」(例如 地圖名稱、位置、地形、怪物等級、樓層深度、BOSS 等) 査出 Rank 與 Seed 這兩個代表每一張地圖的「身分證號」。</p>
+<p class=mb12>藏寶圖表面上由 <span class=cfff>地圖名稱</span> 組成，實際上由 <strong class=c0ff>Rank</strong> 和 <strong class=cf8f>Seed</strong> 兩個隱藏參數構成。<br>本工具的運作原理，就是用您輸入的各種「表面特徵」(例如 地圖名稱、位置、地形、怪物等級、樓層深度、BOSS 等) 査出 Rank 與 Seed 這兩個代表每一張地圖的「身分證號」。</p>
 <div class=k23>
 <h4 class=k42>Seed</h4>
 <ul class=k46>
@@ -403,16 +403,16 @@
 </div>
 <div class="h1box2">
 <h4 class=k43>Rank</h4>
-<p class=k55>將下方提到的 <a href="#sec-bq-fq-TW" style="text-decoration:none"><strong class=k45>Final Quality (FQ)</strong></a> 劃分為 12 個區間，是為 Rank。</p>
+<p class=k55>將下方提到的 <a href="#sec-bq-fq-TW" class=plain-link><strong class=k45>Final Quality (FQ)</strong></a> 劃分為 12 個區間，是為 Rank。</p>
 <table class="h1s">
 <!--@Rank_Table-->
 </table>
 </div>
 <p>本工具可以在 URL 後面輸入 ?id=RRSSSS 來快速跳轉至用戶指定的 Rank 和 Seed。
-<br>例：<a href=?id=B50E5C target=_blank style="color:#11F514">?id=B50E5C</a> —— 跳轉至「見えざる魔神の道Lv87 (まさゆきの地図)」
-<br>例：<a href=?id=B53CA2 target=_blank style="color:#11F514">?id=B53CA2</a> —— 跳轉至「あらぶる光の世界Lv86 (川崎ロッカーの地図)」</p>
+<br>例：<a href=?id=B50E5C target=_blank class=map-link>?id=B50E5C</a> —— 跳轉至「見えざる魔神の道Lv87 (まさゆきの地図)」
+<br>例：<a href=?id=B53CA2 target=_blank class=map-link>?id=B53CA2</a> —— 跳轉至「あらぶる光の世界Lv86 (川崎ロッカーの地図)」</p>
 <h3 class="h1sec" id="sec-bq-fq-TW">Base Quality (BQ)、Final Quality (FQ)</h3>
-<div style="margin-bottom:12px">
+<div class=mb12>
 <strong class=c0ff>Base Quality (BQ)</strong><br>
 <code class=k4>BQ＝主角全職業最高Lv＋主角全職業最高轉生次數×5＋正在攻略的地圖Lv</code>
 </div>
@@ -452,13 +452,13 @@
 <li><strong class=c39c5bb>洞窟 & 水：</strong>廣闊空間的 側邊 有齒狀突出結構，如果不是走對角線，會讓玩家多走一點腳程。</li>
 <li><strong class=c39c5bb>洞窟 & 冰 & 火山：</strong>廣闊空間有像小石子一樣的障礙物，移動時需注意避開。</li>
 <li><strong class=c39c5bb>洞窟 (FloorMR 10-11)：</strong>會出現能把所有路口、通道 <span class=cf8f>全部堵死</span> 的「だいおうクジラ」，嚴重影響玩家從入口快速走到 BOSS 面前的體驗。其他地形問題沒這麼嚴重。</li>
-<li><strong class=c39c5bb>BOSS 樓層所需時間：</strong>從入口到 BOSS 跟前的行走時間也有地形差別：<span class=c0ff>遺跡 6.6秒</span>，<span class=cf88>火山 7.4秒</span>，<span style="color:#ddd">其餘 7.2秒</span>。這微小的差距足以改變部分低Lv發掘用地圖的排名。(來源: <a href="https://w.atwiki.jp/masha-masha/181.html" target=_blank class=k14>勇気ある旅人さんwiki</a>)</li>
+<li><strong class=c39c5bb>BOSS 樓層所需時間：</strong>從入口到 BOSS 跟前的行走時間也有地形差別：<span class=c0ff>遺跡 6.6秒</span>，<span class=cf88>火山 7.4秒</span>，<span class=cddd>其餘 7.2秒</span>。這微小的差距足以改變部分低Lv發掘用地圖的排名。(來源: <a href="https://w.atwiki.jp/masha-masha/181.html" target=_blank class=k14>勇気ある旅人さんwiki</a>)</li>
 </ul>
 </div>
 <h3 class="h1sec" id="sec-smr-depth-boss-TW">B1F 怪物等級 (SMR)、樓層深度、BOSS</h3>
 <div class=k53>
 <strong class=c0ff>具體某一層樓的怪物等級 (FloorMR) 的計算公式：</strong><br>
-<code style="background:#000;padding:2px 6px;color:#cff;border:1px solid #333;border-radius:3px;display:inline-block;margin-top:4px">FloorMR＝B1F怪物等級(SMR)＋int[(樓層數－1)÷4]</code><br>
+<code class=code-example>FloorMR＝B1F怪物等級(SMR)＋int[(樓層數－1)÷4]</code><br>
 ※「樓層數」指「具體第幾層樓」,「樓層深度」指「BOSS前總共幾層樓」, 勿混淆
 </div>
 <table class="h1s">
@@ -476,12 +476,12 @@
 <p class=k21>DQ9 生成地圖時，因某些機制，會出現下述匪夷所思的現象。</p>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:130px">現象名稱</th>
+<th class=w130>現象名稱</th>
 <th>說明</th>
 </tr>
 <tr>
 <td class="bug">乳首</td>
-<td class="bugd">原本用於形容「浮在半空中」的寶箱 <span class=c888>(僅部分火山地形的地圖 肉眼可見)</span>，因機制相同，本工具將「被封在牆壁中」的寶箱也歸於此類。<br>如果整層樓只有一個被封在牆壁中的寶箱，則在本工具中叫做「無寶箱樓層」。<br><span class=c888>此名稱源自於 5ch <a href=https://kako.5ch.net/test/read.cgi/ff/1251713439 target=_blank class=caaa>原 Post</a>。樓主講到用 Nintendo DS 的觸摸筆戳寶箱時，2 樓大叔插話說不如也戳一戳他的乳首，之後整個氣氛被帶到把樓主的地圖命名為「乳首」。自此之後所有「寶箱浮在半空中」的地圖都叫「乳首地圖」。</span><br><span style="color:#996">注：0000~7FFF 中，實機上能看到「浮在半空中的寶箱」的 Seed 只有 7 種：07FE、1811、2416、2489、5808、623C、7930。</span></td>
+<td class="bugd">原本用於形容「浮在半空中」的寶箱 <span class=c888>(僅部分火山地形的地圖 肉眼可見)</span>，因機制相同，本工具將「被封在牆壁中」的寶箱也歸於此類。<br>如果整層樓只有一個被封在牆壁中的寶箱，則在本工具中叫做「無寶箱樓層」。<br><span class=c888>此名稱源自於 5ch <a href=https://kako.5ch.net/test/read.cgi/ff/1251713439 target=_blank class=caaa>原 Post</a>。樓主講到用 Nintendo DS 的觸摸筆戳寶箱時，2 樓大叔插話說不如也戳一戳他的乳首，之後整個氣氛被帶到把樓主的地圖命名為「乳首」。自此之後所有「寶箱浮在半空中」的地圖都叫「乳首地圖」。</span><br><span class=c996>注：0000~7FFF 中，實機上能看到「浮在半空中的寶箱」的 Seed 只有 7 種：07FE、1811、2416、2489、5808、623C、7930。</span></td>
 </tr>
 <tr>
 <td class="bug">イケない通路</td>
@@ -561,7 +561,7 @@
 <p class=k6>　以下介紹 本搜尋功能 的選項：</p>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:130px">選項</th>
+<th class=w130>選項</th>
 <th>說明</th>
 </tr>
 <tr>
@@ -608,7 +608,7 @@
 <h3 class="h1sec" id="sec-special-floor-TW">特殊樓層 (ElistOfs) 與 指定 ONLY 怪物</h3>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:90px">類型</th>
+<th class=w90>類型</th>
 <th>說明</th>
 </tr>
 <tr>
@@ -633,7 +633,7 @@
 </tr>
 <tr>
 <td class="bug">Flag0<br><span class=k16>(D 値)</span></td>
-<td class="bugd">特殊樓層右下角，不出現任何怪物的區域中的白方格數。<br><span class=c888>搜尋結果中，以 <span style="background:#fa0;color:#000;padding:1px 4px;border-radius:3px;font-size:10px;">15</span> 這樣的圖案來表示。</span><br><span class=c39c5bb>※ 此區域可使用「地圖法秘技」來操縱怪物掉寶</span></td>
+<td class="bugd">特殊樓層右下角，不出現任何怪物的區域中的白方格數。<br><span class=c888>搜尋結果中，以 <span class="flag-d">15</span> 這樣的圖案來表示。</span><br><span class=c39c5bb>※ 此區域可使用「地圖法秘技」來操縱怪物掉寶</span></td>
 </tr>
 </table>
 <div class="h1box3">
@@ -688,7 +688,7 @@
 <li><strong class=c4f4>保持不變</strong>：每層樓的佈局、樓梯位置、寶箱位置、出現怪物、寶箱等級。</li>
 </ul>
 <p class=k6>　如果 Multibug 觸發後的 <strong class=cc8f>樓層深度 比原來大</strong>，玩家就能<strong class=cc8f>進入 比原來的 樓層深度 還要深的 額外樓層</strong>。</p>
-<p style="margin-bottom:16px;color:#ccc;font-size:12px">　Host 能到達的 最深樓層 是 Multibug 觸發後的 樓層深度 —— Host 永遠無法突破這個上限。但<strong class=cc8f>如果 Multibug 使樓層增加，Host 走到 增加的樓層 後呼叫 Guest 加入，Guest 就可以繼續往更深處走，最多到達 B16F</strong> (遊戲的絕對上限)。本工具源代碼中的「<strong style="color:#f4f">強制 16 層</strong>」模式即是模擬這種情形。如果 Multibug 觸發後樓層不變或減少，則不存在「增加的樓層」供 Host 站立並呼叫 Guest，強制 16 層無法發生。</p>
+<p style="margin-bottom:16px;color:#ccc;font-size:12px">　Host 能到達的 最深樓層 是 Multibug 觸發後的 樓層深度 —— Host 永遠無法突破這個上限。但<strong class=cc8f>如果 Multibug 使樓層增加，Host 走到 增加的樓層 後呼叫 Guest 加入，Guest 就可以繼續往更深處走，最多到達 B16F</strong> (遊戲的絕對上限)。本工具源代碼中的「<strong class=cf4f>強制 16 層</strong>」模式即是模擬這種情形。如果 Multibug 觸發後樓層不變或減少，則不存在「增加的樓層」供 Host 站立並呼叫 Guest，強制 16 層無法發生。</p>
 <h4 class="h1h4">樓層增加 可以幹甚麼？</h4>
 <ul class=k15>
 <li>某些地圖的 <strong class=h2k>Host 處增加的樓層</strong> 或 <strong class=cf6f>強制 16 層</strong> 中有 <strong>ONLY、敵減</strong> 等特殊樓層。<strong class=cfff>這些特殊樓層出現的怪物 有些是 一般的 ONLY 敵減 無法出現的怪物</strong> (比如 Multibug 狀態下的 <code>火山地形 はぐれメタル ONLY</code> 等等)。</li>
@@ -696,7 +696,7 @@
 <li>搜尋結果中 <strong class=cf6f>強制 16 層</strong> 才有的 <strong>特殊樓層</strong>，用<strong class=cf6f>紫紅字</strong>表示。</li>
 <li>搜尋結果中 <strong class=h2k>Host 處增加的樓層</strong> 才有的 <strong>特殊樓層</strong>，用<strong class=h2k>橙字</strong>表示。(有一個「🍊」符號的打勾方框 就是用來限定搜尋 這種類型的地圖)</li>
 <li>不管有沒增加樓層 都一定有的 <strong>特殊樓層</strong>，用<strong class=c4f4>綠字</strong>表示。</li>
-<li>Multibug 使樓層減少時，原本存在但被減掉的樓層 中的 <strong>特殊樓層</strong>，用<strong style="color:#00a2e8">藍字</strong>表示。</li>
+<li>Multibug 使樓層減少時，原本存在但被減掉的樓層 中的 <strong>特殊樓層</strong>，用<strong class=h2ref>藍字</strong>表示。</li>
 </ul>
 <h4 class=h1h4>甚麼情況下樓層會增加？</h4>
 <p class=k6>　Multibug 觸發後造成的 <strong class=cc8f>亂數+1</strong> 只改變亂數，不改變地圖 Rank，因此 樓層深度 能在同一個範圍內被重新計算：</p>
@@ -720,21 +720,21 @@
 <p class=k39><strong class=h2b9>Rank 02</strong> (樓層深度 2–4，SMR 1–3)：<strong class=cac0>Bug 樓層深度 = SMR+1</strong></p>
 <table class="h1s">
 <tr class=hdr2><th>原始 SMR</th><th>Bug 樓層深度</th><th>結果</th></tr>
-<tr><td>1</td><td>2</td><td style="color:#f84">必定不增加（原始樓層深度 ≥ 2）</td></tr>
+<tr><td>1</td><td>2</td><td class=cf84>必定不增加（原始樓層深度 ≥ 2）</td></tr>
 <tr><td>2</td><td>3</td><td>僅在原始樓層深度 = 2 時增加</td></tr>
 <tr><td>3</td><td>4</td><td>原始樓層深度 = 2 或 3 時增加</td></tr>
 </table>
 <p class=k39><strong class=h2b9>Rank 38 / 3D</strong> (樓層深度 4–6，SMR 2–4)：<strong class=cac0>Bug 樓層深度 = SMR+2</strong></p>
 <table class="h1s">
 <tr class=hdr2><th>原始 SMR</th><th>Bug 樓層深度</th><th>結果</th></tr>
-<tr><td>2</td><td>4</td><td style="color:#f84">必定不增加（原始樓層深度 ≥ 4）</td></tr>
+<tr><td>2</td><td>4</td><td class=cf84>必定不增加（原始樓層深度 ≥ 4）</td></tr>
 <tr><td>3</td><td>5</td><td>僅在原始樓層深度 = 4 時增加</td></tr>
 <tr><td>4</td><td>6</td><td>原始樓層深度 = 4 或 5 時增加</td></tr>
 </table>
 <p class=k39>因此：</p>
 <ul class=k15>
-<li><strong class=h2b9>SMR＝1</strong> 的地圖，就算有 <strong style="color:#0ac">Multibug ONLY / 敵減 的樓層</strong> 也<strong class=cf8f>無法訪問</strong>。</li>
-<li><strong class=h2b9>SMR＝2</strong> 的地圖，只有 <strong class=ccf2>Rank 02</strong> 才有機會訪問到 <strong style="color:#0ac">Multibug ONLY / 敵減 的樓層</strong>，<strong class=cf8f>Rank 38 / 3D 無法訪問</strong>。</li>
+<li><strong class=h2b9>SMR＝1</strong> 的地圖，就算有 <strong class=c0ac>Multibug ONLY / 敵減 的樓層</strong> 也<strong class=cf8f>無法訪問</strong>。</li>
+<li><strong class=h2b9>SMR＝2</strong> 的地圖，只有 <strong class=ccf2>Rank 02</strong> 才有機會訪問到 <strong class=c0ac>Multibug ONLY / 敵減 的樓層</strong>，<strong class=cf8f>Rank 38 / 3D 無法訪問</strong>。</li>
 </ul>
 </details>
 </div>
@@ -771,7 +771,7 @@
 </details>
 <h3 class="h1sec" id="sec-location-EN">Location</h3>
 <p class=mb8>Location is the spot that the map entrance located on the overworld.<br><a href="#sec-bq-fq-EN" class=k1>FQ (Final Quality)</a> determines the maximum range of possible locations:</p>
-<table class=h1t style="width:100%;max-width:300px">
+<table class="h1t table-full table-300">
 <!--@Loc_Table-->
 </table>
 <details class="h1det">
@@ -789,7 +789,7 @@
 </div>
 </details>
 <h3 class="h1sec" id="sec-rank-seed-EN">Rank &amp;Seed</h3>
-<p style="margin-bottom:12px;color:#aaa">A treasure map is nominally defined by its <span class=cfff>grotto name</span>, but internally it is constructed from two hidden parameters: <strong class=c0ff>Rank</strong> and <strong class=cf8f>Seed</strong>.<br>The core principle of this tool is to determine the Rank and Seed — the "ID number" of each map — based on the various nominal features you input.</p>
+<p class="mb12 caaa">A treasure map is nominally defined by its <span class=cfff>grotto name</span>, but internally it is constructed from two hidden parameters: <strong class=c0ff>Rank</strong> and <strong class=cf8f>Seed</strong>.<br>The core principle of this tool is to determine the Rank and Seed — the "ID number" of each map — based on the various nominal features you input.</p>
 <div class=k23>
 <h4 class=k42>Seed</h4>
 <ul class=k46>
@@ -801,14 +801,14 @@
 </div>
 <div class="h1box2">
 <h4 class=k43>Rank</h4>
-<p class=k55>The <a href="#sec-bq-fq-EN" style="text-decoration:none"><strong class=k45>Final Quality (FQ)</strong></a> mentioned below is divided into 12 intervals, which define the Rank.</p>
+<p class=k55>The <a href="#sec-bq-fq-EN" class=plain-link><strong class=k45>Final Quality (FQ)</strong></a> mentioned below is divided into 12 intervals, which define the Rank.</p>
 <table class="h1s">
 <!--@Rank_Table-->
 </table>
-<p>This tool supports typing ?id=RRSSSS after the URL to jump to the grotto with specified Rank &amp; Seed. (e.g. <a href=?id=797854 target=_blank style="color:#11F514">?id=797854</a> makes it jump to Silver Marsh of Bane Lv.58, <a href=?id=B50E5C target=_blank style="color:#11F514">?id=B50E5C</a> to Ruby Path of Doom Lv.87 (まさゆきの地図), and <a href=?id=B53CA2 target=_blank style="color:#11F514">?id=B53CA2</a> to Emerald World of Gloom Lv.86 (川崎ロッカーの地図))</p>
+<p>This tool supports typing ?id=RRSSSS after the URL to jump to the grotto with specified Rank &amp; Seed. (e.g. <a href=?id=797854 target=_blank class=map-link>?id=797854</a> makes it jump to Silver Marsh of Bane Lv.58, <a href=?id=B50E5C target=_blank class=map-link>?id=B50E5C</a> to Ruby Path of Doom Lv.87 (まさゆきの地図), and <a href=?id=B53CA2 target=_blank class=map-link>?id=B53CA2</a> to Emerald World of Gloom Lv.86 (川崎ロッカーの地図))</p>
 </div>
 <h3 class="h1sec" id="sec-bq-fq-EN">Base Quality (BQ) &amp;Final Quality (FQ)</h3>
-<div style="margin-bottom:12px">
+<div class=mb12>
 <strong class=c0ff>Base Quality (BQ)</strong><br>
 <code class=k4>BQ = HeroLv + HeroRev×5 + MapLv</code>
 <br>HeroLv = Hero's highest Lv across all vocations
@@ -848,13 +848,13 @@
 <li><strong class=c39c5bb>Caves & Water:</strong> The edges of open areas have protruding structures, forcing the player to walk a bit.</li>
 <li><strong class=c39c5bb>Caves & Ice & Fire:</strong> Open areas have small pebble-like obstacles that require careful avoidance when moving.</li>
 <li><strong class=c39c5bb>Caves (FloorMR 10-11):</strong> The monster Stale Whale can <span class=cf8f>completely block all junctions and corridors</span>, severely hindering the player's ability to quickly reach the BOSS from the entrance. Other types have less severe issues.</li>
-<li><strong class=c39c5bb>BOSS floor travel time:</strong> The time from the floor entrance to the BOSS also varies by terrain type: <span class=c0ff>Ruins 6.6s</span>, <span class=cf88>Fire 7.4s</span>, <span style="color:#ddd">all others 7.2s</span>. This small difference is enough to affect the ranking of some low-Lv excavation maps. (Source: <a href="https://w.atwiki.jp/masha-masha/181.html" target=_blank class=k14>勇気ある旅人さんwiki</a>)</li>
+<li><strong class=c39c5bb>BOSS floor travel time:</strong> The time from the floor entrance to the BOSS also varies by terrain type: <span class=c0ff>Ruins 6.6s</span>, <span class=cf88>Fire 7.4s</span>, <span class=cddd>all others 7.2s</span>. This small difference is enough to affect the ranking of some low-Lv excavation maps. (Source: <a href="https://w.atwiki.jp/masha-masha/181.html" target=_blank class=k14>勇気ある旅人さんwiki</a>)</li>
 </ul>
 </div>
 <h3 class="h1sec" id="sec-smr-depth-boss-EN">SMR, Depth, Boss</h3>
 <div class=k53>
 <strong class=c0ff>Formula for a specific floor's Monster Rank (FloorMR):</strong><br>
-<code style="background:#000;padding:2px 6px;color:#cff;border:1px solid #333;border-radius:3px;display:inline-block;margin-top:4px">FloorMR = B1F Monster Rank (SMR) + int[(Floor Number - 1)÷4]</code><br>
+<code class=code-example>FloorMR = B1F Monster Rank (SMR) + int[(Floor Number - 1)÷4]</code><br>
 ※ "Floor Number" means which floor it is; "Depth" means how many floors there are before the boss. Don't confuse the two.
 </div>
 <table class="h1s">
@@ -872,12 +872,12 @@
 <p class=k21>Due to certain mechanisms in DQ9's map generation, the following bizarre phenomena can occur.</p>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:130px">Phenomenon</th>
+<th class=w130>Phenomenon</th>
 <th>Description</th>
 </tr>
 <tr>
 <td class="bug">Nipple</td>
-<td class="bugd">Originally a term for a chest "floating in mid-air" on certain Fire maps.<br>Because the mechanism is the same, this tool also groups chests "embedded inside a wall" under the same name.<br>If a floor contains only a single chest embedded in the wall, it is called "Chestless."<br><span class=c888>This name originates from a <a href=https://kako.5ch.net/test/read.cgi/ff/1251713439 target=_blank class=caaa>5ch thread</a>. OP mentioned poking a chest with the DS stylus, then #2 joked about poking his nipples too, which derailed the whole thread into naming OP's grotto "Nipple Map". Since then, all maps with "chests floating in mid-air" have been categorized into Nipple Maps.</span><br><span style="color:#996">Note: In 0000~7FFF, only 7 Seeds player can actually see the chest floating in mid-air: 07FE, 1811, 2416, 2489, 5808, 623C, 7930.</span></td>
+<td class="bugd">Originally a term for a chest "floating in mid-air" on certain Fire maps.<br>Because the mechanism is the same, this tool also groups chests "embedded inside a wall" under the same name.<br>If a floor contains only a single chest embedded in the wall, it is called "Chestless."<br><span class=c888>This name originates from a <a href=https://kako.5ch.net/test/read.cgi/ff/1251713439 target=_blank class=caaa>5ch thread</a>. OP mentioned poking a chest with the DS stylus, then #2 joked about poking his nipples too, which derailed the whole thread into naming OP's grotto "Nipple Map". Since then, all maps with "chests floating in mid-air" have been categorized into Nipple Maps.</span><br><span class=c996>Note: In 0000~7FFF, only 7 Seeds player can actually see the chest floating in mid-air: 07FE, 1811, 2416, 2489, 5808, 623C, 7930.</span></td>
 </tr>
 <tr>
 <td class="bug">Chamber</td>
@@ -958,7 +958,7 @@
 <p class=k6>The search options:</p>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:130px">Option</th>
+<th class=w130>Option</th>
 <th>Description</th>
 </tr>
 <tr>
@@ -1006,7 +1006,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <h3 class="h1sec" id="sec-special-floor-EN">Special Floors (ElistOfs) and ONLY Monsters</h3>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:90px">Type</th>
+<th class=w90>Type</th>
 <th>Description</th>
 </tr>
 <tr>
@@ -1031,7 +1031,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </tr>
 <tr>
 <td class="bug">Flag0<br><span class=k16>(D value)</span></td>
-<td class="bugd">The number of white tiles in the "no-spawn zone" at the bottom-right of a special floor.<br><span class=c888>In search results, it is shown as <span style="background:#fa0;color:#000;padding:1px 4px;border-radius:3px;font-size:10px;">15</span>.</span><br><span class=c39c5bb>※ In this zone, the "Map Method" can be used to control monster drops</span></td>
+<td class="bugd">The number of white tiles in the "no-spawn zone" at the bottom-right of a special floor.<br><span class=c888>In search results, it is shown as <span class="flag-d">15</span>.</span><br><span class=c39c5bb>※ In this zone, the "Map Method" can be used to control monster drops</span></td>
 </tr>
 </table>
 <div class="h1box3">
@@ -1042,7 +1042,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <summary>📖 Mechanism & the history of "No-enemy/Triple None → ONLY/Reduced" misjudgments</summary>
 <div>
 <h4 class=h1h4>Why special floors exist: memory overflow</h4>
-<p style="text-align:justify">In DQ9 grotto maps, floor data is organized as "Layout" → "Enemy List".</p>
+<p class=justify>In DQ9 grotto maps, floor data is organized as "Layout" → "Enemy List".</p>
 <p class=k47>When a floor is very large and has many white tiles:</p>
 <ul class=k2>
 <li>The layout data swells in size</li>
@@ -1100,7 +1100,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>Search results for <strong>special floors</strong> that only exist under <strong class=cf6f>Force 16 Floors</strong> are shown in <strong class=cf6f>magenta</strong>.</li>
 <li>Search results for <strong>special floors</strong> that only exist within <strong class=h2k>increased floors</strong> are shown in <strong class=h2k>orange</strong> (the Orange checkbox filter restricts the search to this type of map).</li>
 <li>Search results for <strong>special floors</strong> that exist regardless of floor increase are shown in <strong class=c4f4>green</strong>.</li>
-<li>When Multibug decreases the floor count, <strong>special floors</strong> among the originally existing floors that were removed are shown in <strong style="color:#00a2e8">blue</strong>.</li>
+<li>When Multibug decreases the floor count, <strong>special floors</strong> among the originally existing floors that were removed are shown in <strong class=h2ref>blue</strong>.</li>
 </ul>
 <h4 class=h1h4>When Do Floors Increase?</h4>
 <p class=mb8>Since <strong class=cc8f>RNG+1</strong> doesn't change the grotto Rank, the Depth is re-generated within the same Range:</p>
@@ -1124,21 +1124,21 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <p class=mb4><strong class=h2b9>Rank 02</strong> (Depth 2–4, SMR 1–3): <strong class=cac0>Bugged Depth = SMR+1</strong></p>
 <table class="h1s">
 <tr class=hdr2><th>Orig. SMR</th><th>Bug Depth</th><th>Result</th></tr>
-<tr><td>1</td><td>2</td><td style="color:#f84">Never increases (original Depth ≥ 2)</td></tr>
+<tr><td>1</td><td>2</td><td class=cf84>Never increases (original Depth ≥ 2)</td></tr>
 <tr><td>2</td><td>3</td><td>Increases only if original Depth = 2</td></tr>
 <tr><td>3</td><td>4</td><td>Increases if original Depth = 2 or 3</td></tr>
 </table>
 <p class=mb4><strong class=h2b9>Rank 38 / 3D</strong> (Depth 4–6, SMR 2–4): <strong class=cac0>Bugged Depth = SMR+2</strong></p>
 <table class="h1s">
 <tr class=hdr2><th>Orig. SMR</th><th>Bug Depth</th><th>Result</th></tr>
-<tr><td>2</td><td>4</td><td style="color:#f84">Never increases (original Depth ≥ 4)</td></tr>
+<tr><td>2</td><td>4</td><td class=cf84>Never increases (original Depth ≥ 4)</td></tr>
 <tr><td>3</td><td>5</td><td>Increases only if original Depth = 4</td></tr>
 <tr><td>4</td><td>6</td><td>Increases if original Depth = 4 or 5</td></tr>
 </table>
 <p class=mb4>Therefore:</p>
 <ul class=k2>
-<li>Maps with <strong>SMR = 1</strong> — even if they have <strong style="color:#0ac">Multibug ONLY / reduced-enemy floors</strong>, those floors are <strong class=cf8f>inaccessible</strong>.</li>
-<li>Maps with <strong>SMR = 2</strong> — only <strong class=ccf2>Rank 02</strong> has a chance to access <strong style="color:#0ac">Multibug ONLY / reduced-enemy floors</strong>;<strong class=cf8f>Rank 38 / 3D cannot</strong>.</li>
+<li>Maps with <strong>SMR = 1</strong> — even if they have <strong class=c0ac>Multibug ONLY / reduced-enemy floors</strong>, those floors are <strong class=cf8f>inaccessible</strong>.</li>
+<li>Maps with <strong>SMR = 2</strong> — only <strong class=ccf2>Rank 02</strong> has a chance to access <strong class=c0ac>Multibug ONLY / reduced-enemy floors</strong>;<strong class=cf8f>Rank 38 / 3D cannot</strong>.</li>
 </ul>
 </details>
 </div>
@@ -1175,7 +1175,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </details>
 <h3 class="h1sec" id="sec-location-JP">場所</h3>
 <p class=mb8>地図入口の場所。<a href="#sec-bq-fq-JP" class=k1>Final 値</a> によって範囲が変わる：</p>
-<table class=h1t style="width:100%;max-width:300px">
+<table class="h1t table-full table-300">
 <!--@Loc_Table-->
 </table>
 <details class="h1det">
@@ -1193,7 +1193,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </div>
 </details>
 <h3 class="h1sec" id="sec-rank-seed-JP">Rank、Seed</h3>
-<p style="margin-bottom:12px;color:#aaa">宝の地図は <span class=cfff>地図名</span> で構成されているように見えるが、実際には <strong class=c0ff>Rank</strong> と <strong class=cf8f>Seed</strong> という 2 つの隠しパラメータで構成されている。<br>本ツールの基本的な使い方は、入力された各種の特徴から、各地図の「身分証明書番号」である Rank と Seed を特定することにある。</p>
+<p class="mb12 caaa">宝の地図は <span class=cfff>地図名</span> で構成されているように見えるが、実際には <strong class=c0ff>Rank</strong> と <strong class=cf8f>Seed</strong> という 2 つの隠しパラメータで構成されている。<br>本ツールの基本的な使い方は、入力された各種の特徴から、各地図の「身分証明書番号」である Rank と Seed を特定することにある。</p>
 <div class=k23>
 <h4 class=k42>Seed</h4>
 <ul class=k46>
@@ -1204,14 +1204,14 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </div>
 <div class="h1box2">
 <h4 class=k43>Rank</h4>
-<p class=k55>下記の <a href="#sec-bq-fq-JP" style="text-decoration:none"><strong class=k45>Final 値</strong></a> を 12 区間に分けたもの。</p>
+<p class=k55>下記の <a href="#sec-bq-fq-JP" class=plain-link><strong class=k45>Final 値</strong></a> を 12 区間に分けたもの。</p>
 <table class="h1s">
 <!--@Rank_Table-->
 </table>
-<p>本ツールは URL の後に ?id=RRSSSS を入力すれば、指定された Rank と Seed の地図に飛ばされる。(例：<a href=?id=B50E5C target=_blank style="color:#11F514">?id=B50E5C</a> で 見えざる魔神の道Lv87 (まさゆきの地図) に、<a href=?id=B53CA2 target=_blank style="color:#11F514">?id=B53CA2</a> で あらぶる光の世界Lv86 (川崎ロッカーの地図) に飛ばされる)</p>
+<p>本ツールは URL の後に ?id=RRSSSS を入力すれば、指定された Rank と Seed の地図に飛ばされる。(例：<a href=?id=B50E5C target=_blank class=map-link>?id=B50E5C</a> で 見えざる魔神の道Lv87 (まさゆきの地図) に、<a href=?id=B53CA2 target=_blank class=map-link>?id=B53CA2</a> で あらぶる光の世界Lv86 (川崎ロッカーの地図) に飛ばされる)</p>
 </div>
 <h3 class="h1sec" id="sec-bq-fq-JP">Base 値、Final 値</h3>
-<div style="margin-bottom:12px">
+<div class=mb12>
 <strong class=c0ff>Base 値</strong><br>
 <code class=k4>Base値＝主人公の全職の最高Lv＋主人公の全職の最高転生回数×5＋今潜っている地図Lv</code>
 </div>
@@ -1248,16 +1248,16 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li><strong class=c39c5bb>洞窟 & 水：</strong>広い空間の壁に突起構造があり、プレイヤーの移動距離をやや増やせる。</li>
 <li><strong class=c39c5bb>洞窟 & 氷 & 火山：</strong>広い空間に小石のような障害物があり、移動時に避ける必要がある。</li>
 <li><strong class=c39c5bb>洞窟 (敵ランク10-11)：</strong>すべての通路・交差点を <span class=cf8f>完全に塞ぐ</span>「だいおうクジラ」が出現し、プレイヤーの地図潜りに嫌な体験を与える。他の地形ではこのような問題があまりない。</li>
-<li><strong class=c39c5bb>ボスフロアの所要時間：</strong>フロア入口からボスまでの所要時間にも地形差がある：<span class=c0ff>遺跡 6.6秒</span>、<span class=cf88>火山 7.4秒</span>、<span style="color:#ddd">その他はすべて 7.2秒</span>。この僅かな差が一部の低 Lv 発掘用地図のランキングを実際に変えた。(出典: <a href="https://w.atwiki.jp/masha-masha/181.html" target=_blank class=k14>勇気ある旅人さんwiki</a>)</li>
+<li><strong class=c39c5bb>ボスフロアの所要時間：</strong>フロア入口からボスまでの所要時間にも地形差がある：<span class=c0ff>遺跡 6.6秒</span>、<span class=cf88>火山 7.4秒</span>、<span class=cddd>その他はすべて 7.2秒</span>。この僅かな差が一部の低 Lv 発掘用地図のランキングを実際に変えた。(出典: <a href="https://w.atwiki.jp/masha-masha/181.html" target=_blank class=k14>勇気ある旅人さんwiki</a>)</li>
 </ul>
 </div>
 <h3 class="h1sec" id="sec-smr-depth-boss-JP">B1F 敵ランク (SMR)、深さ、BOSS</h3>
 <div class=k53>
 <strong class=c0ff>特定フロアの敵ランク (FloorMR) の計算式：</strong><br>
-<code style="background:#000;padding:2px 6px;color:#cff;border:1px solid #333;border-radius:3px;display:inline-block;margin-top:4px">FloorMR＝B1F敵ランク(SMR)＋int[(フロア数－1)÷4]</code><br>
+<code class=code-example>FloorMR＝B1F敵ランク(SMR)＋int[(フロア数－1)÷4]</code><br>
 ※「フロア数」は地下何階かを指し、「深さ」は BOSS までに全部で何フロアあるかを指す。混同しないこと。
 </div>
-<table class=h1t style="100%;font-size:11px">
+<table class="h1t small-table">
 <!--@SMRBoss_Table-->
 </table>
 <details class="h1det" id="det-boss-names-JP">
@@ -1272,12 +1272,12 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <p class=k21>DQ9 の地図を生成する時、特定のメカニズムにより、下記のような奇妙な現象が発生する。</p>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:130px">現象</th>
+<th class=w130>現象</th>
 <th>説明</th>
 </tr>
 <tr>
 <td class="bug">乳首</td>
-<td class="bugd">一部の火山マップに現れる「空中に浮いている」宝箱を指す呼び方だったが、メカニズムが同じため、本ツールでは「壁の中に封じ込められている」宝箱もこのカテゴリーに含める。1フロアに宝箱が1つしかなく、かつそれが壁内に封じ込められている場合は「箱無しフロア」と呼ぶ。<br><span class=c888>この名称は 5ch の<a href=https://kako.5ch.net/test/read.cgi/ff/1251713439 target=_blank class=caaa>元スレ</a>に由来する。スレ主 (ぬるぽ氏) が DS のタッチペンで宝箱をツンツンする話をしたとき、2の人が「俺の乳首もツンツンしてくれ」と茶化し、その空気の流れでスレ主の地図が「乳首」と名付けられた。以降、「宝箱が空中に浮いている」地図はすべて「乳首地図」と呼ばれるようになった。</span><br><span style="color:#996">注：0000~7FFF の中、実機で空中に浮いている宝箱を見える Seed は以下 7 種類：07FE、1811、2416、2489、5808、623C、7930。</span></td>
+<td class="bugd">一部の火山マップに現れる「空中に浮いている」宝箱を指す呼び方だったが、メカニズムが同じため、本ツールでは「壁の中に封じ込められている」宝箱もこのカテゴリーに含める。1フロアに宝箱が1つしかなく、かつそれが壁内に封じ込められている場合は「箱無しフロア」と呼ぶ。<br><span class=c888>この名称は 5ch の<a href=https://kako.5ch.net/test/read.cgi/ff/1251713439 target=_blank class=caaa>元スレ</a>に由来する。スレ主 (ぬるぽ氏) が DS のタッチペンで宝箱をツンツンする話をしたとき、2の人が「俺の乳首もツンツンしてくれ」と茶化し、その空気の流れでスレ主の地図が「乳首」と名付けられた。以降、「宝箱が空中に浮いている」地図はすべて「乳首地図」と呼ばれるようになった。</span><br><span class=c996>注：0000~7FFF の中、実機で空中に浮いている宝箱を見える Seed は以下 7 種類：07FE、1811、2416、2489、5808、623C、7930。</span></td>
 </tr>
 <tr>
 <td class="bug">イケない通路</td>
@@ -1357,7 +1357,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <p class=k6>本検索機能のオプションは以下の通り：</p>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:130px">オプション</th>
+<th class=w130>オプション</th>
 <th>説明</th>
 </tr>
 <tr>
@@ -1407,7 +1407,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <h3 class="h1sec" id="sec-special-floor-JP">特殊フロア (ElistOfs) と オンリーモンスター</h3>
 <table class="h1w">
 <tr class=hdr2>
-<th style="width:90px">種別</th>
+<th class=w90>種別</th>
 <th>説明</th>
 </tr>
 <tr>
@@ -1432,7 +1432,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </tr>
 <tr>
 <td class="bug">Flag0<br><span class=k16>(D 値)</span></td>
-<td class="bugd">特殊フロアの右下、「モンスターの出ないエリア」にある白マスの数。<br><span class=c888>検索結果では <span style="background:#fa0;color:#000;padding:1px 4px;border-radius:3px;font-size:10px;">15</span> のように表示される。</span><br><span class=c39c5bb>※ このエリアに「地図法」でモンスターのアイテムをドロップさせることができる</span></td>
+<td class="bugd">特殊フロアの右下、「モンスターの出ないエリア」にある白マスの数。<br><span class=c888>検索結果では <span class="flag-d">15</span> のように表示される。</span><br><span class=c39c5bb>※ このエリアに「地図法」でモンスターのアイテムをドロップさせることができる</span></td>
 </tr>
 </table>
 <div class="h1box3">
@@ -1443,7 +1443,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <summary>📖 メカニズムと「敵無・無無無 → オンリー・敵減」誤判定の歴史</summary>
 <div>
 <h4 class=h1h4>特殊フロアの存在理由：メモリオーバーフロー</h4>
-<p style="text-align:justify">DQ9 宝の地図のフロアデータは、「レイアウト」→「敵リスト」という形で組成する。</p>
+<p class=justify>DQ9 宝の地図のフロアデータは、「レイアウト」→「敵リスト」という形で組成する。</p>
 <p class=k47>もしあるフロアの面積が非常に大きく、白マスが多い場合になると：</p>
 <ul class=k2>
 <li>レイアウトデータが肥大化する</li>
@@ -1498,10 +1498,10 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k2>
 <li>一部の地図では、<strong class=h2k>ホスト側の増えたフロア</strong>または<strong class=cf6f>強制 16 フロア</strong>の中に <strong>オンリー・敵減</strong>フロア がある（例：マルチバグ状態の ベホマスライムオンリー など）。<strong class=cfff>こうした特殊フロアには、普通のオンリー・敵減フロアには出ないモンスターがいることもある</strong>（例：マルチバグ状態の <code>火山のはぐれメタルオンリー</code> など）。</li>
 <li>一部の地図では、<strong class=h2k>ホスト側の増えたフロア</strong>の中により多くの<strong>高ランク宝箱</strong>がある（例：マルチバグ状態の S9 など）。</li>
-<li><strong style="color:#f4f">強制 16 フロア</strong>でのみ存在する<strong>特殊フロア</strong>の検索結果は<strong class=cf6f>マゼンタ</strong>で表示される。</li>
+<li><strong class=cf4f>強制 16 フロア</strong>でのみ存在する<strong>特殊フロア</strong>の検索結果は<strong class=cf6f>マゼンタ</strong>で表示される。</li>
 <li><strong class=h2k>増えたフロア</strong>でのみ存在する<strong>特殊フロア</strong>の検索結果は<strong class=h2k>オレンジ</strong>で表示される（オレンジのチェックボックスはこのタイプの地図に検索を限定するためのもの）。</li>
 <li>階層数増加の有無にかかわらず必ず存在する<strong>特殊フロア</strong>の検索結果は<strong class=c4f4>緑</strong>で表示される。</li>
-<li>マルチバグで階層数が減少した場合、元々存在していたが削られたフロアの中の<strong>特殊フロア</strong>の検索結果は<strong style="color:#00a2e8">青</strong>で表示される。</li>
+<li>マルチバグで階層数が減少した場合、元々存在していたが削られたフロアの中の<strong>特殊フロア</strong>の検索結果は<strong class=h2ref>青</strong>で表示される。</li>
 </ul>
 <h4 class=h1h4>どんな場合にフロアが増える？</h4>
 <p class=mb8>マルチバグによる<strong class=cc8f>乱数+1</strong>は地図の Rank を変えないため、階層数は同じ範囲内で再計算される：</p>
@@ -1525,21 +1525,21 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <p class=mb4><strong class=h2b9>Rank 02</strong>（深さ 2–4、SMR 1–3）：<strong class=cac0>Bug 深さ = SMR+1</strong></p>
 <table class="h1s">
 <tr class=hdr2><th>元の SMR</th><th>Bug 深さ</th><th>結果</th></tr>
-<tr><td>1</td><td>2</td><td style="color:#f84">必ず増加しない (元の深さ ≥ 2)</td></tr>
+<tr><td>1</td><td>2</td><td class=cf84>必ず増加しない (元の深さ ≥ 2)</td></tr>
 <tr><td>2</td><td>3</td><td>元の深さ = 2 の場合のみ増加</td></tr>
 <tr><td>3</td><td>4</td><td>元の深さ = 2 または 3 で増加</td></tr>
 </table>
 <p class=mb4><strong class=h2b9>Rank 38 / 3D</strong>（深さ 4–6、SMR 2–4）：<strong class=cac0>Bug 深さ = SMR+2</strong></p>
 <table class="h1s">
 <tr class=hdr2><th>元の SMR</th><th>Bug 深さ</th><th>結果</th></tr>
-<tr><td>2</td><td>4</td><td style="color:#f84">必ず増加しない (元の深さ ≥ 4)</td></tr>
+<tr><td>2</td><td>4</td><td class=cf84>必ず増加しない (元の深さ ≥ 4)</td></tr>
 <tr><td>3</td><td>5</td><td>元の深さ = 4 の場合のみ増加</td></tr>
 <tr><td>4</td><td>6</td><td>元の深さ = 4 または 5 で増加</td></tr>
 </table>
 <p class=mb4>したがって：</p>
 <ul class=k2>
-<li><strong class=h2b9>SMR＝1</strong> の地図は、<strong style="color:#0ac">マルチバグオンリー・敵減フロア</strong>があっても<strong class=cf8f>アクセス不可</strong>。</li>
-<li><strong class=h2b9>SMR＝2</strong> の地図は、<strong class=ccf2>Rank 02</strong> でのみ<strong style="color:#0ac">マルチバグオンリー・敵減フロア</strong>にアクセスできる可能性があり、<strong class=cf8f>Rank 38 / 3D ではアクセス不可</strong>。</li>
+<li><strong class=h2b9>SMR＝1</strong> の地図は、<strong class=c0ac>マルチバグオンリー・敵減フロア</strong>があっても<strong class=cf8f>アクセス不可</strong>。</li>
+<li><strong class=h2b9>SMR＝2</strong> の地図は、<strong class=ccf2>Rank 02</strong> でのみ<strong class=c0ac>マルチバグオンリー・敵減フロア</strong>にアクセスできる可能性があり、<strong class=cf8f>Rank 38 / 3D ではアクセス不可</strong>。</li>
 </ul>
 </details>
 </div>
@@ -1939,24 +1939,24 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <!--@ATPattern_List-->
 </table>
 <p class=k29>※ 註：「書」為盜賊秘傳書，每片 DQ9 卡帶只有一本，多人連線時 最多 4 本。</p>
-<div class="h1box2" style="margin-top:12px">
+<div class="h1box2 mt12">
 <p class=mb4><strong class=h2m>掉落歸屬速查</strong></p>
 <p class="dwnote">前提：4 名玩家、每人各帶 1 本盜賊秘傳書 → 書1～書4 全部生效</p>
 <div class=dwrow>
-<label class=dwf>地形<select id="dw_env_TW" onchange="dwUpd('TW')" style="color:#0f0">
+<label class=dwf>地形<select id="dw_env_TW" onchange="dwUpd('TW')">
 <option value="1"></option><option value="2"></option><option value="3"></option><option value="4" selected></option><option value="5"></option></select></label>
-<label class=dwf>FloorMR<select id="dw_mr_TW" onchange="dwUpd('TW')" style="color:#0f0">
+<label class=dwf>FloorMR<select id="dw_mr_TW" onchange="dwUpd('TW')">
 <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
-<label class=dwf>主怪<select id="dw_mon_TW" onchange="dwChanged('TW')" style="color:#0f0;max-width:180px"></select></label>
+<label class=dwf>主怪<select id="dw_mon_TW" onchange="dwChanged('TW')" class=dw-mon></select></label>
 </div>
 <div class=dwrow>
-<label class=dwf>跟班1<select id="dw_sup1_TW" onchange="dwChanged('TW')" style="color:#a8f;max-width:140px"></select></label>
-<label class=dwf>跟班2<select id="dw_sup2_TW" onchange="dwChanged('TW')" style="color:#8cf;max-width:140px"></select></label>
+<label class=dwf>跟班1<select id="dw_sup1_TW" onchange="dwChanged('TW')" class=dw-sup1></select></label>
+<label class=dwf>跟班2<select id="dw_sup2_TW" onchange="dwChanged('TW')" class=dw-sup2></select></label>
 </div>
 <div class=dwrow>
-<label class=dwf>Seed<input id="dw_seed_TW" maxlength="4" placeholder="7854" oninput="dwRenderDeb('TW')" style="color:#39C5BB;width:52px;text-align:center"></label>
-<label class=dwf>Pattern<select id="dw_pat_TW" onchange="dwChanged('TW')" style="color:#0f0"></select></label>
-<label class=dwf>角色Lv<input type="number" id="dw_lv_TW" value="99" min="1" max="99" oninput="dwRenderDeb('TW')" style="color:#39C5BB;width:45px;text-align:center"></label>
+<label class=dwf>Seed<input id="dw_seed_TW" maxlength="4" placeholder="7854" oninput="dwRenderDeb('TW')"></label>
+<label class=dwf>Pattern<select id="dw_pat_TW" onchange="dwChanged('TW')"></select></label>
+<label class=dwf>角色Lv<input type="number" id="dw_lv_TW" value="99" min="1" max="99" oninput="dwRenderDeb('TW')"></label>
 </div>
 <div id="dw_out_TW" class=dwout></div>
 <p class=k52>※ 判定 6 以後不在上表 Pattern 的搜尋範圍內</p>
@@ -2009,10 +2009,10 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k51>
 <li>所有魔法 命中要害時 <strong class=cf88>AT + 30</strong>。</li>
 <li>所有特技 命中要害時 <strong class=c0ff>不消耗 AT</strong>，ビッグバン等特例除外。</li>
-<li>所有秘傳書 <strong style="color:#fc0">必中</strong>。</li>
+<li>所有秘傳書 <strong class=cfc0>必中</strong>。</li>
 <li><span class=c888>イオ系魔法消耗 AT 步數不穩定，會隨機跳動，一般不用於開發地圖法。</span></li>
 </ul>
-<strong style="color:#fa0;display:block;margin-top:8px">進入第 2 回合時，系統會重新排列怪物的顯示順序並消耗 AT：</strong>
+<strong class=turn-note>進入第 2 回合時，系統會重新排列怪物的顯示順序並消耗 AT：</strong>
 <ul class=k11>
 <li><strong>AT + int(怪物總數÷2)</strong>　　(怪物總數含已死怪物)</li>
 <li>如果第一回合結束時畫面已顯示全體怪物，則不重排 ➔ <strong>AT + 0</strong></li>
@@ -2031,7 +2031,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <h3 class="h1sec">如何用本工具搜尋「地圖法用地圖」及「戰鬥用招式組合」</h3>
 <table class="h1l">
 <tr class="hdr">
-<th style="width:70px">按鈕</th>
+<th class=w70>按鈕</th>
 <th >功能說明</th>
 </tr>
 <tr>
@@ -2053,7 +2053,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li><strong>②FloorMR</strong>：指定 目標樓層的怪物等級。</li>
 <li><strong>③怪物名稱</strong>：該 地形 × FloorMR 組合下必定出現的 4~5 種怪物（不含寶箱怪）。這些怪物可以被「くちぶえ」呼叫。</li>
 <li><strong>④靈巧</strong>：填入上限值後，地圖靈巧值高於此值的地圖會被濾掉。</li>
-<li><strong>⑤魯拉</strong>：進入戰鬥前使用魯拉的次數 n，影響見<a href=#h3det-TW class=k1>〈地圖法用地圖 詳解〉</a>。勾選 <strong style="color:#eee">前面的方框</strong> 後，搜尋結果依第 <code class=h2k>35 + 29n</code> 步的 AT 值排序。</li>
+<li><strong>⑤魯拉</strong>：進入戰鬥前使用魯拉的次數 n，影響見<a href=#h3det-TW class=k1>〈地圖法用地圖 詳解〉</a>。勾選 <strong class=h2wh>前面的方框</strong> 後，搜尋結果依第 <code class=h2k>35 + 29n</code> 步的 AT 值排序。</li>
 <li><strong>⑥最大步數</strong>：僅在指定的最大步數之內，尋找符合 掉寶率 與 掉寶 Pattern 的 AT 結果。</li>
 <li><strong>⑦掉寶率</strong>：指定 怪物掉寶的機率。本工具「AT」與「M」為手動指定，最高支援搜尋 1/32，「DETAIL」則是自動根據怪物來判定。</li>
 <li><strong>⑧掉寶 Pattern</strong>：見<a href=#ATP-Table-TW class=k1>掉寶 Pattern 對照表</a>。</li>
@@ -2069,8 +2069,8 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </ol>
 </div>
 <h3 class="h1sec">即時査詢與懶人包</h3>
-<p class=k37>在完成搜尋後，手動改變以下三個面板選項，可以即時更新對應的顯示結果（無需重新搜尋）：</p>
-<table class="h1c" style="max-width:500px">
+<p class=k21>在完成搜尋後，手動改變以下三個面板選項，可以即時更新對應的顯示結果（無需重新搜尋）：</p>
+<table class="h1c table-500">
 <!--@InstantChange-->
 </table>
 <details class="h1det">
@@ -2163,133 +2163,242 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </div>
 <div id="h3ListEN">
 <h3 class="h1sec">Map Method</h3>
-<h4 class="h1h4">What is the "Map Method"?</h4>
-<p class=mb8>　In early 2010, players discovered that whether an ordinary monster drops an item can be controlled by "the map at the bottom of a page in the map list" — hence the name. The basic procedure is as follows:</p>
+<h4 class="h1h4">What is the Map Method?</h4>
+<p class=mb8>　In early 2010, players discovered that the last map on a page of the treasure map list controls whether ordinary monsters drop items. That discovery gave the Map Method its name. Here’s how to use it.</p>
 <ol class=k15>
-<li>Press X to open the Menu</li>
-<li>Select Items → Treasure Maps to open the map list</li>
-<li>Sort the <strong>Map Method map</strong> to the bottom of any page<br><span class=c888>(i.e. the 8th map from the top, or the last map on the last page)<br>(3 ways to do so: press Select to change the sort order / discard unwanted maps / obtain a few new maps)</span></li>
-<li>Go to <strong>a specific area where the target monster can appear</strong>, open the map list, flip to the page containing the Map Method map, and press B to close it<br><span class=c888>(Inside a grotto, <strong>a specific area where the target monster can appear</strong> = an AT-frozen zone, commonly known as an <strong style=color:#f6f>Invincible Zone</strong>)</span></li>
-<li>There are then two ways to proceed:<br>① Walk in a set direction; the designated monster appears on the map, and you touch it to enter battle<br><strong style=color:magenta>② Stand still and use the Warrior skill "Whistle" to summon the monster designated by the Map Method map, and enter battle</strong><br><span class=c888>(If the designated monster doesn't appear, redo from step 4)</span><br>Older maps only work with ①, newer maps only work with ②. This tool only supports ②</li>
-<li>Use the <strong>move combination designated by the Map Method map</strong>, defeat all enemies, and get the drops</li>
-<li>Repeat steps 4–6. When you are close to 99 of the item, use them up (e.g. eat the seeds), or leave the spot, sell them, and restart from step 3</li>
+<li>Press X to open the menu.</li>
+<li>Choose Items → Treasure Maps to open the map list.</li>
+<li>Put the <strong>map you want to use for the Map Method</strong> at the bottom of any page.<br><span class=c888>This is the eighth map on a full page, or the last map on the final page.<br>Press Select to change the sort order, discard unwanted maps or collect more maps to move it into place.</span></li>
+<li>Go to <strong>a spot where your target monster can appear</strong>. Open the map list, turn to the page with your chosen map and press B to close the list.<br><span class=c888>In a grotto, <strong>the spot you need</strong> is an area where the AT sequence stops advancing. Players call it an <strong style=color:#f6f>Invincible Zone</strong>.</span></li>
+<li>Use the encounter method that works with your map.<br>① Walk in the specified direction. When the target monster appears, touch it to start the battle.<br><strong style=color:magenta>② Stand still and use the Warrior skill Whistle to summon the monster determined by the map.</strong><br><span class=c888>If the target monster doesn’t appear, repeat from step 4.</span><br>Older maps require ① and newer ones require ②. This tool supports only ②.</li>
+<li>Use the <strong>combination of moves required by the map</strong> to defeat all enemies and collect the drops.</li>
+<li>Repeat steps 4–6. When you have nearly 99 of an item, use some of them (for example, eat the seeds), or leave to sell them and start again at step 3.</li>
 </ol>
-<h4 class="h1h4">How does the "Map Method" control drops?</h4>
-<p class=mb8>　Every time you do step 4 above, the initial value of the AT RNG is set to the Seed of "the map at the bottom of the page".<br>　By listing the AT sequence that starts from that Seed, you can tell which step matches a Drop Pattern described below.</p>
-<details class="h1det">
-<summary>📖 The Map Method map in detail</summary>
+<h4 class="h1h4">How does the Map Method control drops?</h4>
+<p class=mb8>　Each time you perform step 4, the game resets the AT random number generator to the Seed of the last map on that page.<br>　Generating the AT sequence from that Seed tells you which steps match the drop patterns described below.</p>
+<h3 class="h1sec">Item drops</h3>
+<h4 class="h1h4">Order of drop checks</h4>
+<p class=mb8>　After the battle, the game uses consecutive AT steps to check for drops in the following order.</p>
+<p class=k49>① If you defeat one group of monsters</p>
+<ol class=k15><li>Check for a Rare or Normal drop.</li>
+<li>Check for a Rare or Normal auto-steal with Thief’s Theory 1.</li>
+<li>Check for a Rare or Normal auto-steal with Thief’s Theory 2.</li>
+<li>Check for a Rare or Normal auto-steal with Thief’s Theory 3.</li>
+<li>Check for a Rare or Normal auto-steal with Thief’s Theory 4.</li></ol>
+<p class=k49>② If you defeat two or more groups</p>
+<p class=k49>　The game checks each defeated group in order, from group 1 to group 3, before moving on to the next check. The order is Drop → Thief’s Theory 1 → Thief’s Theory 2 → Thief’s Theory 3 → Thief’s Theory 4. Each check covers Rare and Normal items.</p>
+<p class=k49>Each check <strong style=color:magenta>tests Rare first. If it succeeds, the game skips Normal. Only a failed Rare check triggers a Normal check.</strong><br>The following formulas determine success.</p>
+<ul class=k11>
+<li><strong>Drop (D)</strong>　<code>AT ≤ Drop Rate × 32768</code></li>
+<li><strong>Thief’s Theory (B)</strong>　<code>AT ≤ int[32767 ÷ int(1 ÷ Drop Rate × 100 ÷ Lv)] + 1</code></li>
+<li><strong>Drop Rate</strong> is the chance that a monster drops the item. In the game it ranges from 1/256 to 1/8.</li>
+</ul>
+<p class=k49>If all N Rare checks succeed, the game uses N consecutive AT steps.<br>If all N fail, it uses 2N steps.<br>If some succeed, it uses (2N − the number of successful Rare checks) steps.</p>
+<h4 class="h1h4" id=ATP-EN>Drop patterns</h4>
+<p class=k49>　Look for <strong style=color:#B5E61D>n consecutive AT steps, or steps in a particular order,</strong> that <strong style=color:pink>all meet the conditions above</strong> in the sequence generated from the map’s Seed. This tells you which check yields an item and at which AT step. See the <a href=#ATP-Table-EN class=k1>drop pattern table</a> below.</p>
+<h4 class="h1h4" id=ATP-Table-EN>Drop pattern reference table</h4>
+<table class="h1c">
+<!--@ATPattern_List-->
+</table>
+<p class=k29>※ B stands for Thief’s Theory. Each DQ9 cartridge has one copy, so up to four can be active in multiplayer.</p>
+<div class="h1box2 mt12">
+<p class=mb4><strong class=h2m>Which check gives you the drop?</strong></p>
+<p class="dwnote">This example assumes four players, each carrying Thief’s Theory. All four books (B1–B4) are active.</p>
+<div class=dwrow>
+<label class=dwf>Type<select id="dw_env_EN" onchange="dwUpd('EN')">
+<option value="1"></option><option value="2"></option><option value="3"></option><option value="4" selected></option><option value="5"></option></select></label>
+<label class=dwf>FloorMR<select id="dw_mr_EN" onchange="dwUpd('EN')">
+<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+<label class=dwf>Main<select id="dw_mon_EN" onchange="dwChanged('EN')" class=dw-mon></select></label>
+</div>
+<div class=dwrow>
+<label class=dwf>Support 1<select id="dw_sup1_EN" onchange="dwChanged('EN')" class=dw-sup1></select></label>
+<label class=dwf>Support 2<select id="dw_sup2_EN" onchange="dwChanged('EN')" class=dw-sup2></select></label>
+</div>
+<div class=dwrow>
+<label class=dwf>Seed<input id="dw_seed_EN" maxlength="4" placeholder="7854" oninput="dwRenderDeb('EN')"></label>
+<label class=dwf>Pattern<select id="dw_pat_EN" onchange="dwChanged('EN')"></select></label>
+<label class=dwf>Character Lv<input type="number" id="dw_lv_EN" value="99" min="1" max="99" oninput="dwRenderDeb('EN')"></label>
+</div>
+<div id="dw_out_EN" class="dwout break-word"></div>
+<p class=k52>※ The patterns in the table above cover only the first five checks.</p>
+</div>
+<h3 class="h1sec">Choosing a map for the Map Method</h3>
+<details class="h1det" id=h3det-EN>
+<summary>📖 How the map determines the encounter and battle</summary>
 <div>
-<h4 class=h1h4>Map Method map (the map at the bottom of the page)</h4>
-<p class=k49>What it does:</p>
+<h4 class=h1h4>The map at the bottom of the page</h4>
+<p class=k49>　Enter the Seed of that map into the AT function. The values at specific steps tell you ① which monster Whistle summons, ② whether you can get a preemptive strike and ③ which combination of moves <span class=c888>(spells, skills and items)</span> guarantees the drop.</p>
+<p class=k49>　Each use of Zoom before battle shifts all the steps below forward by 29. If you use it n times, add 29n to each step number.</p>
+<h4 class=h1h4>① Which monster appears?</h4>
+<ul class=k15>
+<li>Look up the value at step 35 in the spawn list for the selected Type and FloorMR. It tells you which monster will appear.</li>
+<li>On the overworld, the step can differ from 35 depending on the map Seed and location.<br><span class=c888>This tool has no overworld spawn lists, so it cannot search for overworld encounters using the Map Method.</span></li>
+</ul>
+<h4 class=h1h4>② Can you get a preemptive strike?</h4>
+<ul class=k15>
+<li>Use the value at step 36 in the formula below to find the map’s Deftness. If any party member’s Deftness is at least that high, your party gets a preemptive strike.</li>
+<li id=mapdef-formula-EN><code>Map Deftness = ceil(AT ÷ 32768 × 100 − 2) × 20</code><br>The minimum is 0, displayed as 1. Values above 999 are displayed as 1000.</li>
+<li>If you walk in a set direction to start the encounter (method ①), the check may use step 37, 38, 39 or 42 instead of step 36. The map Seed and location determine which step applies.<br><span class=c888>Players mainly use these maps to encounter a specific monster. The M search supports them.</span></li>
+</ul>
+<h4 class=h1h4>③ Matching the battle AT cost (Bat.)</h4>
+<p class=k49>The AT step at the start of battle depends on the number of enemies and whether you get a preemptive strike.</p>
+<table class=h1t>
+<!--@BattleAT_Init-->
+</table>
+<p class=k49>“Bat.” is the number of AT steps your moves must consume in battle.
+<br><code>Bat. = AT step matching the drop pattern − (AT step at battle start + 29 × number of Zoom uses)</code>
+<br>The step that matches a given drop pattern is fixed for each Seed. You can’t change that step. There are <a href=#ATP-EN class=k1>several drop patterns</a>.
+<br><span class=c888>Use the AT or M button to find Bat. for each map.</span></p>
+<p class=k49>Your move combination includes every action your party takes before the enemies can act. It must meet both conditions below.</p>
 <ol class=k15>
-<li>Designates which monster appears next</li>
-<li>Decides whether the battle starts with a "preemptive strike"</li>
-<li>Designates the move combination<span class=c888> (spells / skills / items)</span> to use in battle so that the item is guaranteed to drop afterwards</li>
+<li><strong>Match the target exactly.</strong> <span class=c888>(<code>Total AT cost of all moves = Bat.</code>)</span></li>
+<li><strong>The last move must clear all remaining enemies.</strong></li>
 </ol>
-<p class=k49>How it works:</p>
-<ol class=k15>
-<li>First, put the Seed of the Map Method map into the AT function, and look at the step numbers and the value returned at each step</li>
-<li>Monster designation: look up the value at step 35 in the spawn list of that Type × FloorMR to find which monster it designates
-<li>Preemptive check: put the value at step 36 into the <a href=#mapdef-formula-EN class=k1>map Deftness formula</a> to get the map's Deftness<br>As long as any party member's Deftness ≥ the map's Deftness, you get a preemptive strike when the battle starts</li>
-<li>AT step at battle start: see the table below
-<br><table class=h1t>
-<tr><td>Preemptive?</td><td>1 enemy</td><td>2–3 enemies</td><td>4–5 enemies</td></tr>
-<tr><td>Yes</td><td>Step 38</td><td>Step 39</td><td>Step 40</td></tr>
-<tr><td>No</td><td>Step 39</td><td>Step 40</td><td>Step 41</td></tr>
-</table>Then calculate with this formula:
-<br><code>"Bat." = AT step matching the Drop Pattern − (AT step at battle start + 29 × Zoom count)</code>
-<br>The AT step matching a Drop Pattern is a fixed property of each Seed, and there are <a href=#ATP-EN class=k1>several Patterns</a>
-<br><span class=c888>The "AT" and "M" buttons of this tool can already find the "Bat." of every Map Method map</span></li>
-<li>Move combination: all moves your party uses before the enemies act in a battle
-<br><strong>① It must hit the AT exactly</strong><span class=c888> (i.e. <code>total AT cost of all moves = "Bat."</code>)</span>
-<br><strong>② The last move must be the one that clears all enemies</strong>
-<br>Both conditions must be met at the same time
-<br>If the AT cannot be matched, then in multiplayer where every DQ9 cartridge has a Thief's Theory, you can aim for "Bat.-2 / Bat.-4 / Bat.-6" instead without affecting the number or contents of the drops <span class=c888>(How it works: the starting point of the judgment is moved 2/4/6 steps earlier, sacrificing the Drop judgment and the Thief's Theory judgments of the first few players so that those of the later players take effect. This makes the AT easier to match.) (This tool does not support this kind of search yet)</span>:
-<br><table class=h1t>
+<p class=k49>A preemptive strike gives you more moves to reach the target.</p>
+<table class=h1t>
+<tr><td>Preemptive?</td><td>Effect</td><td>Your turns</td><td>Max moves</td></tr>
+<tr><td>Yes</td><td>On the first turn, enemies either fail to notice you<br>or are too stunned to move</td><td>2 turns</td><td>8 moves</td></tr>
+<tr><td>No</td><td>Enemies can act on the first turn</td><td>1 turn</td><td>4 moves</td></tr>
+</table>
+<p class=k49>AT cost of each move</p>
+<table class="h1w">
+<!--@BattleSkillAT-->
+</table>
+<div class="h1box3">
+<ul class=k51>
+<li>A critical hit with any spell costs <strong class=cf88>30 extra AT</strong>.</li>
+<li>Critical hits with skills <strong class=c0ff>cost no AT</strong>, with a few exceptions such as Big Banga.</li>
+<li>Skills learned from scrolls <strong class=cfc0>always hit</strong>.</li>
+<li><span class=c888>The AT cost of Bang spells varies at random, so players usually avoid them when developing Map Method strategies.</span></li>
+</ul>
+<strong class=turn-note>At the start of turn 2, the game spends AT to rearrange the monsters on screen.</strong>
+<ul class=k11>
+<li><strong>AT + int(total number of monsters ÷ 2)</strong>　Include defeated monsters in the count.</li>
+<li>If all monsters are already on screen at the end of turn 1, the game skips the rearrangement ➔ <strong>AT + 0</strong>.</li>
+</ul>
+<span class=c888>※ Based on TKG’s disassembly of the game.</span>
+</div>
+<p class=k49>If you can’t reach the exact AT total in multiplayer and every player has Thief’s Theory, you can aim for Bat. − 2, Bat. − 4 or Bat. − 6 without changing which items you get or how many you receive. <span class=c888>Starting the checks 2, 4 or 6 steps earlier lets later players’ auto-steal checks take the place of the drop check and, in some cases, earlier players’ checks. This gives you more ways to match the AT total. The tool does not yet search for these alternatives.</span></p>
+<table class=h1t>
 <tr><td>Pattern</td><td>Bat.</td><td>Bat.-2</td><td>Bat.-4</td><td>Bat.-6</td></tr>
 <tr><td>AT to match<br>(example)</td><td>17</td><td>15</td><td>13</td><td>11</td></tr>
-<tr><td>Move combination<br>(example)</td><td>Kacrackle<br>(1 enemy: 17)</td><td>Clap Trap⚔<br>(1 enemy, 2 hits: 15)</td><td>Power Throw<br>(2 enemies, 1 hit each: 13)</td><td>Kafrizz<br>(1 enemy: 11)</td></tr>
-<tr><td>Thief's Theory judgments<br>wasted (first players)</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
-</table>Also, whether you get a preemptive strike decides how many moves you can use to match the AT:
-<br><table class=h1t>
-<tr><td>Preemptive?</td><td>Effect</td><td>Your turns</td><td>Max moves</td></tr>
-<tr><td>Yes</td><td>On Turn 1 the enemies don't notice you<br>or are too stunned to move</td><td>2 turns</td><td>8 moves</td></tr>
-<tr><td>No</td><td>The enemies can already act on Turn 1</td><td>1 turn</td><td>4 moves</td></tr>
-</table></li>
-</ol>
-<p class=k49>Notes:</p>
-<ul class=k15>
-<li>On the overworld, monster designation does not necessarily use step 35. The step used varies with the map Seed and the place<br><span class=c888>This tool does not contain the overworld spawn lists, so it cannot support the Map Method on the overworld</span></li>
-<li>With ① (walking in a set direction into an enemy), the preemptive check does not necessarily use step 36. Some maps use step 37, and others use step 38, 39 or 42, depending on the map Seed and the place<br><span class=c888>Such maps are mostly used for monster designation rather than for drops. The "M" search of this tool already handles them perfectly</span></li>
-<li>Using Zoom n times before entering battle pushes back the steps of "monster designation", "preemptive check" and "AT step at battle start" all by <a href=#param-desc-EN class=k1>29n</a>:
-<br><table class=h1t>
-<tr><td>Item</td><td>After using Zoom n times</td></tr>
-<tr><td>Monster designation</td><td>Step 35+29n</td></tr>
-<tr><td>Preemptive check</td><td>Step 36+29n</td></tr>
-<tr><td>AT step at battle start</td><td>Step 38/39/40/41+29n</td></tr>
-</table></li>
-</ul>
+<tr><td>Move combination<br>(example)</td><td>Kacrackle<br>(1 enemy, 17 AT)</td><td>Clap Trap⚔<br>(1 enemy, 2 hits, 15 AT)</td><td>Power Throw<br>(2 enemies, 1 hit each, 13 AT)</td><td>Kafrizz<br>(1 enemy, 11 AT)</td></tr>
+<tr><td>Earlier players’ auto-steal<br>checks given up</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+</table>
 </div>
 </details>
+<h3 class="h1sec">Searching for Map Method maps and battle moves</h3>
+<table class="h1l">
+<tr class="hdr">
+<th class=w70>Button</th>
+<th>Description</th>
+</tr>
+<tr>
+<td class="bl">AT</td>
+<td class="cc">Set <strong>⑤ Zoom, ⑥ Max Steps and ⑦ Drop Rate</strong> to find map Seeds that match <strong>⑧ Drop Pattern</strong>. Results also show ③ the monster summoned by Whistle and ④ Deftness. These two values do not filter the results.</td>
+</tr>
+<tr>
+<td class="tl">M</td>
+<td class="cc">Find map Seeds that <strong style=color:#FFC90E>guarantee Whistle will summon the monster selected in ③</strong> when you use the Map Method. You can also filter by ④ maximum Deftness, ⑤ Zoom, ⑥ Max Steps, ⑦ Drop Rate and ⑧ Drop Pattern.<br><strong>Note</strong>　To avoid listing the same Seed at many different Ranks, M ignores “Search all Ranks” unless you specify a BQ.</td>
+</tr>
+<tr>
+<td class="tl">DETAIL</td>
+<td class="cc">Enter <strong style=color:#FFAEC9>the map Seed, ① Type, ② FloorMR, ④ maximum Deftness, ⑤ Zoom, ⑧ Drop Pattern and ⑥ Max Steps</strong>. In the <strong style=color:#99D9EA>Solver settings, Stats applies the vocations and stats of all four party members, and Multi lets multiple players use Egg On and scroll skills</strong>. Specify <strong style=color:#B5E61D>the number of enemy groups, the support monsters and the level of the Thief’s Theory holders</strong>. DETAIL then calculates <strong style=color:magenta>which moves to use in battle to get the exact drops you want</strong>.<br>DETAIL is a separate calculator. A guide for the DETAIL screen is planned, but work on it has yet to start.</td>
+</tr>
+</table>
+<h4 class="h1h4" id=param-desc-EN>Search settings</h4>
+<ul class=k15>
+<li><strong>① Type</strong>　Choose the terrain.</li>
+<li><strong>② FloorMR</strong>　Choose the monster rank of the target floor.</li>
+<li><strong>③ Monster Name</strong>　Whistle can summon any of the four or five monster species that appear for this Type and FloorMR. Chest monsters are excluded.</li>
+<li><strong>④ Deftness</strong>　Enter an upper limit to exclude maps that require higher Deftness.</li>
+<li><strong>⑤ Zoom</strong>　Enter the number of times (n) you use Zoom before battle. See <a href=#h3det-EN class=k1>how the map determines the encounter and battle</a> for its effect. Tick <strong class=h2wh>the box to the left</strong> to sort results by the AT value at step <code class=h2k>35 + 29n</code>.</li>
+<li><strong>⑥ Max Steps</strong>　Look for matches to the drop rate and pattern only within this number of AT steps.</li>
+<li><strong>⑦ Drop Rate</strong>　In AT and M, set the monster’s drop rate manually. The highest rate you can search for is 1/32. DETAIL uses the monster’s own drop rate automatically.</li>
+<li><strong>⑧ Drop Pattern</strong>　See the <a href=#ATP-Table-EN class=k1>drop pattern reference table</a>.</li>
+</ul>
+<h3 class="h1sec">Reading the search results</h3>
+<div class=k28>
+<p class=mb8>AT and M searches show the following four values.</p>
+<ol class=k10>
+<li><strong>AT step matching the drop pattern</strong>　For Rare, this is the step of the first R. For Normal, it is the step of the x in the first xN. <span class=caaa>AT always shows this value. M shows it only when you specify a pattern.</span></li>
+<li><strong>Summoned monster</strong>　The monster you encounter when you use the Map Method after casting Zoom <code class=h2k>n</code> times.</li>
+<li><strong>Minimum Deftness for a preemptive strike</strong>　The lowest Deftness needed for a preemptive strike after the specified number of Zoom uses.</li>
+<li><strong>AT steps to spend in battle (Bat.)</strong>　The number of AT steps your moves must consume to reach the drop pattern. <span class=caaa>AT always shows this value. M shows it only when you specify a pattern.</span> See ③ in <a href=#h3det-EN class=k1>How the map determines the encounter and battle</a> for the formula and the costs of spells, skills and weapons used as items.</li>
+</ol>
+</div>
+<h3 class="h1sec">Live updates and quick reference</h3>
+<p class=k21>After a search, change any of the three settings below to update the corresponding values immediately. You don’t need to run the search again.</p>
+<table class="h1c table-500">
+<!--@InstantChange-->
+</table>
 <details class="h1det">
 <summary>📖 History of the Map Method</summary>
 <div>
-<p class=k49>(Honorifics are omitted below)</p>
-<h4 class=h1h4>1st-generation Map Method</h4>
+<p class=k49>Names below are given without honorifics.</p>
+<h4 class=h1h4>Generation 1</h4>
 <ul class=k15>
-<li>Period: late 2009 – early 2010</li>
-<li>Developers: residents of the 5ch thread "DQ9検証総合スレ"</li>
-<li>Achievement: developed the Map Method using まさゆきの地図 (Masayuki's map) / 臼倉地図 (Usukura map) to guarantee seed drops on the overworld</li>
-<li>Background: see the 5ch thread "DQ9検証総合スレ"</li>
+<li>Late 2009 to early 2010</li>
+<li>Developed by participants in the 5ch thread “DQ9検証総合スレ”.</li>
+<li>They used まさゆきの地図 (Masayuki’s map) and 臼倉地図 (the Usukura map) to guarantee seed drops on the overworld.</li>
+<li>See “DQ9検証総合スレ” on 5ch for the original discussion.</li>
 </ul>
-<h4 class=h1h4>2nd-generation Map Method</h4>
+<h4 class=h1h4>Generation 2</h4>
 <ul class=k15>
-<li>Period: 2012 – 2013</li>
-<li>Developers: ちゃづけ, としゅき and others involved</li>
-<li>Achievements:<br>① Developed the Map Method using specific maps (the 新宿 (Shinjuku) series) to guarantee seed drops on the overworld, doubling the drop rate of the 1st generation<br>② Developed the Map Method that guarantees Metal King Slimes on B1F or Platinum King Jewels on B13F</li>
-<li>Background: with AT know-how provided by ちゃづけ, としゅき discovered Patterns such as 2 consecutive drops, then searched by hand, one map at a time, for maps meeting the conditions, created the Map Methods and put them into practice <span class=c888>(when choosing maps, they even considered which ones could do the job with the simplest attacks)</span>.
-<br>　They also studied how to guarantee metal monsters inside grottoes, and the relationship between preemptive strikes and Deftness <span class=c888>(whether you get a preemptive strike is decided by Deftness, and if your character is behind the enemy when the battle starts, the Deftness required is reduced by 200)</span>.</li>
+<li>2012–2013</li>
+<li>Developed by ちゃづけ, としゅき and others.</li>
+<li>This generation introduced two techniques.<br>① Maps in the 新宿 (Shinjuku) series guaranteed seed drops on the overworld at twice the rate of Generation 1.<br>② Other maps guaranteed encounters with Metal King Slimes on B1F or Platinum King Jewels on B13F.</li>
+<li>With technical help on AT from ちゃづけ, としゅき discovered patterns such as two consecutive drops. They checked maps by hand, one at a time, and turned the matches into practical strategies. <span class=c888>They even chose maps that required the simplest possible attacks.</span>
+<br>　They also studied how to guarantee encounters with metal monsters in grottoes and how Deftness affects preemptive strikes. <span class=c888>Deftness determines whether you can strike first. Approaching the enemy from behind lowers the requirement by 200.</span></li>
 </ul>
-<h4 class=h1h4>3rd-generation Map Method (searchable with this tool)</h4>
+<h4 class=h1h4>Generation 3 (supported by this tool)</h4>
 <ul class=k15>
-<li>Period: early 2025</li>
-<li>Developers: TKG and others involved</li>
-<li>Content: developed the Map Method that guarantees the following drops in the Flag0 zone on the Reduced floors of Reduced maps:
-<br>Seeds: Seed of sorcery, Seed of skill
-<br>Gold: Heavy hatchet, Beast claws
-<br>Others: Slime crown, Elfin elixir, etc.</li>
-<li>Background: in the no-enemy zone (later named the Flag0 zone) at the bottom-right of B13F of <a href=?id=C95FB1 target=_blank class=k1>Bronze Crater of Joy Lv.50</a>, which dq9tmap101.exe misjudged as Triple None, TKG discovered that the AT stops running after using "Whistle" to summon a monster and entering battle (normally, the AT runs at high speed in the background during battles inside grottoes). This means that the Flag0 zone is itself one large Invincible Zone, which made possible what had always been thought impossible: guaranteed drops from monsters inside grottoes.
-<br>　TKG and the author of this tool then looked through these misjudged ONLY / Reduced maps for valuable monsters (and for the Map Method maps that guarantee those monsters), and took the first steps in putting them into practice.
-<br>　<span class=c888>Example: with <a href=?id=DD6D6B target=_blank class=k1>ロボット大富豪DD</a> (B13F) × <a href=?id=A10360 target=_blank class=k1>新宿早弁A1</a>, using Kafrizz → Clap Trap → Kazammle on an AU-1000 drops 2 Heavy hatchets every battle, earning 3.8 million G per hour.
-<br>　TKG pointed out that the ideal Map Method map for this would be <a href=?id=B57340 target=_blank class=k1>Seed 7340</a>, but it was not until December 2025 that it was first unearthed by 3 (it was later named 森羅万象斬大富豪, raising the income to 4.2 million G per hour).</span></li>
-<li>Note: summoning monsters with "Whistle" was already being used by RTA (speedrun) players back in 2022, but research into using it for drops / guaranteed metal monsters began in 2024.</li>
+<li>Early 2025</li>
+<li>Developed by TKG and others.</li>
+<li>On floors with fewer enemy types (Reduced floors), the team found ways to guarantee the following drops in Flag0 zones.
+<br>Seeds — Seed of sorcery, Seed of skill
+<br>Items to sell — Heavy hatchet, Beast claws
+<br>Other items — Slime crown, Elfin elixir and more</li>
+<li>On B13F of <a href=?id=C95FB1 target=_blank class=k1>Bronze Crater of Joy Lv.50</a>, a map that dq9tmap101.exe had misclassified as Triple None, no monsters spawn in the bottom-right corner. TKG used Whistle there and found that the AT sequence stopped advancing during battle. Normally it advances rapidly in the background. This area, later named the Flag0 zone, was one large Invincible Zone. The discovery made it possible to guarantee drops inside grottoes, something players had long considered impossible.
+<br>　TKG and the author of this tool then searched other misclassified ONLY and Reduced maps for monsters with valuable drops. They also found maps that guaranteed encounters with those monsters and began putting the method to use.
+<br>　<span class=c888>For example, pair B13F of <a href=?id=DD6D6B target=_blank class=k1>ロボット大富豪DD</a> with <a href=?id=A10360 target=_blank class=k1>新宿早弁A1</a>. Using Kafrizz → Clap Trap → Kazammle on an AU-1000 yields two Heavy hatchets per battle, worth 3.8 million G per hour.
+<br>　TKG identified <a href=?id=B57340 target=_blank class=k1>Seed 7340</a> as the ideal map for this method. A player named 3 was the first to find it in December 2025. The map was later named 森羅万象斬大富豪 and raised earnings to 4.2 million G per hour.</span></li>
+<li>Speedrunners were already using Whistle to summon monsters in 2022. Research into using it for guaranteed drops and metal monster encounters began in 2024.</li>
 </ul>
-<h4 class=h1h4>3.5th-generation Map Method (searchable with this tool)</h4>
+<h4 class=h1h4>Generation 3.5 (supported by this tool)</h4>
 <ul class=k15>
-<li>Period: January 2, 2026</li>
-<li>Developers: 夜明前 and others involved</li>
-<li>Content: discovered that while the door to other worlds is open (as a multiplayer Host), the Invincible Zones of ordinary grottoes also stop the AT during battle. This allows items to be guaranteed from every grotto monster with the Map Method. The new Map Methods developed from this:
-<br>Seed of strength: Troll (Ruins 2 / Fire 3)
-<br>Seed of defence: Lethal Armour (Ice 4)
-<br>Seed of agility: Killing Machine (Ruins 5 / Ice 6)
-<br>Seed of deftness: White Trigertaur (Ice 3)
-<br>Seed of sorcery: Cumulus Vex (Ice 6 / Caves 7)
-<br>Seed of therapeusis: Wight King (Ice 7)
-<br>Pretty betsy: Whirly Girly (Fire 6)
-<br>Seed of life: Moosifer (Fire 5 / Fire 4)
-<br>Seed of magic: Sorcerer (Fire 2 / Ruins 4)
-<br>Others: the Map Methods themselves stay the same, but you can now summon the monsters in the Invincible Zones of faster B1F/B5F/B9F/B13F maps</li>
-<li>Meanwhile, maps such as <a href=?id=A16A8F target=_blank class=k1>Seed 6A8F</a>, which drop 3 rare items at once, also became usable on the overworld. The YouTuber リズ made a <a href=https://youtu.be/6rxjY_tmiiU target=_blank class=k1>video</a> to spread them to a wider audience.</li></ul>
-<h4 class=h1h4>4th-generation Map Method</h4>
+<li>January 2, 2026</li>
+<li>Developed by 夜明前 and others.</li>
+<li>The team found that when a multiplayer host opens the door to other worlds, the AT sequence also stops during battle in the Invincible Zones of ordinary grottoes. This made it possible to guarantee drops from every grotto monster. The following strategies came out of that discovery.
+<br>Seed of strength — Troll (Ruins 2 / Fire 3)
+<br>Seed of defence — Lethal Armour (Ice 4)
+<br>Seed of agility — Killing Machine (Ruins 5 / Ice 6)
+<br>Seed of deftness — White Trigertaur (Ice 3)
+<br>Seed of sorcery — Cumulus Vex (Ice 6 / Caves 7)
+<br>Seed of therapeusis — Wight King (Ice 7)
+<br>Pretty betsy — Whirly Girly (Fire 6)
+<br>Seed of life — Moosifer (Fire 5 / Fire 4)
+<br>Seed of magic — Sorcerer (Fire 2 / Ruins 4)
+<br>For other items, you can keep the same method and save time by summoning the monster in an Invincible Zone on B1F, B5F, B9F or B13F of a faster map.</li>
+</ul>
+<h4 class=h1h4>Generation 4</h4>
 <ul class=k15>
-<li>Period: mid-2026</li>
-<li>Developers: TKG and others involved</li>
-<li>Content: discovered that in multiplayer, the Guests' maps can also be used to manipulate the AT RNG.<br>The author of this tool has not grasped how it works yet, so an explanation is left for later.</li>
+<li>January 2026, around the same time as Generation 3.5</li>
+<li>Developed by 夜明前, リズ, TKG and others.</li>
+<li>The team adapted maps that yield three rare items at once, such as <a href=?id=A16A8F target=_blank class=k1>Seed 6A8F</a>, for use on the overworld. These maps guarantee three seeds in a single battle.</li>
+<li>YouTuber リズ made a <a href=https://youtu.be/6rxjY_tmiiU target=_blank class=k1>video</a> to introduce the method to more players.</li>
+</ul>
+<h4 class=h1h4>Generation 4.5</h4>
+<ul class=k15>
+<li>Mid-2026</li>
+<li>Developed by TKG and others.</li>
+<li>In multiplayer, the team discovered that guests’ maps can also help control the AT sequence.<br>The author of this tool will explain the method once its workings are better understood.</li>
 </ul>
 <h4 class=h1h4>Seed drops by generation</h4>
-<p class=k47>Legend: ◎ Excellent　○ Good　△ Average　× Poor　- Not supported</p>
-<table class=h1t>
-<tr><th>Seed</th><th>1 (まさゆき)</th><th>1 (臼倉)</th><th>2 (新宿)</th><th>3 (Reduced)</th><th>3.5 (Door)</th><th>3.5 (6A8F)</th></tr>
+<p class=k47>◎ Excellent　○ Good　△ Average　× Poor　- Unsupported</p>
+<table class="h1t break-word">
+<tr><th>Seed</th><th>1 (まさゆき)</th><th>1 (臼倉)</th><th>2 (新宿)</th><th>3 (Reduced)</th><th>3.5 (Door)</th><th>4 (6A8F)</th></tr>
 <tr><th>Seed of strength</th><td>○</td><td>○</td><td>◎</td><td>-</td><td>◎</td><td>◎</td></tr>
 <tr><th>Seed of defence</th><td>△</td><td>△</td><td>○</td><td>-</td><td>◎</td><td>◎</td></tr>
 <tr><th>Seed of agility</th><td>-</td><td>△</td><td>○</td><td>-</td><td>◎</td><td>◎</td></tr>
@@ -2303,240 +2412,191 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </table>
 </div>
 </details>
-<h3 class="h1sec">Drop Judgment</h3>
-<h4 class="h1h4">Drop Judgment Flow</h4>
-<p class=mb8>　After a battle ends, the game judges the next several consecutive AT steps, in the order below, to decide whether items drop.</p>
-<p class=k49>① When only 1 group of monsters is defeated:</p>
-<ol class=k15><li>Judge the Rare and Normal of "Drop"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 1"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 2"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 3"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 4"</li></ol>
-<p class=k49>② When multiple groups of monsters are defeated:</p>
-<ol class=k15><li>Judge the Rare and Normal of "Drop (group 1)"</li>
-<li>Judge the Rare and Normal of "Drop (group 2)"</li>
-<li>Judge the Rare and Normal of "Drop (group 3)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 1 (group 1)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 1 (group 2)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 1 (group 3)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 2 (group 1)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 2 (group 2)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 2 (group 3)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 3 (group 1)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 3 (group 2)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 3 (group 3)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 4 (group 1)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 4 (group 2)"</li>
-<li>Judge the Rare and Normal of "auto-steal by Thief's Theory 4 (group 3)"</li>
-</ol>
-<p class=k49>In all of the above, <strong style=color:magenta>the Rare is judged before the Normal.</strong><br>Judgment conditions:
-<ul class=k11>
-<li><strong>Drop judgment (D)</strong>: <code>AT ≤ Drop Rate × 32768</code></li>
-<li><strong>Thief's Theory judgment (B)</strong>: <code>AT ≤ int[32767 ÷ int(Drop Rate<sup>-1</sup> × 100 ÷ Lv)] + 1</code></li>
-<li><strong>Drop Rate</strong>: Probability of a monster dropping an item. Max 1/8, min 1/256 in-game.</li>
-</ul><strong style=color:magenta>If the Rare succeeds, the Normal is skipped; if it fails, the Normal is not skipped.</strong>
-<br>If all N Rare judgments succeed, N consecutive AT steps are judged.<br>If all N Rare judgments fail, 2N consecutive AT steps are judged.<br>If only some Rare judgments succeed, (2N - number of successful Rares) consecutive AT steps are judged.</p>
-<h4 class="h1h4" id=ATP-EN>Drop Pattern</h4>
-<p class=k49>　Following the Drop Judgment Flow above, if <strong style=color:#B5E61D>n consecutive AT steps (or AT steps that follow a specific ordering rule)</strong> in the AT RNG sequence generated from a map's Seed <strong style=color:pink>all meet the judgment conditions</strong>, then for a map with that Seed you can tell which judgment's item drops at which AT step. See the <a href=#ATP-Table-EN class=k1>reference table</a> below.</p>
-<h3 class="h1sec">How to search for Map Method maps and move combinations with this tool</h3>
-<table class="h1l">
-<tr class="hdr">
-<th style="width:70px">Button</th>
-<th>Description</th>
-</tr>
-<tr>
-<td class="bl">AT</td>
-<td class="cc">Specify <strong>⑤Zoom, ⑥Max Steps, ⑦Drop Rate</strong> to search for map Seeds matching <strong>⑧Drop Pattern</strong>. Results also show ③the monsters summoned by "Whistle" and ④Deftness, but these are not used as filters.</td>
-</tr>
-<tr>
-<td class="tl">M</td>
-<td class="cc">Search for map Seeds with which the Map Method <strong style=color:#FFC90E>guarantees that "Whistle" summons ③the specified monster</strong>. ④Deftness cap, ⑤Zoom, ⑥Max Steps, ⑦Drop Rate and ⑧Drop Pattern can optionally be specified as additional filters.<br><strong>Note</strong>: To keep "same Seed, different Rank" results from flooding the page, this search ignores the "Search all Ranks" checkbox, except when a BQ is specified.</td>
-</tr>
-<tr>
-<td class="tl">DETAIL</td>
-<td class="cc">Given <strong style=color:#FFAEC9>the map Seed, ①Type, ②FloorMR, ④Deftness cap, ⑤Zoom, ⑧Drop Pattern, ⑥Max Steps</strong>, <strong style=color:#99D9EA>Solver (Stats → apply the vocations and stats of the 4 party members, Multi → multiplayer; unlocks Egg On / scroll skills for multiple players)</strong>, <strong style=color:#B5E61D>the number of enemy groups, the support monsters, and the Lv of the Thief's Theory holders</strong>, it calculates <strong style=color:magenta>which move combination to use in battle to get the exact drops</strong>.<br>Note: DETAIL is a bonus tool unrelated to the searches. The author will provide a dedicated manual inside the DETAIL screen in the future (not started yet).<br>⑦Drop Rate is determined automatically from the monsters.</td>
-</tr>
-</table>
-<h4 class="h1h4" id=param-desc-EN>Panel Parameters</h4>
-<ul class=k15>
-<li><strong>①Type</strong>: Specify the terrain type.</li>
-<li><strong>②FloorMR</strong>: Specify the monster rank of the target floor.</li>
-<li><strong>③Monster Name</strong>: The 4–5 monsters (excluding chest monsters) that always appear for the given Type × FloorMR combination. These monsters can be summoned by "Whistle" — see ⑤Zoom for details.</li>
-<li><strong>④Deftness</strong>: When the highest Deftness in the party ≥ the map's Deftness, a "preemptive strike" is triggered (shown in-game as "Too stunned to move" or "Doesn't notice the party's presence" — same effect). Entering a cap filters out maps that require a higher Deftness.</li>
-<li><strong>⑤Zoom</strong>: Using Zoom in an Invincible Zone (i.e. an AT-frozen zone) changes the AT step used when summoning monsters with "Whistle". Without Zoom it is step 35; after <code class=h2k>n</code> uses it is step <code class=h2k>35 + 29n</code>. When <strong style="color:#eee">the preceding checkbox</strong> is ticked, search results are sorted by the AT value at step <code class=h2k>35 + 29n</code>.</li>
-<li><strong>⑥Max Steps</strong>: Only look for AT results matching the Drop Rate and Drop Pattern within the specified number of steps.</li>
-<li><strong>⑦Drop Rate</strong>: Specify the probability of a monster dropping an item. In this tool it is set manually for "AT" and "M", which support searching up to 1/32, while "DETAIL" determines it automatically from the monsters.</li>
-<li><strong>⑧Drop Pattern</strong>: See below.</li>
-</ul>
-<h4 class="h1h4" id=ATP-Table-EN>Drop Pattern Reference Table</h4>
-<table class="h1c">
-<!--@ATPattern_List-->
-</table>
-<p class=k29>※ Note: "B" is Thief's Theory. Each DQ9 cartridge has only one copy, so up to 4 in multiplayer.</p>
-<div class="h1box2" style="margin-top:12px">
-<p class=mb4><strong class=h2m>Drop Attribution Quick-Ref</strong><span class=c888> (Premise: 4 players, each holding 1 Thief's Theory → B1–B4 all active)</span></p>
-<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px">
-<select id="dw_env_EN" onchange="dwUpd('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px">
-<option value="1"></option><option value="2"></option><option value="3"></option><option value="4" selected></option><option value="5"></option></select>
-<select id="dw_mr_EN" onchange="dwUpd('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px">
-<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
-<span class=k59>Main</span>
-<select id="dw_mon_EN" onchange="dwChanged('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;max-width:180px"></select>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px">
-<span class=k60>Sup1</span>
-<select id="dw_sup1_EN" onchange="dwChanged('EN')" style="background:#000;color:#a8f;border:1px solid #555;padding:2px;font-size:12px;max-width:140px"></select>
-<span class=k61>Sup2</span>
-<select id="dw_sup2_EN" onchange="dwChanged('EN')" style="background:#000;color:#8cf;border:1px solid #555;padding:2px;font-size:12px;max-width:140px"></select>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px">
-<span class=k62>Seed</span>
-<input id="dw_seed_EN" maxlength="4" placeholder="7854" oninput="dwRenderDeb('EN')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:52px;text-align:center">
-<span class=k17>Pattern</span>
-<select id="dw_pat_EN" onchange="dwChanged('EN')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"></select>
-<span class=k17>Character Lv</span>
-<input type="number" id="dw_lv_EN" value="99" min="1" max="99" oninput="dwRenderDeb('EN')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:45px;text-align:center">
-</div>
-<div id="dw_out_EN"></div>
-<p class=k52>※ Judgments 6+ are outside the search range of the Patterns in the table above</p>
-</div>
-<h3 class="h1sec">Search Results & AT Consumption Formula</h3>
-<div class=k28>
-<p class=mb8>After performing an AT or M search, the results panel provides the following four core data points:</p>
-<ol class=k10>
-<li><strong>Drop Pattern AT</strong>: When searching Rare, it's the AT step of the first "R". When searching Normal, it's the AT step of "x" from the first "xN". <span class=caaa>(Always shown in AT search;shown in M search only after specifying a Pattern)</span></li>
-<li><strong>Summoned monster</strong>: The specific monster encountered when the technique is used on this map after Zoom gets used <code class=h2k>n</code> times.</li>
-<li><strong>Minimum Deftness for preemptive</strong>: The minimum Deftness threshold required to trigger a "preemptive strike" in battle for the specified Zoom count.</li>
-<li><strong>AT steps consumed in battle "Bat."</strong>: The number of AT steps that must be manually consumed in battle before reaching the Drop Pattern. <span class=caaa>(Varies with preemptive status and monster count;always shown in AT search, shown in M search only after specifying a Pattern)</span><br>Methods of consumption: spells, skills, and weapons usable as items — see the table below.</li>
-</ol>
-<details class="h1det" id=mapdef-formula-EN>
-<summary>📖 Deftness Formula</summary>
-<ul class=k11>
-<li><code>Deftness = ceil(AT ÷ 32768 × 100 − 2) × 20</code></li>
-<li>Minimum is 0 (displayed as 1);values greater than 999 are displayed as 1000.</li>
-</ul>
-</details>
-<details class="h1det">
-<summary>📖 Formula for "Bat." (AT steps consumed in battle)</summary>
-<ul class=k11>
-<li><code>"Bat." = Drop Pattern AT − (<font color=c0a865>AT on Battle Start</font> + 29n)</code> (n = Zoom count)</li>
-<li>"Bat." can be broken down into combinations of the spells / skills below (typically up to 4;up to 8 when the additional AT consumption entering Turn 2 can be precisely managed under preemptive).</li>
-</ul>
-<table class="h1c">
-<!--@BattleAT_Init-->
-</table>
-</details>
-</div>
-<p class=k29>※ DM: Damage range / AT: AT cost for 1 monster / CD: Common difference for 2+ monsters</p>
-<table class="h1w">
-<!--@BattleSkillAT-->
-</table>
-<div class="h1box3">
-<ul class=k51>
-<li>All spells on critical hit: <strong class=cf88>AT+30</strong>.</li>
-<li>All skills on critical hit: <strong class=c0ff>no AT consumption</strong>, except cases like Big Banga.</li>
-<li>All scroll skills are <strong style="color:#fc0">guaranteed hits</strong>.</li>
-<li><span class=c888>Bang-family spells have unstable AT consumption that fluctuates randomly;generally not used for developing Map Method strategies.</span></li>
-</ul>
-<strong style="color:#fa0;display:block;margin-top:8px">When entering Turn 2, the system rearranges the monster display order, consuming AT:</strong>
-<ul class=k11>
-<li><strong>AT + int(total monster count ÷ 2)</strong>　(includes dead monsters)</li>
-<li>If all monsters were already shown on screen at the end of Turn 1, no rearrangement occurs ➔ <strong>AT+0</strong></li>
-</ul>
-<span class=c888>※ Source: Disassembly analysis by TKG</span>
-</div>
-<h3 class="h1sec">Quick Reference</h3>
-<p class=k37>After a search completes, manually changing any of the following three panel options instantly updates the corresponding display results (no re-search needed):</p>
-<table class="h1c" style="max-width:500px">
-<!--@InstantChange-->
-</table>
-<p class=k38>※ Tip: The AT step at which a Drop Pattern is matched is a fixed property of each Seed — it <strong style="color:#f44">cannot be changed by any means whatsoever</strong>.</p>
 <h3 class="h1sec">Credits</h3>
 <ul class=k9>
 <li>Terence "<a href=https://gamefaqs.gamespot.com/ds/937281-dragon-quest-ix-sentinels-of-the-starry-skies/faqs/61151 target=_blank class=c8cc8ff>Grotto Mechanics Guide</a>": number of monsters in battle, types of support monsters, etc.</li>
 <li>Zaraf "<a href=https://gamefaqs.gamespot.com/ds/937281-dragon-quest-ix-sentinels-of-the-starry-skies/faqs/60450 target=_blank class=c8cc8ff>Bestiary</a>", yab "Bestiary": monster data</li>
 <li>星空の守り人Lv99 "<a href=https://alittleoldgames.com/blog/category/dq9 target=_blank class=c8cc8ff>A Little Old Games Blog</a>": damage formulas for physical attacks and skills</li>
 <li>5ch "<a href=https://kako.5ch.io/test/read.cgi/ff/1266021133 target=_blank class=c8cc8ff>DQ9検証総合スレ3</a>": the Map Method that guarantees seed drops on the overworld (269(hayao)→559→582)</li>
-<li>としゅき "2nd-generation Map Method": guarantees 2 seeds on the overworld</li>
-<li>TKG "3rd-generation Map Method": guarantees 2 seeds (or other items) on misjudged Reduced/ONLY maps</li>
-<li>夜明前 "3.5th-generation Map Method": guarantees 2 seeds (or other items) on ordinary maps</li>
-<li>夜明前, リズ, TKG "4th-generation Map Method": guarantees 3 seeds on the overworld</li>
+<li>For the developers of each generation, see “History of the Map Method” above.</li>
 </ul>
 </div>
 <div id="h3ListJP">
 <h3 class="h1sec">地図法</h3>
 <h4 class="h1h4">「地図法」とは？</h4>
-<p class=mb8>　2010 年の初め、普通のモンスターがアイテムを落とすかどうかを「地図一覧のページの一番下に並べた地図」で操れることが発見され、この名がついた。基本的な手順は以下の通り：</p>
+<p class=mb8>　2010 年初め、宝の地図一覧でページの一番下にある地図を使うと、通常のモンスターがアイテムを落とすかどうかを操作できると分かった。これが「地図法」の名前の由来だ。基本的な手順は次の通り。</p>
 <ol class=k15>
 <li>X ボタンでメニューを開く</li>
 <li>どうぐ → たからのちず を選び、地図一覧を開く</li>
 <li><strong>地図法用の地図</strong>を、いずれかのページの一番下に並べる<br><span class=c888>(つまり、上から 8 枚目か、最後のページの最後の 1 枚)<br>(並べ方は 3 通り：Select ボタンで並べ替える／いらない地図を捨てる／新しい地図を何枚か手に入れる)</span></li>
 <li><strong>目当てのモンスターが出る特定のエリア</strong>まで行き、地図一覧を開いて地図法用の地図のあるページを表示し、B ボタンで閉じる<br><span class=c888>(宝の地図の中では、<strong>目当てのモンスターが出る特定のエリア</strong>＝AT が止まっているエリア、通称<strong style=color:#f6f>無敵ゾーン</strong>)</span></li>
-<li>ここからのやり方は 2 通り：<br>① 決まった方向へ歩くとフィールドに目当てのモンスターが出るので、触れて戦闘に入る<br><strong style=color:magenta>② その場から動かずに戦士の特技「くちぶえ」を使い、地図法用の地図で決まったモンスターを呼び出して戦闘に入る</strong><br><span class=c888>(目当てのモンスターが出なければ、4 からやり直す)</span><br>昔の地図では ① しか使えず、新しい地図では ② しか使えない。本ツールが対応しているのは ② のみ</li>
+<li>ここからの手順は 2 通り。<br>① 決まった方向に歩き、目当てのモンスターが現れたら、接触して戦闘に入る。<br><strong style=color:magenta>② その場から動かずに戦士の特技「くちぶえ」を使い、地図法用の地図で決まるモンスターを呼び出して戦闘に入る。</strong><br><span class=c888>目当てのモンスターが出なければ、手順 4 からやり直す。</span><br>古い地図では ①、新しい地図では ② だけが使える。本ツールが対応しているのは ② のみ。</li>
 <li><strong>地図法用の地図で決まった技の組み合わせ</strong>で攻撃し、敵を全滅させてアイテムを手に入れる</li>
 <li>4～6 を繰り返す。アイテムが 99 個に近づいたら、使い切るか (種なら食べるなど)、いったんその場を離れて売り払ってから 3 に戻る</li>
 </ol>
 <h4 class="h1h4">「地図法」でドロップを操れる仕組みは？</h4>
 <p class=mb8>　上の手順 4 を行うたびに、AT 乱数の初期値が「ページの一番下に並べた地図」の Seed になる。<br>　そこで、その Seed を初期値とする AT 乱数列を書き出せば、何ステップ目が後述のドロップパターンに合うのかがわかる。</p>
-<details class="h1det">
-<summary>📖 地図法用の地図について詳しく</summary>
+<h3 class="h1sec">ドロップ判定</h3>
+<h4 class="h1h4">ドロップ判定の流れ</h4>
+<p class=mb8>　戦闘が終わると、そこから先の AT 乱数を順に使い、次の手順でドロップを判定する。</p>
+<p class=k49>① 倒した敵が 1 グループの場合</p>
+<ol class=k15><li>ドロップのレア・通常判定</li>
+<li>盗賊の秘伝書 1 による「オート盗む」のレア・通常判定</li>
+<li>盗賊の秘伝書 2 による「オート盗む」のレア・通常判定</li>
+<li>盗賊の秘伝書 3 による「オート盗む」のレア・通常判定</li>
+<li>盗賊の秘伝書 4 による「オート盗む」のレア・通常判定</li></ol>
+<p class=k49>② 倒した敵が 2 グループ以上の場合</p>
+<p class=k49>　まずドロップを 1 グループ目から順に、最大 3 グループ目まで判定する。次に盗賊の秘伝書 1、2、3、4 の順で、1 冊ごとに同じ順序で各グループを判定する。いずれもレアと通常が判定の対象になる。</p>
+<p class=k49>どの判定でも、<strong style=color:magenta>先にレアを判定する。成功すれば通常の判定を飛ばし、失敗したときだけ通常を判定する。</strong><br>それぞれの成功条件は次の通り。</p>
+<ul class=k11>
+<li><strong>ドロップ（落）</strong>　<code>AT ≤ ドロップ率 × 32768</code></li>
+<li><strong>盗賊の秘伝書（盗）</strong>　<code>AT ≤ int[32767 ÷ int(ドロップ率の逆数 × 100 ÷ Lv)] + 1</code></li>
+<li><strong>ドロップ率</strong>は、モンスターがそのアイテムを落とす確率。ゲーム内では最高 1/8、最低 1/256。</li>
+</ul>
+<p class=k49>レア判定が N 回とも成功すれば、連続する N ステップの AT を使う。<br>全て失敗すれば 2N ステップを使う。<br>一部だけ成功した場合は（2N − レア判定の成功回数）ステップを使う。</p>
+<h4 class="h1h4" id=ATP-JP>ドロップパターン</h4>
+<p class=k49>　地図の Seed から求めた AT 乱数列のうち、<strong style=color:#B5E61D>連続する n ステップ、または特定の順序で並ぶステップ</strong>が<strong style=color:pink>全て上の条件を満たす</strong>箇所を探す。すると、その地図で何ステップ目にどの判定でアイテムが手に入るかが分かる。詳しくは下の<a href=#ATP-Table-JP class=k1>ドロップパターン一覧</a>を参照。</p>
+<h4 class="h1h4" id=ATP-Table-JP>ドロップパターン一覧</h4>
+<table class="h1c">
+<!--@ATPattern_List-->
+</table>
+<p class=k29>※ 「盗」は盗賊の秘伝書による「オート盗む」を表す。秘伝書は DQ9 のソフト 1 本につき 1 冊で、マルチプレイでは最大 4 冊まで使える。</p>
+<div class="h1box2 mt12">
+<p class=mb4><strong class=h2m>どの判定でアイテムが手に入るかを調べる</strong></p>
+<p class="dwnote">4 人全員が盗賊の秘伝書を 1 冊ずつ持ち、盗 1～盗 4 が全て有効な場合を想定。</p>
+<div class=dwrow>
+<label class=dwf>地形<select id="dw_env_JP" onchange="dwUpd('JP')">
+<option value="1"></option><option value="2"></option><option value="3"></option><option value="4" selected></option><option value="5"></option></select></label>
+<label class=dwf>FloorMR<select id="dw_mr_JP" onchange="dwUpd('JP')">
+<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+<label class=dwf>メイン<select id="dw_mon_JP" onchange="dwChanged('JP')" class=dw-mon></select></label>
+</div>
+<div class=dwrow>
+<label class=dwf>お供1<select id="dw_sup1_JP" onchange="dwChanged('JP')" class=dw-sup1></select></label>
+<label class=dwf>お供2<select id="dw_sup2_JP" onchange="dwChanged('JP')" class=dw-sup2></select></label>
+</div>
+<div class=dwrow>
+<label class=dwf>Seed<input id="dw_seed_JP" maxlength="4" placeholder="7854" oninput="dwRenderDeb('JP')"></label>
+<label class=dwf>パターン<select id="dw_pat_JP" onchange="dwChanged('JP')"></select></label>
+<label class=dwf>キャラ Lv<input type="number" id="dw_lv_JP" value="99" min="1" max="99" oninput="dwRenderDeb('JP')"></label>
+</div>
+<div id="dw_out_JP" class=dwout></div>
+<p class=k52>※ 6 回目以降の判定は、上の表のパターン検索の対象外。</p>
+</div>
+<h3 class="h1sec">地図法用の地図</h3>
+<details class="h1det" id=h3det-JP>
+<summary>📖 地図法用の地図の仕組み</summary>
 <div>
-<h4 class=h1h4>地図法用の地図 (ページの一番下に並べた地図)</h4>
-<p class=k49>役割：</p>
+<h4 class=h1h4>地図一覧のページの一番下にある地図</h4>
+<p class=k49>　地図法用の地図の Seed を AT 関数に入れると、特定のステップで返ってくる値から、①「くちぶえ」で呼び出すモンスター、②先制できるかどうか、③必ずアイテムを落とさせるための技の組み合わせ<span class=c888>（呪文・特技・道具）</span>が分かる。</p>
+<p class=k49>　戦闘に入る前にルーラを 1 回使うごとに、以下の各ステップが 29 ずつ後ろにずれる。n 回使った場合は、それぞれに 29n を加える。</p>
+<h4 class=h1h4>① 呼び出すモンスターの決まり方</h4>
+<ul class=k15>
+<li>35 ステップ目の値を、指定した地形と FloorMR に対応する出現モンスター一覧に照らし合わせると、どのモンスターが出るか分かる。</li>
+<li>フィールドでは、地図の Seed と場所によって、35 ステップ目以外の値を使うこともある。<br><span class=c888>本ツールにはフィールドの出現モンスターのデータがないため、フィールドでの地図法には対応していない。</span></li>
+</ul>
+<h4 class=h1h4>② 先制の判定</h4>
+<ul class=k15>
+<li>36 ステップ目の値を次の式に代入し、地図のきようさを求める。パーティに 1 人でも、きようさが地図のきようさ以上のキャラクターがいれば先制できる。</li>
+<li id=mapdef-formula-JP><code>地図のきようさ＝ceil(AT÷32768×100−2)×20</code><br>最小値は 0 で、画面には 1 と表示される。999 を超える場合は 1000 と表示される。</li>
+<li>手順 5 の ① のように決まった方向に歩いて敵に出会う場合は、地図の Seed と場所によって、36 ステップ目の代わりに 37、38、39、42 ステップ目を使うことがある。<br><span class=c888>こうした地図は主に、特定のモンスターを出すために使う。本ツールの「M」検索で探せる。</span></li>
+</ul>
+<h4 class=h1h4>③ 技を組み合わせて「戦」に合わせる</h4>
+<p class=k49>戦闘開始時の AT ステップ数は、敵の数と先制の有無で決まる。</p>
+<table class=h1t>
+<!--@BattleAT_Init-->
+</table>
+<p class=k49>「戦」は、戦闘中に技で消費する必要がある AT のステップ数。
+<br><code>「戦」＝ドロップパターンに合う AT ステップ数 −（戦闘開始時の AT ステップ数 ＋ 29 × ルーラの回数）</code>
+<br>ドロップパターンに合う AT ステップ数は Seed ごとに決まっていて、どんな操作をしても変えられない。<a href=#ATP-JP class=k1>ドロップパターンは数種類ある</a>。
+<br><span class=c888>本ツールの「AT」または「M」ボタンで、地図ごとの「戦」を調べられる。</span></p>
+<p class=k49>技の組み合わせとは、敵が行動する前に味方が使う全ての技のこと。次の 2 つの条件を同時に満たす必要がある。</p>
 <ol class=k15>
-<li>次に出るモンスターを決める</li>
-<li>戦闘で「先制」できるかどうかを決める</li>
-<li>戦闘後に必ずアイテムを落とすような、戦闘で使う技の組み合わせ<span class=c888> (呪文／特技／道具)</span> を決める</li>
+<li><strong>AT の消費量がぴったり合うこと。</strong><span class=c888>（<code>全ての技の AT 消費量の合計＝「戦」</code>）</span></li>
+<li><strong>最後の技で、ちょうど敵を全滅させること。</strong></li>
 </ol>
-<p class=k49>仕組み：</p>
-<ol class=k15>
-<li>まず地図法用の地図の Seed を AT 関数に入れ、ステップ数と、そのステップで返ってくる値を見る</li>
-<li>モンスターの決定：35 ステップ目の値で、その 地形×FloorMR の出現モンスターリストを引くと、どのモンスターになるかがわかる
-<li>先制の判定：36 ステップ目の値を<a href=#mapdef-formula-JP class=k1>地図のきようさの計算式</a>に入れ、地図のきようさを求める<br>パーティの誰か 1 人でも きようさ≥地図のきようさ であれば、戦闘に入ったときに「先制」できる</li>
-<li>戦闘開始時の AT ステップ数：下の表を参照
-<br><table class=h1t>
-<tr><td>先制</td><td>敵 1 匹</td><td>敵 2～3 匹</td><td>敵 4～5 匹</td></tr>
-<tr><td>できる</td><td>38 ステップ目</td><td>39 ステップ目</td><td>40 ステップ目</td></tr>
-<tr><td>できない</td><td>39 ステップ目</td><td>40 ステップ目</td><td>41 ステップ目</td></tr>
-</table>続いて次の式で計算する：
-<br><code>「戦」＝ドロップパターンに合う AT ステップ数－(戦闘開始時の AT ステップ数＋29×ルーラの回数) </code>
-<br>ドロップパターンに合う AT ステップ数は Seed ごとに決まっており、<a href=#ATP-JP class=k1>パターンは何種類かある</a>
-<br><span class=c888>本ツールの「AT」ボタンと「M」ボタンで、どの地図法用の地図についても「戦」を検索できる</span></li>
-<li>技の組み合わせ：1 回の戦闘で、敵が動く前に味方が使う全ての技
-<br><strong>① AT がぴったり合うこと</strong><span class=c888> (つまり <code>全ての技の AT 消費量の合計＝「戦」</code>)</span>
-<br><strong>② 最後の技で、ちょうど敵が全滅すること</strong>
-<br>この 2 つを同時に満たさなければならない
-<br>AT が合わない場合、マルチプレイで、かつ全員の DQ9 のカートリッジに盗賊の秘伝書があれば、「戦-2／戦-4／戦-6」に合わせてもよい。ドロップの個数や中身は変わらない <span class=c888>(仕組み：判定の始まる位置を 2／4／6 ステップ手前にずらし、ドロップの判定と最初の何人かの秘伝書の判定を捨てる代わりに、残りの人の秘伝書の判定を当てる。これで AT を合わせやすくなる) (本ツールはこの検索にまだ対応していない)</span>：
-<br><table class=h1t>
+<p class=k49>先制できるかどうかで、「戦」に合わせるために使える技の数が変わる。</p>
+<table class=h1t>
+<tr><td>先制</td><td>効果</td><td>味方の行動</td><td>使える技の数</td></tr>
+<tr><td>できる</td><td>最初のターンは敵がこちらに気づかないか、<br>おどろいて動けない</td><td>2 ターン</td><td>最大 8 つ</td></tr>
+<tr><td>できない</td><td>最初のターンから敵が行動できる</td><td>1 ターン</td><td>最大 4 つ</td></tr>
+</table>
+<p class=k49>技ごとの AT 消費量</p>
+<table class="h1w">
+<!--@BattleSkillAT-->
+</table>
+<div class="h1box3">
+<ul class=k51>
+<li>呪文が暴走すると、どの呪文でも <strong class=cf88>AT ＋30</strong>。</li>
+<li>特技で会心の一撃が出ると、ビッグバンなどの例外を除き、<strong class=c0ff>AT を消費しない</strong>。</li>
+<li>秘伝書の技は全て<strong class=cfc0>必中</strong>。</li>
+<li><span class=c888>イオ系呪文は AT の消費量がランダムに変わるため、地図法の開発では通常使わない。</span></li>
+</ul>
+<strong class=turn-note>2 ターン目に入るとき、モンスターの表示順を並べ替えるために AT を消費する。</strong>
+<ul class=k11>
+<li><strong>AT ＋ int(モンスターの総数 ÷ 2)</strong>　総数には倒したモンスターも含む。</li>
+<li>1 ターン目の終わりに全てのモンスターが画面に表示されていれば、並べ替えは発生しない ➔ <strong>AT ＋0</strong>。</li>
+</ul>
+<span class=c888>※ TKG による逆アセンブル解析に基づく。</span>
+</div>
+<p class=k49>マルチプレイで全員のソフトに盗賊の秘伝書があれば、AT がぴったり合わないときに「戦−2」「戦−4」「戦−6」に合わせても、手に入るアイテムの種類や個数は変わらない。<span class=c888>判定の開始位置を 2、4、6 ステップ手前にずらし、ドロップ判定や先のプレイヤーの秘伝書判定を見送って、後のプレイヤーの秘伝書判定に当てる。これで AT を合わせやすくなる。本ツールはまだこの検索に対応していない。</span></p>
+<table class=h1t>
 <tr><td>パターン</td><td>戦</td><td>戦-2</td><td>戦-4</td><td>戦-6</td></tr>
 <tr><td>合わせる AT<br>(例)</td><td>17</td><td>15</td><td>13</td><td>11</td></tr>
-<tr><td>技の組み合わせ<br>(例)</td><td>マヒャデドス<br>(1 匹に:17)</td><td>とうこん討ち⚔<br>(1 匹に 2 回:15)</td><td>パワフルスロー<br>(2 匹に 1 回ずつ:13)</td><td>メラゾーマ<br>(1 匹に:11)</td></tr>
-<tr><td>判定が無駄になる秘伝書<br>(最初の何人分か)</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
-</table>また、AT を合わせるのに味方が何回行動できるかは、先制できるかどうかで決まる：
-<br><table class=h1t>
-<tr><td>先制</td><td>効果</td><td>味方の行動</td><td>使える技の数</td></tr>
-<tr><td>できる</td><td>1 ターン目は敵がこちらに気づかないか<br>おどろいて動けない</td><td>2 ターン</td><td>最大 8 つ</td></tr>
-<tr><td>できない</td><td>1 ターン目から敵が動ける</td><td>1 ターン</td><td>最大 4 つ</td></tr>
-</table></li>
-</ol>
-<p class=k49>注意：</p>
-<ul class=k15>
-<li>フィールドでは、モンスターの決定に 35 ステップ目が使われるとは限らない。何ステップ目になるかは、地図の Seed と場所によって変わる<br><span class=c888>本ツールはフィールドの出現モンスターのデータを持っていないため、フィールドでの地図法には対応できない</span></li>
-<li>① (決まった方向へ歩いて敵に出会うやり方) では、先制の判定に 36 ステップ目が使われるとは限らない。37 ステップ目を使う地図もあれば、38、39、42 ステップ目を使う地図もあり、地図の Seed と場所によって変わる<br><span class=c888>こうした地図は、ドロップよりもモンスターの決定のために使われることが多い。本ツールの「M」検索で問題なく探せる</span></li>
-<li>また、戦闘に入る前にルーラを n 回使うと、「モンスターの決定」「先制の判定」「戦闘開始時の AT」のステップ数が全て <a href=#param-desc-JP class=k1>29n</a> ずつ後ろにずれる：
-<br><table class=h1t>
-<tr><td>項目</td><td>ルーラを n 回使った後</td></tr>
-<tr><td>モンスターの決定</td><td>35+29n ステップ目</td></tr>
-<tr><td>先制の判定</td><td>36+29n ステップ目</td></tr>
-<tr><td>戦闘開始時の AT</td><td>38/39/40/41+29n ステップ目</td></tr>
-</table></li>
-</ul>
+<tr><td>技の組み合わせ<br>（例）</td><td>マヒャデドス<br>（1 匹に 17）</td><td>とうこん討ち⚔<br>（1 匹に 2 回で 15）</td><td>パワフルスロー<br>（2 匹に 1 回ずつで 13）</td><td>メラゾーマ<br>（1 匹に 11）</td></tr>
+<tr><td>最初の何人分の<br>秘伝書判定を見送るか</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+</table>
 </div>
 </details>
+<h3 class="h1sec">地図法用の地図と戦闘で使う技の組み合わせを探す</h3>
+<table class="h1l">
+<tr class="hdr">
+<th class=w70>ボタン</th>
+<th>機能</th>
+</tr>
+<tr>
+<td class="bl">AT</td>
+<td class="cc"><strong>⑤ルーラ、⑥最大ステップ数、⑦ドロップ率</strong>を指定し、<strong>⑧ドロップパターン</strong>に合う地図の Seed を検索する。③「くちぶえ」で呼び出すモンスターと ④きようさも結果に表示されるが、絞り込みには使わない。</td>
+</tr>
+<tr>
+<td class="tl">M</td>
+<td class="cc">地図法を使うと<strong style=color:#FFC90E>③で指定したモンスターを「くちぶえ」で必ず呼び出せる</strong>地図の Seed を検索する。④きようさの上限、⑤ルーラ、⑥最大ステップ数、⑦ドロップ率、⑧ドロップパターンでさらに絞り込める。<br><strong>注</strong>　同じ Seed で Rank だけが違う結果が並ぶのを防ぐため、Base 値（BQ）を指定した場合を除き、「全てのRankを検索」のチェックは無効になる。</td>
+</tr>
+<tr>
+<td class="tl">DETAIL</td>
+<td class="cc"><strong style=color:#FFAEC9>地図の Seed、①地形、②FloorMR、④きようさの上限、⑤ルーラ、⑧ドロップパターン、⑥最大ステップ数</strong>を指定する。<strong style=color:#99D9EA>Solver で Stats をオンにすると 4 人の職業とステータスが反映され、Multi をオンにするとマルチプレイで複数人が「おうえん」や秘伝書の技を使える</strong>。さらに<strong style=color:#B5E61D>敵のグループ数、お供の種類、盗賊の秘伝書を持つキャラクターの Lv</strong> を指定すると、<strong style=color:magenta>狙ったアイテムを落とさせるために、戦闘でどの技をどう組み合わせればよいか</strong>が分かる。<br>DETAIL は検索とは独立した補助ツール。専用の説明書は今後 DETAIL の画面内に用意する予定で、まだ作成には着手していない。</td>
+</tr>
+</table>
+<h4 class="h1h4" id=param-desc-JP>パネルの項目</h4>
+<ul class=k15>
+<li><strong>①地形</strong>　地形を指定する。</li>
+<li><strong>②FloorMR</strong>　目的のフロアの敵ランクを指定する。</li>
+<li><strong>③モンスター名</strong>　指定した地形と FloorMR の組み合わせで必ず出現する 4～5 種類のモンスター。宝箱のモンスターは含まない。いずれも「くちぶえ」で呼び出せる。</li>
+<li><strong>④きようさ</strong>　上限を入力すると、地図のきようさがその値を超える地図を除外する。</li>
+<li><strong>⑤ルーラ</strong>　戦闘に入る前にルーラを使う回数 n を指定する。回数による違いは<a href=#h3det-JP class=k1>「地図法用の地図の仕組み」</a>を参照。<strong class=h2wh>左のチェックボックス</strong>にチェックを入れると、<code class=h2k>35 + 29n</code> ステップ目の AT の値の順に検索結果が並ぶ。</li>
+<li><strong>⑥最大ステップ数</strong>　指定したステップ数までの範囲で、ドロップ率とドロップパターンに合う AT を探す。</li>
+<li><strong>⑦ドロップ率</strong>　モンスターがアイテムを落とす確率。「AT」と「M」では手動で指定し、最高 1/32 まで検索できる。DETAIL ではモンスターに応じて自動で決まる。</li>
+<li><strong>⑧ドロップパターン</strong>　<a href=#ATP-Table-JP class=k1>ドロップパターン一覧</a>を参照。</li>
+</ul>
+<h3 class="h1sec">検索結果の見方</h3>
+<div class=k28>
+<p class=mb8>「AT」または「M」で検索すると、結果欄に次の 4 項目が表示される。</p>
+<ol class=k10>
+<li><strong>ドロップパターンに合う AT ステップ数</strong>　レアを探す場合は最初の「R」、通常を探す場合は最初の「xN」の「x」に当たるステップ数。<span class=caaa>「AT」では常に表示され、「M」ではパターンを指定したときだけ表示される。</span></li>
+<li><strong>呼び出されるモンスター</strong>　ルーラを <code class=h2k>n</code> 回使ってから地図法で呼び出せるモンスター。</li>
+<li><strong>先制に必要な最小きようさ</strong>　指定した回数だけルーラを使ったときに、先制するために必要なきようさの最低値。</li>
+<li><strong>戦闘中に消費する AT ステップ数「戦」</strong>　ドロップパターンに合わせるために、戦闘中に技で消費する AT のステップ数。<span class=caaa>「AT」では常に表示され、「M」ではパターンを指定したときだけ表示される。</span>計算式と消費手段（呪文・特技・道具として使える武器）は、<a href=#h3det-JP class=k1>「地図法用の地図の仕組み」</a>の ③ を参照。</li>
+</ol>
+</div>
+<h3 class="h1sec">リアルタイム更新と早見表</h3>
+<p class=k21>検索後に次の 3 項目のいずれかを変更すると、再検索しなくても、対応する結果がすぐに更新される。</p>
+<table class="h1c table-500">
+<!--@InstantChange-->
+</table>
 <details class="h1det">
-<summary>📖 地図法の歴史</summary>
+<summary>📖 地図法の開発史</summary>
 <div>
-<p class=k49>(以下、敬称略)</p>
+<p class=k49>（以下、敬称略）</p>
 <h4 class=h1h4>第 1 世代地図法</h4>
 <ul class=k15>
 <li>時期：2009 年末～2010 年初め</li>
@@ -2556,7 +2616,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k15>
 <li>時期：2025 年初め</li>
 <li>開発者：TKG、その他の関係者</li>
-<li>内容：敵減地図の敵減フロアにある Flag0 エリアで、以下のアイテムを必ず落とさせる地図法を開発した：
+<li>敵減地図の敵減フロアにある Flag0 エリアで、次のアイテムを必ず落とさせる地図法を開発した。
 <br>種：まりょくのたね、スキルのたね
 <br>金策：ふんさいのおおなた、まじゅうのツメ
 <br>その他：スライムのかんむり、エルフののみぐすり など</li>
@@ -2570,7 +2630,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k15>
 <li>時期：2026 年 1 月 2 日</li>
 <li>開発者：夜明前、その他の関係者</li>
-<li>内容：異世界の扉を開けた状態 (マルチプレイのホスト) では、普通の宝の地図の無敵ゾーンでも戦闘中に AT が止まることを発見した。これにより、宝の地図の全てのモンスターに、地図法で必ずアイテムを落とさせることが可能になった。新たに開発された地図法は以下の通り：
+<li>マルチプレイのホストが異世界の扉を開けていると、通常の宝の地図の無敵ゾーンでも戦闘中に AT が止まることが分かった。これにより、宝の地図に出現する全てのモンスターにアイテムを必ず落とさせることが可能になった。新たに開発された地図法は次の通り。
 <br>ちからのたね：トロル (遺跡 2 / 火山 3)
 <br>まもりのたね：キラーアーマー (氷 4)
 <br>すばやさのたね：キラーマシン (遺跡 5 / 氷 6)
@@ -2580,18 +2640,25 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <br>うつくしそう：レッドサイクロン (火山 6)
 <br>命のきのみ：アンクルホーン (火山 5 / 火山 4)
 <br>ふしぎなきのみ：ようじゅつし (火山 2 / 遺跡 4)
-<br>その他：地図法そのものは変わらないが、もっと速い B1F/B5F/B9F/B13F の地図の無敵ゾーンでモンスターを呼び出せるようになった</li>
-<li>同じころ、<a href=?id=A16A8F target=_blank class=k1>Seed 6A8F</a> のように、レアアイテムを一度に 3 個落とす地図もフィールドで使えるようになった。YouTuber の リズ が<a href=https://youtu.be/6rxjY_tmiiU target=_blank class=k1>動画</a>を作り、多くのプレイヤーに広めた。</li></ul>
+<br>その他のアイテムは、従来の地図法のまま、より早く到達できる地図の B1F・B5F・B9F・B13F の無敵ゾーンでモンスターを呼び出せる。</li>
+</ul>
 <h4 class=h1h4>第 4 世代地図法</h4>
 <ul class=k15>
+<li>時期：2026 年 1 月（第 3.5 世代と同時期）</li>
+<li>開発者：夜明前、リズ、TKG ほか</li>
+<li><a href=?id=A16A8F target=_blank class=k1>Seed 6A8F</a> のようにレアアイテムを一度に 3 個落とさせる地図法をフィールドでも使えるようにし、1 回の戦闘で必ず種を 3 個入手できるようにした。</li>
+<li>YouTuber のリズが<a href=https://youtu.be/6rxjY_tmiiU target=_blank class=k1>動画</a>でこの方法を紹介し、多くのプレイヤーに広めた。</li>
+</ul>
+<h4 class=h1h4>第 4.5 世代地図法</h4>
+<ul class=k15>
 <li>時期：2026 年半ば</li>
-<li>開発者：TKG、その他の関係者</li>
-<li>内容：マルチプレイでは、ゲストの地図も AT 乱数の操作に使えることを発見した。<br>本ツールの作者はまだその仕組みを理解できていないため、説明は別の機会に譲る。</li>
+<li>開発者：TKG ほか</li>
+<li>マルチプレイでは、ゲストの地図も組み合わせて AT 乱数を操作できることが分かった。<br>本ツールの作者はまだ仕組みを把握していないため、詳しい説明は別の機会に譲る。</li>
 </ul>
 <h4 class=h1h4>世代別 種のドロップ対応表</h4>
-<p class=k47>記号：◎ とても良い ○ 良い △ 普通 × 悪い - 非対応</p>
+<p class=k47>◎ とても良い　○ 良い　△ 普通　× 悪い　- 非対応</p>
 <table class=h1t>
-<tr><th>種</th><th>1 (まさゆき)</th><th>1 (臼倉)</th><th>2 (新宿)</th><th>3 (敵減)</th><th>3.5 (扉)</th><th>3.5 (6A8F)</th></tr>
+<tr><th>種</th><th>1 (まさゆき)</th><th>1 (臼倉)</th><th>2 (新宿)</th><th>3 (敵減)</th><th>3.5 (扉)</th><th>4 (6A8F)</th></tr>
 <tr><th>ちからのたね</th><td>○</td><td>○</td><td>◎</td><td>-</td><td>◎</td><td>◎</td></tr>
 <tr><th>まもりのたね</th><td>△</td><td>△</td><td>○</td><td>-</td><td>◎</td><td>◎</td></tr>
 <tr><th>すばやさのたね</th><td>-</td><td>△</td><td>○</td><td>-</td><td>◎</td><td>◎</td></tr>
@@ -2605,163 +2672,13 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </table>
 </div>
 </details>
-<h3 class="h1sec">ドロップ判定</h3>
-<h4 class="h1h4">ドロップ判定の流れ</h4>
-<p class=mb8>　戦闘が終わると、その後の連続した何ステップかの AT で、アイテムを落とすかどうかを以下の順番で判定する。</p>
-<p class=k49>① 1 グループだけ倒した場合：</p>
-<ol class=k15><li>「ドロップ」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 1 のオート盗む」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 2 のオート盗む」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 3 のオート盗む」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 4 のオート盗む」のレアと通常を判定</li></ol>
-<p class=k49>② 2 グループ以上倒した場合：</p>
-<ol class=k15><li>「ドロップ (1 グループ目)」のレアと通常を判定</li>
-<li>「ドロップ (2 グループ目)」のレアと通常を判定</li>
-<li>「ドロップ (3 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 1 のオート盗む (1 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 1 のオート盗む (2 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 1 のオート盗む (3 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 2 のオート盗む (1 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 2 のオート盗む (2 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 2 のオート盗む (3 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 3 のオート盗む (1 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 3 のオート盗む (2 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 3 のオート盗む (3 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 4 のオート盗む (1 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 4 のオート盗む (2 グループ目)」のレアと通常を判定</li>
-<li>「盗賊の秘伝書 4 のオート盗む (3 グループ目)」のレアと通常を判定</li>
-</ol>
-<p class=k49>いずれも <strong style=color:magenta>先にレア、次に通常を判定する。</strong><br>判定条件：
-<ul class=k11>
-<li><strong>ドロップ判定 (落)</strong>：<code>AT ≤ ドロップ率 × 32768</code></li>
-<li><strong>秘伝書のオート盗む判定 (盗)</strong>：<code>AT ≤ int[32767 ÷ int(ドロップ率の逆数 × 100 ÷ Lv)] + 1</code></li>
-<li><strong>ドロップ率</strong>：モンスターがアイテムを落とす確率。ゲーム内では最高 1/8、最低 1/256。</li>
-</ul><strong style=color:magenta>レアの判定に成功したら通常の判定を飛ばし、失敗したら飛ばさない。</strong>
-<br>N 回のレア判定が全て成功した場合、連続 N ステップの AT で判定する。<br>N 回のレア判定が全て失敗した場合、連続 2N ステップの AT で判定する。<br>レア判定の一部だけ成功した場合、連続 (2N - レアの成功回数) ステップの AT で判定する。</p>
-<h4 class="h1h4" id=ATP-JP>ドロップパターン</h4>
-<p class=k49>　上記のドロップ判定の流れに沿って、ある地図の Seed から展開される AT 乱数列の中で <strong style=color:#B5E61D>連続する n ステップの AT (または特定の並び順のルールに合う AT ステップ)</strong> が <strong style=color:pink>全て判定条件を満たす</strong> なら、その Seed の地図を使えば、何ステップ目の AT でどの判定のアイテムが落ちるかが分かる。詳しくは下の<a href=#ATP-Table-JP class=k1>一覧表</a>を参照。</p>
-<h3 class="h1sec">本ツールで「地図法用の地図」と「戦闘で使う技の組み合わせ」を探すには</h3>
-<table class="h1l">
-<tr class="hdr">
-<th style="width:70px">ボタン</th>
-<th>機能</th>
-</tr>
-<tr>
-<td class="bl">AT</td>
-<td class="cc"><strong>⑤ルーラ、⑥最大ステップ数、⑦ドロップ率</strong> を指定し、<strong>⑧ドロップパターン</strong> に合う地図の Seed を検索する。③「くちぶえ」で呼び出されるモンスターと ④きようさ も結果に表示されるが、絞り込みには使われない。</td>
-</tr>
-<tr>
-<td class="tl">M</td>
-<td class="cc">地図法を使うと <strong style=color:#FFC90E>③指定したモンスターを必ず「くちぶえ」で呼び出せる</strong> 地図の Seed を検索する。④きようさの上限、⑤ルーラ、⑥最大ステップ数、⑦ドロップ率、⑧ドロップパターン でさらに絞り込むこともできる。<br><strong>注</strong>：Seed が同じで Rank だけが違う結果ばかり並ぶのを防ぐため、この検索では「全てのRankを検索」のチェックは効かない (Base 値を指定した場合を除く)。</td>
-</tr>
-<tr>
-<td class="tl">DETAIL</td>
-<td class="cc"><strong style=color:#FFAEC9>地図の Seed、①地形、②FloorMR、④きようさの上限、⑤ルーラ、⑧ドロップパターン、⑥最大ステップ数</strong>、<strong style=color:#99D9EA>Solver (Stats → パーティ 4 人の職業とステータスを反映する、Multi → マルチプレイ。おうえん／秘伝書の技を複数人で使えるようにする)</strong>、<strong style=color:#B5E61D>敵のグループ数、お供のモンスターの種類、盗賊の秘伝書を持つキャラの Lv</strong> を指定し、<strong style=color:magenta>狙い通りにドロップさせるには、戦闘でどの技をどう組み合わせればよいか</strong>を求める。<br>注：DETAIL はおまけのツールで、検索とは関係ない。専用の説明書は、いずれ DETAIL の画面内に用意する予定 (まだ手をつけていない)。<br>⑦ドロップ率 は、モンスターに応じて自動で決まる。</td>
-</tr>
-</table>
-<h4 class="h1h4" id=param-desc-JP>パネルの項目</h4>
-<ul class=k15>
-<li><strong>①地形</strong>：地形を指定する。</li>
-<li><strong>②FloorMR</strong>：目当てのフロアの敵ランクを指定する。</li>
-<li><strong>③モンスター名</strong>：その 地形 × FloorMR に必ず出る 4～5 種類のモンスター（宝箱のモンスターを除く）。いずれも「くちぶえ」で呼び出せる。詳しくは ⑤ルーラ を参照。</li>
-<li><strong>④きようさ</strong>：パーティで一番高いきようさ ≥ 地図のきようさ であれば、「先制攻撃」になる（ゲーム内では「おどろき とまどっている」または「まだ こちらに きづいていない」と表示されるが、効果は同じ）。上限を入力すると、それより高いきようさが必要な地図を除外できる。</li>
-<li><strong>⑤ルーラ</strong>：無敵ゾーン (AT が止まっているエリア) でルーラを使うと、「くちぶえ」でモンスターを呼び出すときに使われる AT のステップ数が変わる。使わなければ 35 ステップ目、<code class=h2k>n</code> 回使えば <code class=h2k>35 + 29n</code> ステップ目になる。<strong style="color:#eee">手前のチェックボックス</strong> にチェックを入れると、検索結果が <code class=h2k>35 + 29n</code> ステップ目の AT の値の順に並ぶ。</li>
-<li><strong>⑥最大ステップ数</strong>：指定したステップ数までの範囲で、ドロップ率とドロップパターンに合う AT を探す。</li>
-<li><strong>⑦ドロップ率</strong>：モンスターがアイテムを落とす確率を指定する。本ツールでは、「AT」と「M」は手動で指定し、1/32 まで検索できる。「DETAIL」ではモンスターに応じて自動で決まる。</li>
-<li><strong>⑧ドロップパターン</strong>：下記を参照。</li>
-</ul>
-<h4 class="h1h4" id=ATP-Table-JP>ドロップパターン一覧</h4>
-<table class="h1c">
-<!--@ATPattern_List-->
-</table>
-<p class=k29>※ 注：「盗」は盗賊の秘伝書のオート盗むのこと。秘伝書は DQ9 のソフト 1 本につき 1 冊だけで、マルチプレイでは最大 4 冊。</p>
-<div class="h1box2" style="margin-top:12px">
-<p class=mb4><strong class=h2m>どのモンスターから落ちるかの早見表</strong><span class=c888>（前提：4 人プレイで、全員が盗賊の秘伝書を 1 冊ずつ持っている → 盗1～盗4 が全て有効）</span></p>
-<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px">
-<select id="dw_env_JP" onchange="dwUpd('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px">
-<option value="1"></option><option value="2"></option><option value="3"></option><option value="4" selected></option><option value="5"></option></select>
-<select id="dw_mr_JP" onchange="dwUpd('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px">
-<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
-<span class=k59>メイン</span>
-<select id="dw_mon_JP" onchange="dwChanged('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;max-width:180px"></select>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px">
-<span class=k60>取り巻き1</span>
-<select id="dw_sup1_JP" onchange="dwChanged('JP')" style="background:#000;color:#a8f;border:1px solid #555;padding:2px;font-size:12px;max-width:140px"></select>
-<span class=k61>取り巻き2</span>
-<select id="dw_sup2_JP" onchange="dwChanged('JP')" style="background:#000;color:#8cf;border:1px solid #555;padding:2px;font-size:12px;max-width:140px"></select>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px">
-<span class=k62>Seed</span>
-<input id="dw_seed_JP" maxlength="4" placeholder="7854" oninput="dwRenderDeb('JP')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:52px;text-align:center">
-<span class=k17>パターン</span>
-<select id="dw_pat_JP" onchange="dwChanged('JP')" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px"></select>
-<span class=k17>キャラLv</span>
-<input type="number" id="dw_lv_JP" value="99" min="1" max="99" oninput="dwRenderDeb('JP')" style="background:#000;color:#39C5BB;border:1px solid #555;padding:2px;font-size:12px;width:45px;text-align:center">
-</div>
-<div id="dw_out_JP"></div>
-<p class=k52>※ 判定 6 以降は、上の表のパターンの検索範囲に入らない</p>
-</div>
-<h3 class="h1sec">検索結果の見方と AT 消費の計算式</h3>
-<div class=k28>
-<p class=mb8>AT または M で検索すると、結果に次の 4 つのデータが表示される：</p>
-<ol class=k10>
-<li><strong>ドロップパターンに合致する AT ステップ数</strong>：レアの場合、最初の「R」に該当する AT ステップ数。通常の場合、最初の「xN」の「x」に該当する AT ステップ数。<span class=caaa>(AT 検索では常に表示、M 検索では Pattern 指定後に表示)</span></li>
-<li><strong>召喚されるモンスター</strong>：ルーラを <code class=h2k>n</code> 回使用した場合、地図法の手順に従って呼び出せるモンスター。</li>
-<li><strong>先制に必要な最小きようさ</strong>：ルーラ回数を指定した上で、戦闘中に「先制攻撃」を発動させるための「きようさ」最小値。</li>
-<li><strong>戦闘中に消費すべき AT ステップ数「戦」</strong>：ドロップパターンに到達するまで、戦闘中に手動で消費する AT ステップ数。<span class=caaa>(先制の有無やモンスターの数により変動；AT 検索では常に表示、M 検索では Pattern 指定後に表示)</span><br>消費手段：呪文、特技、および道具として使用可能な武器。詳しくは下の表を参照。</li>
-</ol>
-<details class="h1det" id=mapdef-formula-JP>
-<summary>📖 きようさの計算式</summary>
-<ul class=k11>
-<li><code>きようさ＝ceil(AT÷32768×100-2)×20</code></li>
-<li>最小は 0（1 と表示）；999 を超える場合は 1000 と表示</li>
-</ul>
-</details>
-<details class="h1det">
-<summary>📖 戦闘中に消費すべき AT ステップ数「戦」の計算式</summary>
-<ul class=k11>
-<li><code>「戦」＝ ドロップパターンに合致する AT ステップ数 − (<font color=c0a865>戦闘開始時 AT</font> + 29×ルーラ回数)</code></li>
-<li>「戦」は以下の呪文・特技の組み合わせに分解できる（最大 4 つ；先制する時に 2 ターン目の AT 追加消費を正しく把握できれば最大 8 つまで増加可能）</li>
-</ul>
-<table class="h1c">
-<!--@BattleAT_Init-->
-</table>
-</details>
-</div>
-<table class="h1w">
-<!--@BattleSkillAT-->
-</table>
-<div class="h1box3">
-<ul class=k51>
-<li>すべての呪文は会心時 <strong class=cf88>AT+30</strong>。</li>
-<li>すべての特技は会心時 <strong class=c0ff>AT 消費なし</strong>、ビッグバン等の例外を除く。</li>
-<li>すべての秘伝書技は <strong style="color:#fc0">必中</strong>。</li>
-<li><span class=c888>イオ系呪文の AT 消費は不安定でランダムに変動するため、通常は地図法の開発には使用しない。</span></li>
-</ul>
-<strong style="color:#fa0;display:block;margin-top:8px">2 ターン目に入る際、モンスターの表示順が並び替えられるため、AT が消費される：</strong>
-<ul class=k11>
-<li><strong>AT + int(モンスター総数 ÷ 2)</strong>　（倒されたモンスターも含む）</li>
-<li>1 ターン目終了時に画面上で全モンスターが表示されていた場合、並び替えは行われず ➔ <strong>AT+0</strong></li>
-</ul>
-<span class=c888>※ 出典：TKG による逆アセンブル解析</span>
-</div>
-<h3 class="h1sec">リアルタイム更新とクイックリファレンス</h3>
-<p class=k37>検索完了後、以下の 3 つのパネルオプションを手動で変更すると、対応する表示結果が即座に更新される（再検索は不要）：</p>
-<table class="h1c" style="max-width:500px">
-<!--@InstantChange-->
-</table>
-<p class=k38>※ ヒント：何ステップ目の AT がドロップパターンに合致するかは各 Seed 固有の属性であり、<strong style="color:#f44">いかなる手段でも変更することはできない</strong>。</p>
 <h3 class="h1sec">謝辞</h3>
 <ul class=k9>
 <li>Terence「<a href=https://gamefaqs.gamespot.com/ds/937281-dragon-quest-ix-sentinels-of-the-starry-skies/faqs/61151 target=_blank class=c8cc8ff>Grotto Mechanics Guide</a>」：戦闘に出るモンスターの数、お供のモンスターの種類など</li>
 <li>Zaraf「<a href=https://gamefaqs.gamespot.com/ds/937281-dragon-quest-ix-sentinels-of-the-starry-skies/faqs/60450 target=_blank class=c8cc8ff>Bestiary</a>」、yab「Bestiary」：モンスターのデータ</li>
 <li>星空の守り人Lv99「<a href=https://alittleoldgames.com/blog/category/dq9 target=_blank class=c8cc8ff>A Little Old Games Blog</a>」：物理攻撃・特技のダメージ計算式</li>
 <li>5ch「<a href=https://kako.5ch.io/test/read.cgi/ff/1266021133 target=_blank class=c8cc8ff>DQ9検証総合スレ3</a>」：フィールドで種を必ず落とさせる地図法 (269(hayao)→559→582)</li>
-<li>としゅき「第 2 世代地図法」：フィールドで種を必ず 2 個落とさせる地図法</li>
-<li>TKG「第 3 世代地図法」：誤判定されていた敵減／オンリー地図で、種など 2 個を必ず落とさせる地図法</li>
-<li>夜明前「第 3.5 世代地図法」：普通の地図で、種など 2 個を必ず落とさせる地図法</li>
-<li>夜明前、リズ、TKG「第 4 世代地図法」：フィールドで種を必ず 3 個落とさせる地図法</li>
+<li>各世代の地図法の開発者については、上の「地図法の開発史」を参照。</li>
 </ul>
 </div>
 </div></div></div></div>
@@ -2774,27 +2691,27 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <button id="btnExport" class="go" style="background:linear-gradient(135deg, #282, #050);padding: 4px 10px;color:#fff;font-size:12px;" onclick="exportSearchResults()" data-i18n="H08"></button>
 </div>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:stretch;">
-<div class="sch-card" style="flex:1 1 calc(60% - 16px);min-width:340px;margin:0;">
-<h4 class="sch-h4" style="color:#0ff;">1️⃣ <span style="margin-left:8px">Ultimate Search</span>
+<div class="search-cards gap8" style="width:100%;">
+<div class="sch-card" style="flex:1 1 calc(60% - 16px);min-width:340px;">
+<h4 class="sch-h4 c0ff">1️⃣ <span>Ultimate Search</span>
 <button onclick="openModal('h1')" class="help-btn" title="Help">?</button></h4>
 <div class="us-grid">
 <div><label for="cond_prefix" data-i18n="G03"></label><select id="cond_prefix"><option value="">------</option></select></div>
 <div><label for="cond_suffix" data-i18n="G04"></label><select id="cond_suffix"><option value="">------</option></select></div>
 <div><label for="cond_locale" data-i18n="G05"></label><select id="cond_locale"><option value="">------</option></select></div>
-<div style="display:flex;gap:6px;">
-<div style="flex:1;"><label for="cond_lv">Lv</label><input type="number" id="cond_lv" min="1" max="99" placeholder="99" style="width:100%;"></div>
-<div style="flex:1;"><label for="cond_location" data-i18n="G06"></label><input type="text" id="cond_location" data-hex maxlength="2" placeholder="96" onchange="validateHex('cond_location',0x01,0x96,0,A09)" style="width:100%;text-transform:uppercase;"></div>
+<div class="us-pair gap6">
+<div><label for="cond_lv">Lv</label><input type="number" id="cond_lv" min="1" max="99" placeholder="99"></div>
+<div><label for="cond_location" data-i18n="G06"></label><input type="text" id="cond_location" data-hex maxlength="2" placeholder="96" onchange="validateHex('cond_location',0x01,0x96,0,A09)" style="text-transform:uppercase;"></div>
 </div>
 <div><label for="cond_bq_count" data-i18n="GBQ"></label><select id="cond_bq_count" style="width:40px;flex-shrink:0;padding:0 1px;display:inline-block;vertical-align:top;margin-right:3px;" onchange="var b=document.getElementById('cond_bq');if(this.value){b.value='';b.disabled=true;b.style.opacity='0.4';}else{b.disabled=false;b.style.opacity='1';}"><option value="">---</option><option value="0">0</option><option value="0p">0'</option><option value="1">1</option><option value="1p">1'</option><option value="D">D</option><option value="Dp">D'</option></select><input type="number" id="cond_bq" min="2" max="248" placeholder="248" style="display:inline-block;vertical-align:top;width:calc(100% - 46px);"></div>
 <div><label for="cond_env" data-i18n="C02"></label><select id="cond_env"><option value="">------</option></select></div>
-<div style="display:flex;gap:6px;">
-<div style="flex:1;"><label for="cond_monster" data-i18n="C03"></label><input type="number" id="cond_monster" min="1" max="9" placeholder="9" style="width:100%;"></div>
-<div style="flex:1;"><label for="cond_depth" data-i18n="G10"></label><input type="number" id="cond_depth" min="2" max="16" placeholder="16" style="width:100%;"></div>
+<div class="us-pair gap6">
+<div><label for="cond_monster" data-i18n="C03"></label><input type="number" id="cond_monster" min="1" max="9" placeholder="9"></div>
+<div><label for="cond_depth" data-i18n="G10"></label><input type="number" id="cond_depth" min="2" max="16" placeholder="16"></div>
 </div>
 <div><label for="cond_boss">BOSS</label><select id="cond_boss"><option value="">------</option></select></div>
 <div><label for="cond_seed_min" data-i18n="G14"></label>
-<div style="display:flex;align-items:center;gap:2px;"><input type="text" id="cond_seed_min" data-hex maxlength="4" placeholder="0000" onchange="validateHex('cond_seed_min',0x0000,0x7FFF,4,A10)" style="flex:1;text-align:center;font-family:monospace;text-transform:uppercase;"><span style="color:#aaa;font-size:10px;flex-shrink:0;">-</span><input type="text" id="cond_seed_max" data-hex maxlength="4" placeholder="7FFF" onchange="validateHex('cond_seed_max',0x0000,0x7FFF,4,A10)" style="flex:1;text-align:center;font-family:monospace;text-transform:uppercase;"></div>
+<div class="flex-center gap2"><input type="text" id="cond_seed_min" data-hex maxlength="4" placeholder="0000" onchange="validateHex('cond_seed_min',0x0000,0x7FFF,4,A10)"><span style="color:#aaa;font-size:10px;flex-shrink:0;">-</span><input type="text" id="cond_seed_max" data-hex maxlength="4" placeholder="7FFF" onchange="validateHex('cond_seed_max',0x0000,0x7FFF,4,A10)"></div>
 </div>
 <div><label for="cond_anomaly" style="color:#fc4;" data-i18n="G11"></label><select id="cond_anomaly" style="color:#fc4;border-color:#ca4;"><option value="">------</option></select></div>
 <div><label for="cond_elist" style="color:#f88;" data-i18n="G12"></label><select id="cond_elist" style="color:#fcf;border-color:#c44;">
@@ -2810,32 +2727,32 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <div><label for="cond_only_mon" style="color:#f8d;" data-i18n="G13"></label><select id="cond_only_mon" style="color:#fcf;border-color:#c4a;"><option value="">------</option></select></div>
 <div style="grid-column:span 2;display:flex;flex-direction:column;justify-content:flex-end;background:#1a0a1a;border:1px solid #525;border-radius:4px;padding:2px 8px 4px;">
 <span style="color:#f8f;font-size:11px;margin-bottom:2px;" data-i18n="G15"></span>
-<div style="display:flex;align-items:center;gap: 6px;">
-<button class="go" onclick="MultibugSearch()" id="searchBtnBug" style="background:linear-gradient(135deg,#c0c,#606);color:#fff;padding:0 6px;font-size:10px;height:20px;border:none;border-radius:3px;font-weight:bold;cursor:pointer;" data-i18n="H07"></button>
-<label style="color:#aaa;font-size:11px;display:flex;align-items:center;cursor:pointer;white-space:nowrap;">
-<input type="checkbox" id="requireFloorIncrease" style="margin-right:2px;"><span data-i18n="F04"></span></label>
-<label style="color:#aaa;font-size:11px;display:flex;align-items:center;cursor:pointer;white-space:nowrap;">
-<input type="checkbox" id="requireBugFloorHit" style="margin-right:2px;">🍊</label>
+<div class="flex-center gap6">
+<button class="go" onclick="MultibugSearch()" id="searchBtnBug" style="background:linear-gradient(135deg,#c0c,#606);color:#fff;padding:0 6px;font-size:10px;height:20px;border-radius:3px;" data-i18n="H07"></button>
+<label class="bug-option">
+<input type="checkbox" id="requireFloorIncrease"><span data-i18n="F04"></span></label>
+<label class="bug-option">
+<input type="checkbox" id="requireBugFloorHit">🍊</label>
 </div></div></div>
 <div style="background:#111;padding:6px;border-radius:4px;border:1px solid #4c4;margin-bottom:8px;">
-<div class="chest-count-row" style="display:flex;flex-wrap:wrap;font-size:12px;color:#fff;"></div>
+<div class="chest-count-row"></div>
 </div>
 <div style="display:flex;width:100%;">
-<button id="searchBtnSpecific" class="go" style="flex:1;background:linear-gradient(135deg,#0ff,#08a);color:#000;font-size:15px;padding:8px;font-weight:bold;letter-spacing: 2px;margin-right:8px;" onclick="startUltimateSearch()">Search</button>
-<button class="go" style="background:linear-gradient(135deg,#556,#334);color:#fff;font-size:15px;padding:8px 12px;font-weight:bold;border-radius:4px;border:1px solid #666;" onclick="clearUltimateSearch()" title="Clear">Clear</button>
+<button id="searchBtnSpecific" class="go" style="flex:1;background:linear-gradient(135deg,#0ff,#08a);color:#000;font-size:15px;padding:8px;letter-spacing: 2px;margin-right:8px;" onclick="startUltimateSearch()">Search</button>
+<button class="go" style="background:linear-gradient(135deg,#556,#334);color:#fff;font-size:15px;padding:8px 12px;border:1px solid #666;" onclick="clearUltimateSearch()" title="Clear">Clear</button>
 </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 calc(40% - 16px);min-width:320px;margin:0;">
-<div class="sch-card" style="margin:0;flex:1;">
-<h4 class="sch-h4" style="color:#88b;">2️⃣ <span style="margin-left:8px" data-i18n="H00"> </span>
+<div class="flex-col gap8" style="flex:1 1 calc(40% - 16px);min-width:320px;">
+<div class="sch-card grow">
+<h4 class="sch-h4" style="color:#88b;">2️⃣ <span data-i18n="H00"> </span>
 <button onclick="openModal('h2')" class="help-btn" title="Help">?</button>
 <button onclick="mrtOpen()" style="margin-left:6px;background:linear-gradient(135deg,#c60,#840);color:#fff;border:none;border-radius:4px;padding:2px 10px;font-size:11px;cursor:pointer;font-family:inherit;" data-i18n="H09"></button>
 </h4>
-<div style="display: flex;flex-direction: column;gap:8px;flex:1;">
-<div class="search-group" style="background:#111;border-color:#333;margin:0;">
+<div class="flex-col gap8 grow">
+<div class="search-group" style="background:#111;border-color:#333;">
 <span data-i18n="G16"></span>
-<div class="search-input-row" style="display:flex;flex-wrap:nowrap;gap:4px;align-items:center;">
-<select id="ql_mode" style="flex:0 0 auto;width:36px;height:26px;font-size:11px;padding:0;">
+<div class="search-input-row item-row gap4">
+<select id="ql_mode">
 <option value="">--</option>
 <option value="D">D</option>
 <option value="5">5</option>
@@ -2845,7 +2762,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <option value="5A">5A</option>
 <option value="9A">9A</option>
 </select>
-<select id="searchItem" style="flex:1 1 auto;width:0;min-width:80px;height:26px;font-size:11px;padding:0 2px;">
+<select id="searchItem">
 <optgroup label="" id="og1">
 <option value="Ethereal stone" data-i18n="I_Ethereal stone"></option>
 <option value="Lucida shard" data-i18n="I_Lucida shard"></option>
@@ -2893,16 +2810,16 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <option value="Pandora's box" data-i18n="I_Pandora's box"></option>
 </optgroup>
 </select>
-<button class="go" onclick="startSearch()" id="searchBtn" style="padding:0 4px;font-size:11px;height:26px;flex:0 0 auto;white-space:nowrap;flex-shrink:0;" data-i18n="H01"></button>
-<button class="go" onclick="TKSearch()" id="BtnTK" style="padding:0 4px;font-size:11px;height:26px;flex:0 0 auto;white-space:nowrap;flex-shrink:0;" data-i18n="H02"></button>
-<button class="go" onclick="Box3Search()" id="searchBtnBox3" style="padding:0 4px;font-size:11px;height:26px;flex:0 0 auto;white-space:nowrap;flex-shrink:0;" data-i18n="H03"></button>
+<button class="go" onclick="startSearch()" id="searchBtn" data-i18n="H01"></button>
+<button class="go" onclick="TKSearch()" id="BtnTK" data-i18n="H02"></button>
+<button class="go" onclick="Box3Search()" id="searchBtnBox3" data-i18n="H03"></button>
 </div>
 </div>
-<div class="search-group" style="background:#05111a;border-color:#134;margin: 0;flex:1;">
-<span style="color:#0ff;">Free Search</span>
-<div style="display: flex;gap: 6px;margin-top: 4px;align-items: stretch;">
-<div id="fs_container" style="display:flex;flex-direction:column;gap:4px;flex: 1 1 auto;min-width: 0;"></div>
-<button class="go" onclick="FreeSearch()" id="btnFreeSearch" style="background:linear-gradient(135deg,#08c,#048);color:#fff;padding:0 12px;font-size:12px;border:none;border-radius:4px;font-weight:bold;cursor:pointer;flex: 0 0 auto;min-width: 45px;" >Free</button>
+<div class="search-group" style="background:#05111a;border-color:#134;">
+<span class=c0ff>Free Search</span>
+<div class="flex-row gap6" style="margin-top:4px;align-items:stretch;">
+<div id="fs_container" class="flex-col gap4"></div>
+<button class="go" onclick="FreeSearch()" id="btnFreeSearch" style="background:linear-gradient(135deg,#08c,#048);color:#fff;padding:0 12px;font-size:12px;flex: 0 0 auto;min-width: 45px;" >Free</button>
 </div>
 </div>
 </div>
@@ -2910,34 +2827,34 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </div>
 </div>
 <div style="background:#16162a;padding:10px;border-radius:8px;border:1px solid #055;margin-top:10px;box-shadow:0 0 8px rgba(0, 204, 170, 0.05);">
-<h4 style="color:#0ca;margin-top:0;margin-bottom:10px;font-size:13px;display:flex;align-items:center;">3️⃣ <span style="margin-left:8px" data-i18n="H04"></span>
+<h4 class="sch-h4 at-title">3️⃣ <span data-i18n="H04"></span>
 <button onclick="openModal('h3')" class="help-btn" style="--hb-bg:#001a1a;--hb-fg:#0ca;--hb-bd:#055;" title="Help">?</button>
-<button class="go" onclick="openATDetail()" style="margin-left:6px;background:linear-gradient(135deg,#0aa,#044);color:#fff;padding:4px 8px;font-size:11px;height:28px;">Detail</button>
+<button class="go at-detail" onclick="openATDetail()" style="margin-left:6px;background:linear-gradient(135deg,#0aa,#044);">Detail</button>
 </h4>
 <div class="compact-search-row">
 <div class="search-group" style="background:#001a1a;border-color:#055;padding:8px;">
-<div class="search-input-row" style="align-items:center;flex-wrap:wrap;gap:2px;">
-<select id="at_env" onchange="atUpd()" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;max-width:55px;">
+<div class="search-input-row at-row gap2">
+<select id="at_env" onchange="atUpd()" style="max-width:55px;">
 <option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5" selected></option></select>
-<select id="at_mr" onchange="atUpd()" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;max-width:45px;">
+<select id="at_mr" onchange="atUpd()" style="max-width:45px;">
 <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9" selected>9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
-<select id="at_mon" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;max-width:240px;"></select>
-<span style="color:#555;font-size:11px;" data-i18n="G18"></span>
-<input type="number" id="at_deft" oninput="debouncedUpdateBattleAT()" min="0" max="999" placeholder="" style="background:#000;color:#39C5BB;border:1px solid #555;padding:4px;font-size:12px;width:50px;text-align:center;">
-<span style="color:#555;font-size:11px;" data-i18n="G19"></span>
-<input type="checkbox" id="at_sortPOP" style="margin-right:2px;">
-<input type="number" id="at_n_input" oninput="debouncedUpdateBattleAT()" min="0" value="0" style="background:#000;color:#39C5BB;border:1px solid #555;padding:4px;font-size:12px;width:45px;text-align:center;">
-<span style="color:#555;font-size:11px;" id="at_lblSteps"></span>
-<input type="number" id="at_maxSteps" value="400" style="width:55px;background:#000;color:#0f0;border:1px solid #555;padding:4px;font-size:12px;text-align:center;">
-<select id="at_threshold" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;max-width:60px;">
+<select id="at_mon" style="max-width:240px;"></select>
+<span data-i18n="G18"></span>
+<input type="number" id="at_deft" oninput="debouncedUpdateBattleAT()" min="0" max="999" placeholder="">
+<span data-i18n="G19"></span>
+<input type="checkbox" id="at_sortPOP">
+<input type="number" id="at_n_input" oninput="debouncedUpdateBattleAT()" min="0" value="0">
+<span id="at_lblSteps"></span>
+<input type="number" id="at_maxSteps" value="400">
+<select id="at_threshold" style="max-width:60px;">
 <option value="128">1/256</option>
 <option value="256">1/128</option>
 <option value="512">1/64</option>
 <option value="1024">1/32</option>
 </select>
-<select id="at_pattern" style="background:#000;color:#0f0;border:1px solid #555;padding:2px;font-size:12px;"><option value="">--</option></select>
-<button class="go" onclick="atPtnSearch()" id="atPtnSchBtn" style="background:linear-gradient(135deg,#f80,#a30);color:#fff;padding:4px 8px;font-size:11px;height:28px;">AT</button>
-<button class="go" onclick="atMSearch()" id="atMSearchBtn" style="background:linear-gradient(135deg,#0ca,#065);color:#fff;padding:4px 8px;font-size:11px;height:28px;">M</button>
+<select id="at_pattern"><option value="">--</option></select>
+<button class="go" onclick="atPtnSearch()" id="atPtnSchBtn" style="background:linear-gradient(135deg,#f80,#a30);">AT</button>
+<button class="go" onclick="atMSearch()" id="atMSearchBtn" style="background:linear-gradient(135deg,#0ca,#065);">M</button>
 </div>
 </div>
 </div>
@@ -2947,17 +2864,17 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </div></div>
 <div id="result">
 <div id="map_summary"></div>
-<div class="info-bar" style="align-items:center;background:#16162a;border-bottom:1px solid #4a4a8a;padding:8px 14px;gap:6px;">
+<div class="info-bar map-summary gap6">
 <span id="map_box_label" style="color:#88b;font-weight:bold;white-space:nowrap;"></span>
-<div id="map_box_counts" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex:1;min-width:0;"></div>
+<div id="map_box_counts" class=gap4></div>
 <span id="map_box_total" style="white-space:nowrap;padding-left:8px;border-left:2px solid #4a4a8a;color:#8cc8ff;font-weight:bold;"></span>
-<div id="controls_target_area" style="display:flex;align-items:center;">
-<div id="single_map_controls" style="display:flex;align-items:center;background:#0a0a15;padding:6px 12px;border-radius:6px;border:1px solid #335;">
+<div id="controls_target_area">
+<div id="single_map_controls">
 <label for="rank" style="color:#aaa;font-size:13px;font-weight:bold;">Rank</label>
 <select id="rank" style="background:#000;color:#0f0;border:1px solid #555;padding:4px;font-size:14px;width:65px;"></select>
 <label for="seed" style="color:#aaa;font-size:13px;font-weight:bold;margin-left:4px;">Seed</label>
 <input type="text" id="seed" data-hex value="263C" maxlength="4" placeholder="Hex" style="text-transform:uppercase;font-family:monospace;font-size:14px;width:60px;text-align:center;background:#000;color:#0f0;border:1px solid #555;padding:4px;">
-<button class="go" onclick="calculate()" style="background:linear-gradient(135deg,#0ff,#08a);color:#000;border:none;padding:6px 16px;font-size:13px;font-weight:bold;border-radius:4px;cursor:pointer;margin-left:8px;">Go</button>
+<button class="go" onclick="calculate()" style="background:linear-gradient(135deg,#0ff,#08a);color:#000;padding:6px 16px;font-size:13px;margin-left:8px;">Go</button>
 </div>
 </div>
 </div>
@@ -3077,7 +2994,7 @@ Dragon Quest IX Copyright 2009, 2010 ARMOR PROJECT/BIRD STUDIO/LEVEL-5/SQUARE EN
 <script type="text/html" id="Region_Table"><thead class=hdr2 style="position:-webkit-sticky;position:sticky;top:0">
 <tr>
 <th style="width:125px">${T('Area','地區名 (JP / EN)','エリア名 (JP / EN)')}</th>
-<th style="width:40px">${T('Loc','位置','場所')}</th>
+<th class=w40>${T('Loc','位置','場所')}</th>
 <th style="width:30px">${T('Hit','撞','当')}</th>
 <th>${T('Notes','備考')}</th>
 </tr>
@@ -3343,8 +3260,8 @@ ${`01|◯|4.81s (${T('3rd','第3名','3位')})|ウォルロ地方|Angel Falls|5
 <tr><td>11</td><td>滅</td><td>Tyrannosaurus Wrecks</td><td>破壊神フォロボス</td></tr>
 <tr><td>12</td><td>竜</td><td>Greygnarl</td><td>グレイナル</td></tr></script>
 <script type="text/html" id="ElistOfs_Table"><tr class=hdr2>
-<th style="width:90px">ElistOfs</th>
-<th style="width:40px">${T('MonC','怪數','モン数')}</th>
+<th class=w90>ElistOfs</th>
+<th class=w40>${T('MonC','怪數','モン数')}</th>
 <th>${T('Floor State (Normal)','樓層狀態 (一般)','フロア状態 (通常)')}</th>
 <th>${T('Floor State (A)','樓層狀態 (A)','フロア状態 (A)')}</th>
 <th>${T('Floor State (B)','樓層狀態 (B)','フロア状態 (B)')}</th>
@@ -3655,27 +3572,9 @@ ${T('Evac-u-bell','おもいでのすず')}</td>
 <tr><td class="cc">xN</td><td class="cx">xx</td><td class="cx">xx</td><td class="cc">xN</td><td class="cc">xN</td></tr>
 <tr><td class="cc">xN</td><td class="cc">xN</td><td class="cx">xx</td><td class="cc">xN</td><td class="cx">xx</td></tr>
 <tr><td class="cc">xN</td><td class="cc">xN</td><td class="cx">xx</td><td class="cx">xx</td><td class="cc">xN</td></tr></script>
-<script type="text/html" id="BattleAT_Init"><tr class="hdr">
-<th style="width:35%">${T('Factors affecting <font color=c0a865>AT on Battle Start</font>','影響 <font color=c0a865>戰鬥開始時 AT</font> 的要素','<font color=c0a865>戦闘が始める時の AT</font> に影響する要素')}</th>
-<th >${T('1M','敵怪 1 隻','敵 1 体')}</th>
-<th >${T('2M','敵怪 2 隻','敵 2 体')}</th>
-<th >${T('3M','敵怪 3 隻','敵 3 体')}</th>
-<th >${T('4M','敵怪 4 隻','敵 4 体')}</th>
-</tr>
-<tr>
-<td class="bgw">${T('Preemptive','先制')} <span class=k16>(${T('User Deftness ≥ Map Deftness','角色靈巧 ≥ 地圖靈巧','使用者きようさ ≥ 地図きようさ')})</span></td>
-<td class="co"><b>38</b></td>
-<td class="co"><b>39</b></td>
-<td class="co"><b>39</b></td>
-<td class="co"><b>40</b></td>
-</tr>
-<tr>
-<td class="bgw">${T('Non-preemptive','非先制')}</td>
-<td class="co"><b>39</b></td>
-<td class="co"><b>40</b></td>
-<td class="co"><b>40</b></td>
-<td class="co"><b>41</b></td>
-</tr></script>
+<script type="text/html" id="BattleAT_Init"><tr><td>${T('Preemptive?','先制狀態','先制')}</td><td>${T('1 enemy','敵怪 1 隻','敵 1 匹')}</td><td>${T('2–3 enemies','敵怪 2-3 隻','敵 2～3 匹')}</td><td>${T('4–5 enemies','敵怪 4-5 隻','敵 4～5 匹')}</td></tr>
+<tr><td>${T('Yes','先制','できる')}</td><td>${T('Step 38','第 38 步','38 ステップ目')}</td><td>${T('Step 39','第 39 步','39 ステップ目')}</td><td>${T('Step 40','第 40 步','40 ステップ目')}</td></tr>
+<tr><td>${T('No','非先制','できない')}</td><td>${T('Step 39','第 39 步','39 ステップ目')}</td><td>${T('Step 40','第 40 步','40 ステップ目')}</td><td>${T('Step 41','第 41 步','41 ステップ目')}</td></tr></script>
 <script type="text/html" id="BattleSkillAT">${`${T('Spell','魔法')}
 ml|${T('Kazammle','ドルマドン')}|ctc|<b>67</b>|cgc|-|cwc|○|cc|${T('vs Metal:','金屬','対メタル')} 59
 ml|${T('Kafrizzle','メラガイアー')}|ctc|<b>55</b>|cgc|-|cwc|○|cc|${T('vs Metal:','金屬','対メタル')} 41
@@ -3742,8 +3641,8 @@ bl|${T('Egg On','おうえん')}|cwc|<b>0</b>|cgc|-|cgc|-|cc|${T('Use when extra
 }).join("\n")}</script>
 <script type="text/html" id="InstantChange"><tr class="hdr">
 <th style="width:25%">${T('Changable<br>Options','能手動改變<br>的選項','手動で変更<br>できる項目')}</th>
-<th style="width:18%">${T('Monster<br><span class=k16>(Same MR)</span>','被叫怪物<br><span class=k16>(同地形MR)</span>','モンスター<br><span class=k16>(同じ地形ﾗﾝｸ)</span>')}</span></th>
-<th style="width:18%">${T('Monster<br><span class=k16>(Different MR)</span>','被叫怪物<br><span class=k16>(跨地形MR)</span>','モンスター<br><span class=k16>(違う地形ﾗﾝｸ)</span>')}</th>
+<th class=w18p>${T('Monster<br><span class=k16>(Same MR)</span>','被叫怪物<br><span class=k16>(同地形MR)</span>','モンスター<br><span class=k16>(同じ地形ﾗﾝｸ)</span>')}</span></th>
+<th class=w18p>${T('Monster<br><span class=k16>(Different MR)</span>','被叫怪物<br><span class=k16>(跨地形MR)</span>','モンスター<br><span class=k16>(違う地形ﾗﾝｸ)</span>')}</th>
 <th style="width:19%">${T('Deftness for<br>Preemptive','先制所需<br>靈巧値','先制に必要な<br>きようさ')}</th>
 <th style="width:20%">${T('AT in Battle','戰鬥中<br>消耗 AT','戦闘中の<br>AT 消費')}</th>
 </tr>
