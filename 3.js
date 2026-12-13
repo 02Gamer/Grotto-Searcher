@@ -3,22 +3,8 @@ let _dq9PoolFailed=false;
 let _dq9PreflightDone=false;
 let _dq9Gen=0;
 let _dq9Active=null;
-(function runWorkerPreflight(){
-const end=ok=>{_dq9PoolFailed=!ok;_dq9PreflightDone=true;};
-if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function')return end(false);
-try{
-const blob=new Blob(['self.postMessage("ok")'],{type:'text/javascript'});
-const url=URL.createObjectURL(blob);
-const w=new Worker(url);
-const stop=(ok,msg)=>{clearTimeout(t);w.terminate();URL.revokeObjectURL(url);console[ok?'info':'warn']('[DQ9] Worker preflight '+msg);end(ok);};
-const t=setTimeout(()=>{console.warn('[DQ9] Worker preflight timeout — disabling Workers');end(false);},2000);
-w.onmessage=()=>stop(true,'OK');
-w.onerror=()=>stop(false,'error — disabling Workers');
-}catch(e){
-console.debug('[DQ9] Worker preflight exception — disabling Workers',e);
-end(false);
-}
-})();
+let screeningPool=null;
+let poolHooks=null;
 const DQ9_CHUNK_SIZES={scan:1024,atMonster:2048,atPattern:2048};
 const DQ9_CHUNK_MIN={scan:64,atMonster:128,atPattern:128};
 const DQ9_CHUNKS_PER_WORKER=12;
@@ -35,29 +21,46 @@ if(typeof fixed==='number'&&fixed>=1)return Math.min(Math.floor(fixed),256);
 return Math.max(1,Math.min(navigator.hardwareConcurrency||4,256));
 }
 function getWorkerBlobURL(){return '5.js';}
-function createPoolWorker(blobURL,wi){
-const w=new Worker(blobURL);
-w.onmessage=e=>handlePoolMessage(wi,e.data);
-w.onerror=e=>handlePoolFatalError(wi,e);
+let firstPoolWorker=null;
+let poolFeatures=null;
+const poolReady=new Promise(function runWorkerPreflight(ready){
+let url,w,timeout;
+const end=(reason,detail)=>{
+if(_dq9PreflightDone)return;
+clearTimeout(timeout);
+if(w)w.onmessage=w.onerror=null;
+if(reason){
+if(w)w.terminate();
+
+const msg='[DQ9] Worker preflight '+reason+' — disabling Workers';
+if(detail===undefined)console.warn(msg);else console.warn(msg,detail);
+}else{
+firstPoolWorker=w;
+console.info('[DQ9] Worker preflight OK');
+}
+
+_dq9PoolFailed=!!reason;_dq9PreflightDone=true;ready();
+};
+if(typeof Worker==='undefined')return end('unsupported');
+try{
+url=getWorkerBlobURL();w=new Worker(url);
+timeout=setTimeout(()=>end('timeout'),10000);
+w.onmessage=e=>{
+if(e.data&&e.data.type==='ok')poolFeatures=e.data;
+if(e.data==='ok'||poolFeatures)end();else end('unexpected reply',e.data);
+};
+w.onerror=e=>end('error',e.message||e);
+w.postMessage({type:'preflight'});
+}catch(e){end('exception',e);}
+});
+function createPoolWorker(blobURL,onmessage,onerror){
+const w=firstPoolWorker||new Worker(blobURL);
+firstPoolWorker=null;
+w.onmessage=onmessage;
+w.onerror=onerror;
 return w;
 }
-function releasePoolWorker(wi){const p=_dq9Pool;if(p&&!p.idle.includes(wi))p.idle.push(wi);}
-function getSearchWorkerPool(){
-if(!_dq9PreflightDone||_dq9PoolFailed)return null;
-if(_dq9Pool)return _dq9Pool;
-const pool={workers:[],idle:[],parked:new Set()},count=getWorkerCount();
-try{
-const url=getWorkerBlobURL();
-for(let i=0;i<count;i++){
-pool.workers.push(createPoolWorker(url,i));
-pool.idle.push(i);
-}
-}catch(err){
-console.warn('Web Worker 無法建立。',err);
-if(!pool.workers.length){_dq9PoolFailed=true;return null;}
-}
-return _dq9Pool=pool;
-}
+function releasePoolWorker(wi){const p=_dq9Pool||screeningPool;if(p&&!p.idle.includes(wi))p.idle.push(wi);}
 function broadcastToPool(msg){
 if(_dq9Pool)for(const w of _dq9Pool.workers)w.postMessage(msg);
 }
@@ -71,543 +74,8 @@ a.inFlight.set(chunkId,0);
 p.workers[wi].postMessage(Object.assign({type:'chunk',gen:a.gen},a.chunks[chunkId]));
 }
 }
-dispatchSolveQueue();
+if(poolHooks)poolHooks.dispatch();
 }
-function flushReadyResults(a){
-while(a.nextFlush<a.chunks.length){
-const items=a.slots[a.nextFlush];
-if(items===undefined&&!a.finished)return;
-a.slots[a.nextFlush]=undefined;
-a.nextFlush++;
-if(items&&items.length>0&&a.callbacks.onBatch)a.callbacks.onBatch(items);
-}
-}
-function updatePoolProgress(a){
-if(a.finished||!a.callbacks.onProgress)return;
-let processed=a.unitsDone;
-for(const entry of a.inFlight)processed+=a.chunks[entry[0]].units*entry[1];
-a.callbacks.onProgress({processed,total:a.totalUnits,hits:a.hits,rStr:a.lastRStr,seedHex:a.lastSeedHex});
-}
-function finishPoolRun(a,result,errMsg){
-if(a.finished)return;
-a.finished=true;
-if(a._watchdog){clearTimeout(a._watchdog);a._watchdog=null;}
-if(a.slots)flushReadyResults(a);
-if(_dq9Active===a)_dq9Active=null;
-if(errMsg==='_RETRY_MAIN_THREAD_'&&a._retryJob){
-console.info('[DQ9] Retrying search on main thread...');
-runSearchJob(a._retryJob,a.callbacks);
-_dq9PoolFailed=false;
-return;
-}
-if(errMsg!==undefined){if(a.callbacks.onError)a.callbacks.onError(errMsg);}
-else{if(a.callbacks.onDone)a.callbacks.onDone(result);}
-setTimeout(dispatchSolveQueue,0);
-}
-function handlePoolMessage(workerIdx,m){
-if(!m)return;
-if(/^solve/.test(m.type)){
-handleSolveMessage(workerIdx,m);
-return;
-}
-if(m.type==='chunkDone'||m.type==='error')releasePoolWorker(workerIdx);
-const a=_dq9Active;
-if(!a||m.gen!==a.gen||a.finished){dispatchPoolJobs();return;}
-if(a._watchdog){clearTimeout(a._watchdog);a._watchdog=null;}
-if(m.type==='tick'){
-if(a.inFlight.has(m.chunkId))a.inFlight.set(m.chunkId,m.frac||0);
-if(m.rStr!==undefined&&m.rStr!==null)a.lastRStr=m.rStr;
-if(m.seedHex!==undefined&&m.seedHex!==null)a.lastSeedHex=m.seedHex;
-updatePoolProgress(a);
-return;
-}
-if(m.type==='chunkDone'){
-a.inFlight.delete(m.chunkId);
-if(m.aborted){a.queue.unshift(m.chunkId);dispatchPoolJobs();return;}
-a.hits+=m.hits||0;
-a.unitsDone+=a.chunks[m.chunkId].units;
-a.doneCount++;
-if(a.slots){
-a.slots[m.chunkId]=m.items||[];
-flushReadyResults(a);
-}else if(a.callbacks.onBatch&&m.items&&m.items.length)a.callbacks.onBatch(m.items);
-updatePoolProgress(a);
-if(a.doneCount===a.chunks.length){finishPoolRun(a,{hits:a.hits,cancelled:false});}
-else{dispatchPoolJobs();}
-return;
-}
-if(m.type==='error'){
-console.error('Worker chunk error:',m.message);
-broadcastToPool({type:'cancel'});
-finishPoolRun(a,null,m.message);
-}
-}
-function startPoolWatchdog(a){
-a._watchdog=setTimeout(()=>{
-if(a.doneCount===0&&!a.finished){
-console.warn('[DQ9] Workers unresponsive — falling back to main thread');
-abortAllSolveTasks('Workers unresponsive');
-for(const w of _dq9Pool.workers)w.terminate();
-_dq9Pool=null;
-_dq9PoolFailed=true;
-finishPoolRun(a,null,'_RETRY_MAIN_THREAD_');
-}
-},3000);
-}
-function handlePoolFatalError(workerIdx,e){
-const msg=(e&&e.message)||'Worker error';
-console.error('Search worker fatal error:',e&&(e.message||e));
-if(_siSolveBusy.has(workerIdx)){
-const t=_siSolveBusy.get(workerIdx);
-_siSolveBusy.delete(workerIdx);
-t.reject(new Error(msg));
-replaceSolveWorker(workerIdx);
-}
-const a=_dq9Active;
-if(a&&!a.finished){
-broadcastToPool({type:'cancel'});
-finishPoolRun(a,null,msg);
-}
-}
-function requestSearchCancel(){
-searchCancel=true;
-const a=_dq9Active;
-if(a&&!a.finished){
-broadcastToPool({type:'cancel'});
-finishPoolRun(a,{hits:a.hits,cancelled:true});
-}
-}
-function runSearchJob(job,callbacks){
-if(job.kind==='scan'&&callbacks.unordered&&!job.tagOrder)job=Object.assign({},job,{tagOrder:true});
-const pool=getSearchWorkerPool();
-if(pool){
-requeueBusySolveTasks();
-const gen=++_dq9Gen;
-const seedSpan=job.endSeed-job.startSeed+1;
-const rankCount=(job.kind==='scan'&&job.ranks)?job.ranks.length:1;
-const chunkSize=pickChunkSize(job.kind,seedSpan*rankCount,pool.workers.length);
-const chunks=[];
-const seedMajor=job.kind==='scan'&&(!!callbacks.unordered||!!job.bySeed)&&rankCount>1;
-if(seedMajor){
-const seedsPerChunk=Math.max(1,Math.ceil(chunkSize/rankCount));
-for(let s=job.startSeed;s<=job.endSeed;s+=seedsPerChunk){
-const e=Math.min(s+seedsPerChunk-1,job.endSeed);
-chunks.push({chunkId:chunks.length,ranks:job.ranks,startSeed:s,endSeed:e,units:(e-s+1)*rankCount});
-}
-}else{
-const span=extra=>{
-for(let s=job.startSeed;s<=job.endSeed;s+=chunkSize){
-const e=Math.min(s+chunkSize-1,job.endSeed);
-chunks.push({chunkId:chunks.length,...extra,startSeed:s,endSeed:e,units:e-s+1});
-}
-};
-if(job.kind==='scan')for(const rank of job.ranks)span({rank});
-else span();
-}
-if(chunks.length===0){
-if(callbacks.onDone)callbacks.onDone({hits:0,cancelled:false});
-return;
-}
-let totalUnits=0;
-for(const c of chunks)totalUnits+=c.units;
-_dq9Active={
-gen,callbacks,chunks,totalUnits,
-unitsDone:0,hits:0,doneCount:0,
-queue:chunks.map(c=>c.chunkId),
-slots:!callbacks.unordered&&callbacks.onBatch?new Array(chunks.length):null,
-nextFlush:0,inFlight:new Map(),
-lastRStr:(job.kind==='scan'&&chunks[0].rank!==undefined)?hex2(chunks[0].rank):'',
-lastSeedHex:hex4(job.startSeed),
-finished:false,
-_retryJob:job,
-};
-broadcastToPool({type:'job',gen,job});
-dispatchPoolJobs();
-startPoolWatchdog(_dq9Active);
-return;
-}
-(async()=>{
-const io={
-cancelled:()=>searchCancel,
-progress:(data)=>{if(callbacks.onProgress)callbacks.onProgress(data);},
-batch:(items)=>{if(callbacks.onBatch)callbacks.onBatch(items);},
-yield:()=>new Promise(r=>setTimeout(r,0)),
-};
-try{
-const hits=await getCoreSearchRunner(job.kind)(job,io);
-if(callbacks.onDone)callbacks.onDone({hits,cancelled:searchCancel});
-}catch(err){
-console.error(err);
-if(callbacks.onError)callbacks.onError(''+(err&&err.message||err));
-}
-})();
-}
-let _siSolveGen=0,_siDtlGen=0,_siDtlSignature=null;
-let _siSolveSeq=0;
-const _siSolveQueue=[];
-const _siSolveBusy=new Map();
-function takeIdlePoolWorker(prefer,msg){
-const p=_dq9Pool,a=_dq9Active;
-if(!p||!p.idle.length||a&&!a.finished&&a.queue.length>0)return-1;
-if(!(prefer>=0&&prefer<p.workers.length)){
-if(msg.task){
-let same=p.idle.findIndex(w=>!p.parked.has(w)&&p.workers[w].solverProofCtx===msg.task.ctx);
-if(same<0)same=p.idle.findIndex(w=>!p.parked.has(w));
-return p.idle.splice(same<0?0:same,1)[0];
-}
-const free=i=>msg.type!=='solve'||!p.parked.has(p.idle[i]);
-for(let i=p.idle.length-1;i>=0;i--){
-const w=p.workers[p.idle[i]];
-if(free(i)&&(msg.spec?w.solverSpec===msg.spec:w.solverType===msg.type))return p.idle.splice(i,1)[0];
-}
-for(let i=p.idle.length-1;i>=0;i--)if(free(i))return p.idle.splice(i,1)[0];
-return-2;
-}
-const at=p.idle.indexOf(prefer);
-return at<0?-2:p.idle.splice(at,1)[0];
-}
-function dispatchSolveQueue(){
-const pool=_dq9Pool;
-let available;
-if(pool&&pool.waiting&&pool.waiting.size&&(pool.reserved<pool.workers.length||!_siSolveQueue.length&&pool.idle.length>pool.waking))for(const[op,start]of[...pool.waiting].sort((a,b)=>(a[0].owner==='probe')-(b[0].owner==='probe')||b[0].size-a[0].size)){
-if(pool.reserved+op.slots<=pool.workers.length){pool.reserved+=op.slots;op.admitted=true;start();}
-else{
-if(op.slots>1||_siSolveQueue.length||pool.idle.length<=pool.waking)break;
-if(available===undefined){available=pool.idle.length;for(const w of pool.idle)if(pool.parked.has(w))available--;}
-if(available<=pool.waking)break;
-start();
-}
-}
-for(let i=0;i<_siSolveQueue.length;){
-const t=_siSolveQueue[i],route=t.route,wi=takeIdlePoolWorker(route?route.owners.get(route.key):t.prefer,t.msg);
-if(wi===-1)return;
-if(wi<0){i++;continue;}
-_siSolveQueue.splice(i,1);
-_siSolveBusy.set(wi,t);_dq9Pool.parked.delete(wi);
-if(route){
-if(route.keys)for(const key of route.keys)route.owners.set(key,wi);
-else route.owners.set(route.key,wi);
-const events=route.shutFor(t.msg.task.ctx,wi);if(events)t.msg.task.shut=events;
-}
-const worker=_dq9Pool.workers[wi],spec=t.msg.spec;
-worker.postMessage(spec&&spec===worker.solverSpec?{...t.msg,spec:null}:t.msg);
-worker.solverSpec=spec;worker.solverType=t.msg.type;if(t.msg.task)worker.solverProofCtx=t.msg.task.ctx;
-}
-}
-const solverIdleWorkers=(except,taken,parallelOnly)=>Math.max(0,(_dq9Pool?_dq9Pool.idle.length-Number(_dq9Pool.idle.includes(except))-(!(parallelOnly&&_dq9Pool.workers.length>8)&&_dq9Pool.waiting?_dq9Pool.waiting.size:0):0)-(parallelOnly?0:_siSolveQueue.length)-(taken||0));
-const SOLVER_DONE_TYPES=new Set(['solveDone','solveKmcShardDone','solveKillAllShardDone','solveProveDone']);
-function handleSolveMessage(workerIdx,m){
-const t=_siSolveBusy.get(workerIdx);
-if(!t||m.solveId!==t.solveId)return;
-_siSolveBusy.delete(workerIdx);
-const pk=_dq9Pool.parked;
-if(m.needsProofs){
-_dq9Pool.workers[workerIdx].solverPausedKey=t.msg.proveKey;
-if(pk.size<_dq9Pool.workers.length-1)pk.add(workerIdx);
-}
-releasePoolWorker(workerIdx);
-if(SOLVER_DONE_TYPES.has(m.type))t.resolve(Object.assign(m,{worker:workerIdx}));
-else t.reject(new Error(m.message||'Solver Worker error'));
-if(m.resumeKey)setTimeout(dispatchPoolJobs,0);
-else dispatchPoolJobs();
-}
-function queueSolverWorkerMessage(msg,front,owner,prefer,route){
-const solveId=++_siSolveSeq;
-return new Promise((resolve,reject)=>{
-const task={solveId,resolve,reject,owner,prefer,route,msg:{...msg,solveId}};
-if(front)_siSolveQueue.unshift(task);else _siSolveQueue.push(task);
-if(!route)dispatchSolveQueue();
-});
-}
-async function runParallelSolverShards(type,spec,common,pool,operation){
-if(pool.workers.length<2)return null;
-const roots=partitionSolverRoots(spec);
-if(roots.length===0)return mergeSolverShardPayloads(spec,[]);
-if(spec.kmc&&!spec.fieldMetal&&spec.spaces[0].key==='r1'&&(spec.spaces[0].short||roots.length===1))return roots.length===1&&!spec.useStats?null:spec;
-const progress={},waveWidth=2*(operation.slots+pool.workers.length-pool.reserved),pending=new Map();
-const batch=!spec.kmc&&spec.spaces[0].short?Math.max(1,Math.floor(roots.length/Math.max(waveWidth,pool.workers.length))):1;
-let next=0;
-const send=()=>{
-const width=common.parallelOnly?Math.max(waveWidth,pending.size+pool.idle.length):waveWidth;
-while(pending.size<width&&next<roots.length){
-const group=roots.slice(next,next+batch);
-next+=batch;
-pending.set(group[0],queueSolverWorkerMessage({...common,type,spec,roots:group},false,operation).then(value=>({value}),error=>({error})));
-}
-};
-try{
-send();
-for(let i=0;i<roots.length;i+=batch){
-const root=roots[i],item=await pending.get(root);
-pending.delete(root);
-if(operation.cancelled||operation.gen!==_siSolveGen)throw operation.error||makeSolverCancellationError('Solver generation changed');
-if(item.error)throw item.error;
-if(mergeSolverShardPayloads(spec,[item.value.payload],progress))break;
-send();
-}
-}finally{
-solverRejectQueued(makeSolverCancellationError('Solver shards filled'),task=>task.msg.spec!==spec);
-}
-return mergeSolverShardPayloads(spec,null,progress);
-}
-function solverReleaseWork(pool,keys){
-if(!pool||pool!==_dq9Pool)return;
-const idle=!pool.reserved&&!(pool.waiting&&pool.waiting.size);
-if(!idle&&!(keys&&keys.size))return;
-if(keys)for(const wi of pool.parked)if(keys.has(pool.workers[wi].solverPausedKey))pool.parked.delete(wi);
-const msg={type:'solveProveDrop',keys:Array.from(keys||[]),idle};
-for(const w of pool.workers){w.solverSpec=null;w.postMessage(msg);}
-}
-const solverTimes=[],solverTimeMark={gen:-1,at:0};
-function noteSolverTime(render,options,operation,began){
-const now=performance.now();
-if(solverTimeMark.gen!==operation.gen){solverTimeMark.gen=operation.gen;solverTimeMark.at=began;}
-const diff=Math.round(now-Math.max(solverTimeMark.at,began));
-solverTimeMark.at=Math.max(solverTimeMark.at,now);
-const row={diff,enemy:render.monGroups.map(g=>g.hex+'x'+g.count).join('+'),bat:render.bat,round2:!!render.canRound2,owner:operation.owner,cancelled:operation.cancelled||operation.gen!==_siSolveGen};
-row.task={render,options:{useStats:!!options.useStats,multiPlayer:!!options.multiPlayer,chars:options.chars,blockFallback:!!options.blockFallback,metalGate:!!options.metalGate}};
-solverTimes.push(row);
-if(solverTimes.length>5000)solverTimes.splice(0,1000);
-if(row.diff>=1000&&!row.cancelled)console.log('[Solver] +'+row.diff+'ms '+row.enemy+' AT'+row.bat+(row.round2?' R2':'')+' '+row.owner+' #'+(solverTimes.length-1));
-}
-function solverSlowest(n=20){console.table(solverTimes.map((r,i)=>({i,diff:r.diff,enemy:r.enemy,bat:r.bat,round2:r.round2,owner:r.owner,cancelled:r.cancelled})).sort((a,b)=>b.diff-a.diff).slice(0,n));}
-function copySolverTask(i){const r=i===undefined?solverTimes.slice().sort((a,b)=>b.diff-a.diff)[0]:solverTimes[i];if(!r)return;const text=JSON.stringify(r.task);navigator.clipboard.writeText(text).then(()=>console.log('[Solver] copied +'+r.diff+'ms '+r.enemy+' AT'+r.bat),()=>console.log(text));}
-function queueSolveTask(render,options,idBase,bucketBase,owner){
-const cacheKey=solverResultCacheKey(render,options);
-const cached=getCachedSolverResult(cacheKey,idBase,bucketBase);
-if(cached)return Promise.resolve(cached);
-if(solverBatUnreachable(render,options.useStats?options.chars:null))return Promise.resolve(rebaseSolverCachedResult(setCachedSolverResult(cacheKey,solverDashResult(false),idBase,bucketBase),idBase,bucketBase));
-if(!options.metalGate&&render.metal!==false&&solverMetalCompanionGated(render.monGroups,render.monId,options.chars))return Promise.resolve(solverDashResult(null,{needsMetalGate:true}));
-const oldPending=_solverResultPending.get(cacheKey);
-if(oldPending&&!oldPending.cancelled&&oldPending.gen===_siSolveGen){
-if(owner!=='probe')oldPending.owner='view';
-return oldPending.promise.then(entry=>entry.result.verdictOnly&&owner!=='probe'?queueSolveTask(render,options,idBase,bucketBase,owner):rebaseSolverCachedResult(entry,idBase,bucketBase));
-}
-if(oldPending)_solverResultPending.delete(cacheKey);
-const pool=getSearchWorkerPool();
-if(!pool)return Promise.reject(new Error('Worker pool unavailable'));
-const probeWork=window._solverProbeWork||(window._solverProbeWork=new Map()),work=owner==='probe'?null:probeWork.get(cacheKey);
-if(work)probeWork.delete(cacheKey);
-const operation={gen:_siSolveGen,owner:owner==='probe'?'probe':'view',cancelled:false,stages:work?work.stages:options.blockStages||new Map(),promise:null,stopped:null,size:groupTotal(render.monGroups)};
-if(work&&work.stopped)operation.proveKeys=new Set([work.stopped.proveKey||work.stopped.key]);
-_solverResultPending.set(cacheKey,operation);
-const parallelOnly=!options.useStats&&solverAllowsRound2(render.mapDeft,render.canRound2)&&solverLongBat(groupTotal(render.monGroups),render.bat);
-const common={parallelOnly,lang:DISPLAY_LANG,dom:{si_useStats:!!options.useStats,si_multiPlayer:!!options.multiPlayer,si_blockFallback:!!options.blockFallback},chars:options.chars};
-const ensureCurrent=()=>{
-if(operation.cancelled||operation.gen!==_siSolveGen||_solverResultPending.get(cacheKey)!==operation)
-throw operation.error||makeSolverCancellationError('Solver generation changed');
-};
-let proving;
-const shutLog=ctx=>solverMapEntry(proving.shut,ctx,()=>({log:[],sent:new Map()}));
-const shutFor=(ctx,w)=>{const s=proving.shut.get(ctx);if(!s||s.sent.get(w)===s.log.length)return;const out=[];for(let i=s.sent.get(w)||0;i<s.log.length;i++)if(s.log[i][0]!==w)out.push(...s.log[i][1]);s.sent.set(w,s.log.length);if(out.length)return out;};
-const proofs=async(msg,worker)=>{
-let result=await queueSolverWorkerMessage(msg,true,operation,worker);
-if(!msg.proveKey&&result.resumeKey)(operation.proveKeys||(operation.proveKeys=new Set())).add(result.resumeKey);
-ensureCurrent();
-const chain=msg.proveKey&&solverMapEntry(operation.chains||(operation.chains=new Map()),msg.proveKey,()=>[]);
-if(chain&&!chain.includes(msg))chain.push(msg);
-let wave=0;
-for(;;){
-if(result.confirmed){
-const holders=new Set(proving.owner.values());holders.add(result.worker);
-for(const t of _siSolveQueue)if(t.owner===operation&&t.msg.task){
-if(t.msg.batch)for(const item of t.msg.batch)item.confirmed=result.confirmed;
-else t.msg.task.confirmed=result.confirmed;
-}
-for(const w of holders)pool.workers[w].postMessage({type:'solveProveDrop',confirmed:msg.proveKey,below:result.confirmed==='B'});
-delete result.confirmed;
-}
-if(!result.needsProofs)break;
-if(pool.parked.has(result.worker)||pool.parked.size<pool.workers.length-1)pool.parked.add(result.worker);
-for(const[ctx,events]of result.learned||[])shutLog(ctx).log.push([result.worker,events]);
-const fresh=result.needsProofs.filter(t=>!proving.done.has(t.id)&&!proving.pending.has(t.id));
-const dense=fresh.length>1&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='P'&&t.hist&&!t.hist.length&&!t.carry&&!proving.owner.has(t.ctx+'\x1e'+t.key));
-const lanes=Math.max(1,pool.idle.length-Number(!!result.more&&proving.pending.size>0&&pool.parked.has(result.worker)&&pool.idle.includes(result.worker)));
-const carry=(operation.size===1||parallelOnly||render.metal)&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&(t.tag[0]==='D'||t.tag[0]==='O'&&parallelOnly)&&t.carry&&t.hist.length<=1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
-const size=dense||carry?Math.max(1,Math.min(carry&&render.metal&&operation.size>1?2:4,Math.floor(fresh.length/(carry?pool.workers.length:lanes)))):1;
-if(!result.more)wave=0;
-else if(dense)wave=Math.max(wave,4*lanes);
-for(let end=fresh.length;end>0;){
-const i=Math.max(0,end-size),t=fresh[i],batch=end-i>1?fresh.slice(i,end):null;
-const route={key:t.ctx+'\x1e'+t.key+(t.carry?'\x1ec':''),owners:proving.owner,shutFor};
-if(batch)route.keys=batch.map(item=>item.ctx+'\x1e'+item.key+(carry?'\x1ec':''));
-const p=queueSolverWorkerMessage({...common,type:'solveProve',task:t,batch},true,operation,undefined,route).then(r=>{
-for(let j=0;j<(batch?batch.length:1);j++){
-const item=batch?r.results[j]:r.result,learned=item.learned;
-delete item.learned;
-if(item.released){proving.owner.delete(batch?route.keys[j]:route.key);delete item.released;}
-if(learned.length)shutLog(t.ctx).log.push([r.worker,learned]);
-proving.done.set(item.id,item);proving.pending.delete(item.id);
-}
-if(proving.wake)proving.wake();
-});
-p.catch(err=>{if(proving.pending.get(t.id)===p){proving.error=err;if(proving.wake)proving.wake();}});
-for(let j=i;j<end;j++)proving.pending.set(fresh[j].id,p);
-end=i;
-}
-if(fresh.length)dispatchSolveQueue();
-const first=result.needsProofs.length&&result.needsProofs[0].id;
-if(result.waitAll)await Promise.all(result.needsProofs.map(t=>proving.pending.get(t.id)));
-else while(first&&!proving.done.has(first)&&!proving.error){
-if(result.more&&proving.done.size&&!_siSolveQueue.length&&solverIdleWorkers(result.worker,0,parallelOnly)>=result.more&&pool.idle.some(w=>!pool.parked.has(w)))break;
-await new Promise(resolve=>{proving.wake=resolve;});
-proving.wake=null;
-}
-if(proving.error)throw proving.error;
-ensureCurrent();
-const delivered=[...proving.done.values()];proving.done.clear();
-const rerun={type:'solve',rerun:true,proveKey:msg.proveKey,proveWidth:Math.max(msg.proveWidth,wave),proofs:delivered,proveIdle:Math.max(+(operation.size===1),solverIdleWorkers(result.worker,0,parallelOnly))};
-for(const ctx of proving.shut.keys()){const events=shutFor(ctx,result.worker);if(events)(rerun.shut||(rerun.shut=[])).push([ctx,events]);}
-result=await queueSolverWorkerMessage(rerun,true,operation,result.worker).catch(err=>{
-if(!/proof run lost/.test(err&&err.message))throw err;
-ensureCurrent();
-return queueSolverWorkerMessage(Object.assign(rerun,{restore:chain,inFlight:[...proving.pending.keys(),...proving.done.keys()]}),true,operation,result.worker);
-});
-ensureCurrent();
-}
-if(proving.pending.size)solverRejectQueued(makeSolverCancellationError('Solver proofs settled'),task=>{
-if(task.owner!==operation||task.msg.type!=='solveProve')return true;
-if(task.msg.batch)for(const item of task.msg.batch)proving.pending.delete(item.id);
-else proving.pending.delete(task.msg.task.id);
-});
-return result;
-};
-const round2=async(msg,result)=>{
-while(result.needsKillAll&&result.resumeKey){
-const kind=result.stageKind,stage=result.needsKillAll,field=kind==='kmc'?'prebuiltKmc':'prebuiltKillAll';
-const prepared=await buildStage(kind,stage,result.priority);
-msg={...msg,resume:result.resumeKey,resumeKey:result.resumeKey,round2:true,deferKillAll:!!prepared,
-...(kind==='killAll'?{prebuiltKmc:null}:{}),[field]:prepared};
-result=await proofs(msg,result.worker);
-}
-return result;
-};
-const finalRender=async extra=>{
-ensureCurrent();
-const msg={...common,type:'solve',render,idBase,bucketBase,...extra},resume=work&&work.stopped;
-if(resume){Object.assign(msg,{resume:resume.key,proveKey:resume.proveKey,proveWidth:resume.proveWidth});if(resume.chain)(operation.chains||(operation.chains=new Map())).set(resume.proveKey,resume.chain.slice());if(resume.owners)for(const[k,w]of resume.owners)proving.owner.set(k,w);}
-else{
-if(operation.owner==='probe')Object.assign(msg,{verdict:true,resumeKey:'r#'+(++_siSolveSeq)});
-if(pool.workers.length>1&&!options.useStats)Object.assign(msg,{proveKey:'p#'+(++_siSolveSeq),proveWidth:Math.max(operation.slots+pool.workers.length-pool.reserved,solverIdleWorkers(-1,0,parallelOnly))*(operation.size===1?8:parallelOnly?1:2)});
-}
-if(msg.proveKey){(operation.proveKeys||(operation.proveKeys=new Set())).add(msg.proveKey);msg.proveIdle=Math.max(+(operation.size===1),solverIdleWorkers(-1,1,parallelOnly));}
-let result=await round2(msg,await proofs(msg,resume?resume.worker:undefined));
-if(result.verdictOnly&&operation.owner!=='probe'){
-const take={...msg,verdict:false,resume:msg.resumeKey};
-result=await round2(take,await proofs(take,result.worker));
-}
-if(result.verdictOnly)operation.stopped={key:msg.resumeKey,worker:result.worker,proveKey:msg.proveKey,proveWidth:msg.proveWidth,chain:operation.chains&&operation.chains.get(msg.proveKey),owners:proving.owner};
-return result;
-};
-const buildStage=async(kind,stage,priority)=>{
-ensureCurrent();
-const key=kind+':'+(stage||'')+(priority?':gold':'')+(options.blockFallback&&render.monGroups.every(g=>!(g.count>0)||MONSTER_DB[g.hex].s[4]>0)?':open':'');
-let pending=operation.stages.get(key);
-if(!pending){
-const spec=prepareParallelSolverSpec(render,options,kind,stage,priority);
-pending=spec?runParallelSolverShards(kind==='kmc'?'solveKmcShard':'solveKillAllShard',spec,common,pool,operation):Promise.resolve(null);
-operation.stages.set(key,pending);
-}
-const result=await pending;
-ensureCurrent();
-return result;
-};
-const execute=async()=>{
-if(!pool.waiting){pool.waiting=new Map();pool.reserved=pool.waking=0;}
-operation.slots=parallelOnly&&pool.workers.length>8?Math.floor(pool.workers.length/2):1;
-await new Promise(resolve=>{
-operation.wake=()=>{pool.waiting.delete(operation);operation.wake=null;pool.waking++;resolve();};
-pool.waiting.set(operation,operation.wake);
-dispatchSolveQueue();
-});
-pool.waking--;
-ensureCurrent();
-proving={owner:new Map(),pending:new Map(),done:new Map(),shut:new Map()};
-if(!operation.stages.has('plan'))operation.stages.set('plan',prepareParallelSolverSpec(render,options,'plan'));
-const planInfo=operation.stages.get('plan');
-const planType=planInfo&&planInfo.plan?planInfo.plan.planType:'kill_all';
-if(planType==='kill_all'){
-const killAllR1=await buildStage('killAll','r1');
-return finalRender(killAllR1&&{prebuiltKillAll:killAllR1,deferKillAll:true});
-}
-const prebuiltKmc=planType==='kill_mercy_clear'?await buildStage('kmc','r1'):null;
-return finalRender({prebuiltKmc,deferKillAll:true});
-};
-const began=performance.now();
-operation.promise=execute().then(result=>{
-ensureCurrent();
-if(result&&result.verdictOnly){
-const retire=old=>{
-if(old&&old.stopped)(operation.proveKeys||(operation.proveKeys=new Set())).add(old.stopped.proveKey||old.stopped.key);
-};
-retire(probeWork.get(cacheKey));
-probeWork.set(cacheKey,{stages:operation.stages,stopped:operation.stopped});
-solverTrimCache(probeWork,SOLVER_RESULT_CACHE_MAX,retire);
-if(operation.proveKeys&&operation.stopped)operation.proveKeys.delete(operation.stopped.proveKey||operation.stopped.key);
-return{result,idBase:idBase||0,bucketBase:bucketBase||0};
-}
-if(!options.blockFallback&&result&&result.solvable===false&&!result.incomplete&&solverFieldBlock(render.monGroups.filter(g=>g.count>0).map(g=>g.hex))>0){
-result.needsBlockFallback=true;
-result.blockStages=operation.stages;
-}
-return setCachedSolverResult(cacheKey,result,idBase,bucketBase);
-},err=>{
-solverRejectQueued(err,task=>task.owner!==operation);
-throw err;
-}).finally(()=>{
-noteSolverTime(render,options,operation,began);
-if(operation.admitted)pool.reserved-=operation.slots;
-if(_solverResultPending.get(cacheKey)===operation)_solverResultPending.delete(cacheKey);
-solverReleaseWork(pool,operation.proveKeys);
-dispatchSolveQueue();
-});
-return operation.promise.then(entry=>rebaseSolverCachedResult(entry,idBase,bucketBase));
-}
-function replaceSolveWorker(wi){
-const p=_dq9Pool;
-if(!p)return;
-p.parked.delete(wi);
-const old=p.workers[wi];
-try{old.onmessage=null;old.onerror=null;old.terminate();}catch(e){}
-const w=p.workers[wi]=createPoolWorker(getWorkerBlobURL(),wi),a=_dq9Active;
-if(a&&!a.finished&&a._retryJob)w.postMessage({type:'job',gen:a.gen,job:a._retryJob});
-releasePoolWorker(wi);
-}
-function makeSolverCancellationError(reason){return new Error(reason);}
-function solverRejectQueued(err,keep){
-solverKeep(_siSolveQueue,task=>keep&&keep(task)||task.reject(err));
-}
-function cancelAllSolveTasks(reason,keepKeys,owner){
-_siSolveGen++;_siDtlGen++;
-const err=makeSolverCancellationError(reason),keys=new Set(keepKeys||[]),retained=new Set(),keep=task=>retained.has(task.owner);
-for(const[key,operation]of _solverResultPending){
-if(keys.has(key)&&!operation.cancelled){operation.gen=_siSolveGen;operation.owner=owner==='probe'?'probe':'view';retained.add(operation);}
-else{operation.cancelled=true;operation.error=err;_solverResultPending.delete(key);if(operation.wake)operation.wake();}
-}
-const paused=window._solverProbeWork;
-if(owner==='probe'&&paused&&paused.size){
-const drop=new Set();
-for(const[key,work]of paused)if(!keys.has(key)){
-if(work.stopped)drop.add(work.stopped.proveKey||work.stopped.key);
-paused.delete(key);
-}
-if(drop.size)solverReleaseWork(_dq9Pool,drop);
-}
-_fleePending.clear();
-solverRejectQueued(err,keep);
-for(const[wi,task]of _siSolveBusy)if(!keep(task)){_siSolveBusy.delete(wi);task.reject(err);replaceSolveWorker(wi);}
-dispatchPoolJobs();
-}
-function abortAllSolveTasks(reason){
-const err=new Error(reason);
-for(const op of _solverResultPending.values()){op.cancelled=true;op.error=err;if(op.wake)op.wake();}
-_solverResultPending.clear();
-if(window._solverProbeWork)window._solverProbeWork.clear();
-solverRejectQueued(err);
-for(const t of _siSolveBusy.values())t.reject(err);
-_siSolveBusy.clear();
-}
-function requeueBusySolveTasks(){for(const[wi,t]of _siSolveBusy){_siSolveQueue.unshift(t);replaceSolveWorker(wi);}_siSolveBusy.clear();}
 (function(){
 if(typeof document==='undefined'||!document.createElement||!document.body||!document.body.appendChild||!document.body.removeChild||!document.body.querySelectorAll||typeof MutationObserver!=='function')return;
 function supportsFlexGap(){
@@ -706,6 +174,667 @@ window.addEventListener('resize',function(){scan(document.body,schedule);});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
 else start();
 })();
+function flushReadyResults(a){
+while(a.nextFlush<a.chunks.length){
+const items=a.slots[a.nextFlush];
+if(items===undefined&&!a.finished)return;
+a.slots[a.nextFlush]=undefined;
+a.nextFlush++;
+if(items&&items.length>0&&a.callbacks.onBatch)a.callbacks.onBatch(items);
+}
+}
+function updatePoolProgress(a){
+if(a.finished||!a.callbacks.onProgress)return;
+let processed=a.unitsDone;
+for(const entry of a.inFlight)processed+=a.chunks[entry[0]].units*entry[1];
+a.callbacks.onProgress({processed,total:a.totalUnits,hits:a.hits,rStr:a.lastRStr,seedHex:a.lastSeedHex});
+}
+async function runSearchOnMainThread(job,callbacks){
+const io={
+cancelled:()=>searchCancel,
+progress:(data)=>{if(callbacks.onProgress)callbacks.onProgress(data);},
+batch:(items)=>{if(callbacks.onBatch)callbacks.onBatch(items);},
+yield:()=>new Promise(r=>setTimeout(r,0)),
+};
+try{
+const hits=await getCoreSearchRunner(job.kind)(job,io);
+if(callbacks.onDone)callbacks.onDone({hits,cancelled:searchCancel});
+}catch(err){
+console.error(err);
+if(callbacks.onError)callbacks.onError(''+(err&&err.message||err));
+}
+}
+function finishPoolRun(a,result,errMsg){
+if(a.finished)return;
+a.finished=true;
+if(a._watchdog){clearTimeout(a._watchdog);a._watchdog=null;}
+if(a.slots)flushReadyResults(a);
+if(_dq9Active===a)_dq9Active=null;
+if(errMsg==='_RETRY_MAIN_THREAD_'&&a._retryJob){
+console.info('[DQ9] Retrying search on main thread...');
+runSearchOnMainThread(a._retryJob,a.callbacks);
+_dq9PoolFailed=false;
+return;
+}
+if(errMsg!==undefined){if(a.callbacks.onError)a.callbacks.onError(errMsg);}
+else{if(a.callbacks.onDone)a.callbacks.onDone(result);}
+if(poolHooks)setTimeout(poolHooks.dispatch,0);
+}
+function handlePoolMessage(workerIdx,m){
+if(!m)return;
+if(poolHooks&&poolHooks.message(workerIdx,m))return;
+if(m.type==='chunkDone'||m.type==='error')releasePoolWorker(workerIdx);
+const a=_dq9Active;
+if(!a||m.gen!==a.gen||a.finished){dispatchPoolJobs();return;}
+if(a._watchdog){clearTimeout(a._watchdog);a._watchdog=null;}
+if(m.type==='tick'){
+if(a.inFlight.has(m.chunkId))a.inFlight.set(m.chunkId,m.frac||0);
+if(m.rStr!==undefined&&m.rStr!==null)a.lastRStr=m.rStr;
+if(m.seedHex!==undefined&&m.seedHex!==null)a.lastSeedHex=m.seedHex;
+updatePoolProgress(a);
+return;
+}
+if(m.type==='chunkDone'){
+a.inFlight.delete(m.chunkId);
+if(m.aborted){a.queue.unshift(m.chunkId);dispatchPoolJobs();return;}
+a.hits+=m.hits||0;
+a.unitsDone+=a.chunks[m.chunkId].units;
+a.doneCount++;
+if(a.slots){
+a.slots[m.chunkId]=m.items||[];
+flushReadyResults(a);
+}else if(a.callbacks.onBatch&&m.items&&m.items.length)a.callbacks.onBatch(m.items);
+updatePoolProgress(a);
+if(a.doneCount===a.chunks.length){finishPoolRun(a,{hits:a.hits,cancelled:false});}
+else{dispatchPoolJobs();}
+return;
+}
+if(m.type==='error'){
+console.error('Worker chunk error:',m.message);
+broadcastToPool({type:'cancel'});
+finishPoolRun(a,null,m.message);
+}
+}
+function startPoolWatchdog(a){
+a._watchdog=setTimeout(()=>{
+if(a.doneCount===0&&!a.finished){
+console.warn('[DQ9] Workers unresponsive — falling back to main thread');
+if(poolHooks)poolHooks.abort('Workers unresponsive');
+for(const w of _dq9Pool.workers)w.terminate();
+_dq9Pool=null;
+_dq9PoolFailed=true;
+finishPoolRun(a,null,'_RETRY_MAIN_THREAD_');
+}
+},3000);
+}
+function handlePoolFatalError(workerIdx,e){
+const msg=(e&&e.message)||'Worker error';
+console.error('Search worker fatal error:',e&&(e.message||e));
+if(poolHooks)poolHooks.error(workerIdx,msg);
+const a=_dq9Active;
+if(a&&!a.finished){
+broadcastToPool({type:'cancel'});
+finishPoolRun(a,null,msg);
+}
+}
+function getSearchWorkerPool(screenOnly=false){
+if(!_dq9PreflightDone||_dq9PoolFailed)return null;
+if(_dq9Pool)return _dq9Pool;
+const pool=screeningPool||{workers:[],idle:[]};
+if(!screeningPool&&poolHooks)poolHooks.init(pool);
+try{
+
+const url=getWorkerBlobURL(),count=screenOnly&&(firstPoolWorker||screeningPool)?1:getWorkerCount();
+for(let i=pool.workers.length;i<count;i++){
+pool.workers.push(createPoolWorker(url,e=>handlePoolMessage(i,e.data),e=>handlePoolFatalError(i,e)));
+pool.idle.unshift(i);
+}
+if(screenOnly&&count===1)return screeningPool=pool;
+console.info('[DQ9] Search worker pool ready: '+count+' workers (override with ?workers=N)');
+}catch(err){
+console.warn('Web Worker 無法建立。',err);
+if(!pool.workers.length){_dq9PoolFailed=true;return null;}
+}
+screeningPool=null;
+return _dq9Pool=pool;
+}
+function runSearchJob(job,callbacks){
+if(job.kind==='scan'&&callbacks.unordered&&!job.tagOrder)job=Object.assign({},job,{tagOrder:true});
+const pool=getSearchWorkerPool();
+if(pool){
+if(poolHooks)poolHooks.requeue();
+const gen=++_dq9Gen;
+const seedSpan=job.endSeed-job.startSeed+1;
+const rankCount=(job.kind==='scan'&&job.ranks)?job.ranks.length:1;
+const chunkSize=pickChunkSize(job.kind,seedSpan*rankCount,pool.workers.length);
+const chunks=[];
+const seedMajor=job.kind==='scan'&&(!!callbacks.unordered||!!job.bySeed)&&rankCount>1;
+if(seedMajor){
+const seedsPerChunk=Math.max(1,Math.ceil(chunkSize/rankCount));
+for(let s=job.startSeed;s<=job.endSeed;s+=seedsPerChunk){
+const e=Math.min(s+seedsPerChunk-1,job.endSeed);
+chunks.push({chunkId:chunks.length,ranks:job.ranks,startSeed:s,endSeed:e,units:(e-s+1)*rankCount});
+}
+}else{
+const span=extra=>{
+for(let s=job.startSeed;s<=job.endSeed;s+=chunkSize){
+const e=Math.min(s+chunkSize-1,job.endSeed);
+chunks.push({chunkId:chunks.length,...extra,startSeed:s,endSeed:e,units:e-s+1});
+}
+};
+if(job.kind==='scan')for(const rank of job.ranks)span({rank});
+else span();
+}
+if(chunks.length===0){
+if(callbacks.onDone)callbacks.onDone({hits:0,cancelled:false});
+return;
+}
+let totalUnits=0;
+for(const c of chunks)totalUnits+=c.units;
+_dq9Active={
+gen,callbacks,chunks,totalUnits,
+unitsDone:0,hits:0,doneCount:0,
+queue:chunks.map(c=>c.chunkId),
+slots:!callbacks.unordered&&callbacks.onBatch?new Array(chunks.length):null,
+nextFlush:0,inFlight:new Map(),
+lastRStr:(job.kind==='scan'&&chunks[0].rank!==undefined)?hex2(chunks[0].rank):'',
+lastSeedHex:hex4(job.startSeed),
+finished:false,
+_retryJob:job,
+};
+broadcastToPool({type:'job',gen,job});
+dispatchPoolJobs();
+startPoolWatchdog(_dq9Active);
+return;
+}
+runSearchOnMainThread(job,callbacks);
+}
+function requestSearchCancel(){
+searchCancel=true;
+const a=_dq9Active;
+if(a&&!a.finished){
+broadcastToPool({type:'cancel'});
+finishPoolRun(a,{hits:a.hits,cancelled:true});
+}
+}
+let _siSolveGen=0,_siDtlGen=0;
+let _siSolveSeq=0;
+const _siSolveQueue=[];
+const _siSolveBusy=new Map();
+let solveHooks=null;
+function takeIdlePoolWorker(p,t){
+const at=solveHooks?solveHooks.pick(p,t):p.idle.length-1;
+return at<0?at:p.idle.splice(at,1)[0];
+}
+function solverSendTask(pool,wi,t){
+const worker=pool.workers[wi];
+worker.postMessage(solveHooks?solveHooks.payload(pool,wi,t,worker):t.msg);
+}
+function dispatchSolveQueue(){
+const pool=_dq9Pool||screeningPool,a=_dq9Active;
+if(!pool)return;
+if(solveHooks)solveHooks.prepare(pool);
+if(a&&!a.finished&&a.queue.length)return;
+for(let i=0;i<_siSolveQueue.length&&pool.idle.length;){
+const t=_siSolveQueue[i],wi=takeIdlePoolWorker(pool,t);
+if(wi<0){i++;continue;}
+_siSolveQueue.splice(i,1);
+_siSolveBusy.set(wi,t);
+solverSendTask(pool,wi,t);
+}
+}
+function handleSolveMessage(workerIdx,m){
+if(!/^solve/.test(m.type))return false;
+const t=_siSolveBusy.get(workerIdx);
+if(!t||m.solveId!==t.solveId)return true;
+_siSolveBusy.delete(workerIdx);
+const delay=solveHooks&&solveHooks.receive(workerIdx,m,t);
+releasePoolWorker(workerIdx);
+if(m.type===t.msg.type+'Done')t.resolve(Object.assign(m,{worker:workerIdx}));
+else t.reject(new Error(m.message||'Solver Worker error'));
+if(delay)setTimeout(dispatchPoolJobs,0);
+else dispatchPoolJobs();
+return true;
+}
+function queueSolverWorkerMessage(msg,front,owner,prefer,route){
+const solveId=++_siSolveSeq;
+return new Promise((resolve,reject)=>{
+const task={solveId,resolve,reject,owner,prefer,route,msg:{...msg,solveId}};
+if(front)_siSolveQueue.unshift(task);else _siSolveQueue.push(task);
+if(solveHooks)solveHooks.start(task);
+else dispatchSolveQueue();
+});
+}
+function makeSolverCancellationError(reason){return new Error(reason);}
+function solverRejectQueued(err,keep){
+solverKeep(_siSolveQueue,task=>keep&&keep(task)||task.reject(err));
+}
+function abortAllSolveTasks(reason){
+const err=new Error(reason);
+if(solveHooks)solveHooks.abort(err);
+solverRejectQueued(err);
+for(const t of _siSolveBusy.values())t.reject(err);
+_siSolveBusy.clear();
+}
+const solverTimes=[],solverTimeMark={gen:-1,at:0};
+function noteSolverTime(render,options,operation,began){
+const now=performance.now();
+if(solverTimeMark.gen!==operation.gen){solverTimeMark.gen=operation.gen;solverTimeMark.at=began;}
+const diff=Math.round(now-Math.max(solverTimeMark.at,began));
+solverTimeMark.at=Math.max(solverTimeMark.at,now);
+const row={diff,enemy:render.monGroups.map(g=>g.hex+'x'+g.count).join('+'),bat:render.bat,round2:!!render.canRound2,owner:operation.owner,cancelled:operation.cancelled||operation.gen!==_siSolveGen};
+row.task={render,options:{useStats:!!options.useStats,multiPlayer:!!options.multiPlayer,chars:options.chars,blockFallback:!!options.blockFallback,metalGate:!!options.metalGate}};
+solverTimes.push(row);
+if(solverTimes.length>5000)solverTimes.splice(0,1000);
+if(row.diff>=1000&&!row.cancelled)console.log('[Solver] +'+row.diff+'ms '+row.enemy+' AT'+row.bat+(row.round2?' R2':'')+' '+row.owner+' #'+(solverTimes.length-1));
+}
+function solverSlowest(n=20){console.table(solverTimes.map((r,i)=>({i,diff:r.diff,enemy:r.enemy,bat:r.bat,round2:r.round2,owner:r.owner,cancelled:r.cancelled})).sort((a,b)=>b.diff-a.diff).slice(0,n));}
+function copySolverTask(i){const r=i===undefined?solverTimes.slice().sort((a,b)=>b.diff-a.diff)[0]:solverTimes[i];if(!r)return;const text=JSON.stringify(r.task);navigator.clipboard.writeText(text).then(()=>console.log('[Solver] copied +'+r.diff+'ms '+r.enemy+' AT'+r.bat),()=>console.log(text));}
+function queueSolveTask(render,options,idBase,bucketBase,owner,key){
+if(!_dq9PreflightDone){
+const gen=_siSolveGen;
+return poolReady.then(()=>{
+if(gen!==_siSolveGen)throw makeSolverCancellationError('Solver generation changed');
+return queueSolveTask(render,options,idBase,bucketBase,owner);
+});
+}
+const dispatch=launch=>{
+if(!options.metalGate&&render.metal!==false&&solverMetalCompanionGated(render.monGroups,render.monId,options.chars))return Promise.resolve(solverDashResult(null,{needsMetalGate:true}));
+const pool=getSearchWorkerPool(!!launch);
+if(!pool)return Promise.reject(new Error('Worker pool unavailable'));
+const common={lang:DISPLAY_LANG,dom:{si_useStats:!!options.useStats,si_multiPlayer:!!options.multiPlayer,si_blockFallback:!!options.blockFallback},chars:options.chars};
+const msg={...common,type:'solve',render,idBase,bucketBase};
+const operation={gen:_siSolveGen,owner:owner==='probe'?'probe':'view',cancelled:false};
+const began=performance.now(),finish=()=>noteSolverTime(render,options,operation,began);
+return launch?launch(pool,common,msg,operation,finish):queueSolverWorkerMessage(msg).finally(finish);
+};
+if(solveHooks&&poolFeatures&&poolFeatures.solver)return solveHooks.solve(render,options,idBase,bucketBase,owner,key,dispatch);
+return dispatch();
+}
+function replaceSolveWorker(wi){
+const p=_dq9Pool||screeningPool;
+if(!p)return;
+if(p.parked)p.parked.delete(wi);
+const old=p.workers[wi],{onmessage,onerror}=old;
+try{old.onmessage=null;old.onerror=null;old.terminate();}catch(e){}
+const w=p.workers[wi]=createPoolWorker(getWorkerBlobURL(),onmessage,onerror),a=_dq9Active;
+if(a&&!a.finished&&a._retryJob)w.postMessage({type:'job',gen:a.gen,job:a._retryJob});
+releasePoolWorker(wi);
+}
+function cancelAllSolveTasks(reason,keepKeys,owner){
+_siSolveGen++;_siDtlGen++;
+const err=makeSolverCancellationError(reason),keep=solveHooks&&solveHooks.cancel(err,keepKeys,owner);
+solverRejectQueued(err,keep);
+for(const[wi,task]of _siSolveBusy)if(!keep||!keep(task)){_siSolveBusy.delete(wi);task.reject(err);replaceSolveWorker(wi);}
+dispatchPoolJobs();
+}
+function requeueBusySolveTasks(){for(const[wi,t]of _siSolveBusy){_siSolveQueue.unshift(t);replaceSolveWorker(wi);}_siSolveBusy.clear();}
+poolHooks={
+init(pool){if(solveHooks)solveHooks.init(pool);},
+dispatch:dispatchSolveQueue,requeue:requeueBusySolveTasks,message:handleSolveMessage,abort:abortAllSolveTasks,
+error(workerIdx,msg){
+const task=_siSolveBusy.get(workerIdx);
+if(!task)return;
+_siSolveBusy.delete(workerIdx);
+task.reject(new Error(msg));
+replaceSolveWorker(workerIdx);
+if(_siSolveQueue.length&&!_dq9Active)setTimeout(dispatchPoolJobs,0);
+}
+};
+const SOLVER_RESULT_CACHE_MAX=192;
+const _solverResultCache=new Map();
+const _solverResultPending=new Map();
+function solverResultCachePut(map,key,value,retire){
+if(retire)retire(map.get(key));else map.delete(key);
+map.set(key,value);
+if(map.size>SOLVER_RESULT_CACHE_MAX){
+const first=map.keys().next().value;
+if(retire)retire(map.get(first));
+map.delete(first);
+}
+}
+function solverResultCacheKey(render,options){return[DISPLAY_LANG,render.monId,render.bat,solverAllowsRound2(render.mapDeft,render.canRound2)?1:0,render.userDeft,render.mapDeft,options.useStats?1:0,options.multiPlayer?1:0,options.blockFallback?1:0,options.metalGate?1:0,options.useStats?JSON.stringify(options.chars):'neutral',(render.monGroups||[]).map(g=>[g.hex,g.count||1,g.death||0,g.isMain?1:0].join(':')).join(',')].join('|');}
+function rebaseSolverCachedResult(entry,idBase,bucketBase){
+const src=entry.result,idDelta=(idBase||0)-(entry.idBase||0),bucketDelta=(bucketBase||0)-(entry.bucketBase||0);
+const html=idDelta||bucketDelta?solverRewriteComboIds(src.html||'',n=>+n+idDelta,n=>+n+bucketDelta):src.html||'';
+const comboMap={},buckets={};
+for(const[id,value]of Object.entries(src.comboMap||{}))comboMap[+id+idDelta]={...value};
+for(const[id,value]of Object.entries(src.buckets||{})){const m=/^sb(\d+)$/.exec(id);buckets[m?'sb'+(+m[1]+bucketDelta):id]={...value};}
+return{...src,html,comboMap,buckets};
+}
+function getCachedSolverResult(key,idBase,bucketBase){
+const entry=_solverResultCache.get(key);
+if(!entry)return null;
+solverResultCachePut(_solverResultCache,key,entry);
+return rebaseSolverCachedResult(entry,idBase,bucketBase);
+}
+function setCachedSolverResult(key,result,idBase,bucketBase){
+const entry={result,idBase:idBase||0,bucketBase:bucketBase||0};
+if(result.renderError||!result.needsBlockFallback&&solverResultVerdict(result)===null)return entry;
+solverResultCachePut(_solverResultCache,key,entry);
+return entry;
+}
+function solverAdmitTasks(pool,queue){
+let available;
+if(pool.reserved<pool.workers.length||!queue.length&&pool.idle.length>pool.waking)for(const[op,start]of[...pool.waiting].sort((a,b)=>(a[0].owner==='probe')-(b[0].owner==='probe')||b[0].size-a[0].size)){
+if(pool.reserved+op.slots<=pool.workers.length){pool.reserved+=op.slots;op.admitted=true;start();}
+else{
+if(op.slots>1||queue.length||pool.idle.length<=pool.waking)break;
+if(available===undefined){available=pool.idle.length;for(const w of pool.idle)if(pool.parked.has(w))available--;}
+if(available<=pool.waking)break;
+start();
+}
+}
+}
+function solverIdleWorkers(except,taken,parallelOnly){return Math.max(0,(_dq9Pool?_dq9Pool.idle.length-Number(_dq9Pool.idle.includes(except))-(!(parallelOnly&&_dq9Pool.workers.length>8)&&_dq9Pool.waiting?_dq9Pool.waiting.size:0):0)-(parallelOnly?0:_siSolveQueue.length)-(taken||0));}
+function solverParkWorker(pool,wi,task){
+if(task)pool.workers[wi].solverPausedKey=task.msg.proveKey;
+if(pool.parked.size<pool.workers.length-1)pool.parked.add(wi);
+}
+async function runParallelSolverShards({kind,spec,roots,progress,grouped},common,pool,operation){
+const type=kind==='kmc'?'solveKmcShard':'solveKillAllShard';
+const waveWidth=2*(operation.slots+pool.workers.length-pool.reserved),pending=new Map();
+const batch=grouped?Math.max(1,Math.floor(roots.length/waveWidth)):1;
+let next=0;
+const send=()=>{
+const width=common.parallelOnly?Math.max(waveWidth,pending.size+pool.idle.length):waveWidth;
+while(pending.size<width&&next<roots.length){
+const group=roots.slice(next,next+batch);
+next+=batch;
+pending.set(group[0],queueSolverWorkerMessage({...common,type,spec,roots:group},false,operation).then(value=>({value}),error=>({error})));
+}
+};
+try{
+send();
+for(let i=0;i<roots.length;i+=batch){
+const root=roots[i],item=await pending.get(root);
+pending.delete(root);
+if(operation.cancelled||operation.gen!==_siSolveGen)throw operation.error||makeSolverCancellationError('Solver generation changed');
+if(item.error)throw item.error;
+if(solverReceiveBatch(progress,item.value.payload))break;
+send();
+}
+}finally{
+solverRejectQueued(makeSolverCancellationError('Solver shards filled'),task=>task.msg.spec!==spec);
+}
+return progress;
+}
+function solverReleaseWork(pool,keys){
+if(!pool||pool!==_dq9Pool)return;
+const idle=!pool.reserved&&!(pool.waiting&&pool.waiting.size);
+if(!idle&&!(keys&&keys.size))return;
+if(keys)for(const wi of pool.parked)if(keys.has(pool.workers[wi].solverPausedKey))pool.parked.delete(wi);
+const msg={type:'solveProveDrop',keys:Array.from(keys||[]),idle};
+for(const w of pool.workers){w.solverSpec=null;w.postMessage(msg);}
+}
+async function solverParallelStages(msg,options,operation,pool,ensureCurrent,common){
+const{render}=msg;
+const work=operation.work;
+let screen=operation.stages.get('screen');
+if(screen===undefined){
+if(!pool.screen){
+const batch=pool.screen={checks:[],owners:[]};
+batch.done=queueSolverWorkerMessage({type:'solveScreen',checks:batch.checks},true,batch);
+}
+const batch=pool.screen,index=batch.checks.length;
+batch.owners.push(operation);
+batch.checks.push({render,chars:options.useStats?options.chars:null,size:operation.size});
+const reply=await batch.done;
+ensureCurrent();
+screen=reply.flags[index];
+if(screen<0)return null;
+operation.stages.set('screen',screen);
+}
+if(!_dq9Pool)getSearchWorkerPool();
+const parallelOnly=screen===1;
+common.parallelOnly=parallelOnly;
+if(!pool.waiting){pool.waiting=new Map();pool.reserved=pool.waking=0;}
+operation.slots=parallelOnly&&pool.workers.length>8?Math.floor(pool.workers.length/2):1;
+await new Promise(resolve=>{
+operation.wake=()=>{pool.waiting.delete(operation);operation.wake=null;pool.waking++;resolve();};
+pool.waiting.set(operation,operation.wake);
+dispatchSolveQueue();
+});
+pool.waking--;
+ensureCurrent();
+const proving={owner:new Map(),pending:new Map(),done:new Map(),shut:new Map()};
+const shutLog=ctx=>solverMapEntry(proving.shut,ctx,()=>({log:[],sent:new Map()}));
+const shutFor=(ctx,w)=>{const s=proving.shut.get(ctx);if(!s||s.sent.get(w)===s.log.length)return;const out=[];for(let i=s.sent.get(w)||0;i<s.log.length;i++)if(s.log[i][0]!==w)out.push(...s.log[i][1]);s.sent.set(w,s.log.length);if(out.length)return out;};
+const proofs=async(msg,worker)=>{
+let result=await queueSolverWorkerMessage(msg,true,operation,worker);
+if(!msg.proveKey&&result.resumeKey)(operation.proveKeys||(operation.proveKeys=new Set())).add(result.resumeKey);
+ensureCurrent();
+const chain=msg.proveKey&&solverMapEntry(operation.chains||(operation.chains=new Map()),msg.proveKey,()=>[]);
+if(chain&&!chain.includes(msg))chain.push(msg);
+let wave=0;
+for(;;){
+if(result.confirmed){
+const holders=new Set(proving.owner.values());holders.add(result.worker);
+for(const t of _siSolveQueue)if(t.owner===operation&&t.msg.task){
+if(t.msg.batch)for(const item of t.msg.batch)item.confirmed=result.confirmed;
+else t.msg.task.confirmed=result.confirmed;
+}
+for(const w of holders)pool.workers[w].postMessage({type:'solveProveDrop',confirmed:msg.proveKey,below:result.confirmed==='B'});
+delete result.confirmed;
+}
+if(!result.needsProofs)break;
+solverParkWorker(pool,result.worker);
+for(const[ctx,events]of result.learned||[])shutLog(ctx).log.push([result.worker,events]);
+const fresh=result.needsProofs.filter(t=>!proving.done.has(t.id)&&!proving.pending.has(t.id));
+const dense=fresh.length>1&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='P'&&t.hist&&!t.hist.length&&!t.carry&&!proving.owner.has(t.ctx+'\x1e'+t.key));
+const lanes=Math.max(1,pool.idle.length-Number(!!result.more&&proving.pending.size>0&&pool.parked.has(result.worker)&&pool.idle.includes(result.worker)));
+const carry=(operation.size===1||parallelOnly||render.metal)&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&(t.tag[0]==='D'||t.tag[0]==='O'&&parallelOnly)&&t.carry&&t.hist.length<=1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
+const size=dense||carry?Math.max(1,Math.min(carry&&render.metal&&operation.size>1?2:4,Math.floor(fresh.length/(carry?pool.workers.length:lanes)))):1;
+if(!result.more)wave=0;
+else if(dense)wave=Math.max(wave,4*lanes);
+for(let end=fresh.length;end>0;){
+const i=Math.max(0,end-size),t=fresh[i],batch=end-i>1?fresh.slice(i,end):null;
+const route={key:t.ctx+'\x1e'+t.key+(t.carry?'\x1ec':''),owners:proving.owner,shutFor};
+if(batch)route.keys=batch.map(item=>item.ctx+'\x1e'+item.key+(carry?'\x1ec':''));
+const p=queueSolverWorkerMessage({...common,type:'solveProve',task:t,batch},true,operation,undefined,route).then(r=>{
+for(let j=0;j<(batch?batch.length:1);j++){
+const item=batch?r.results[j]:r.result,learned=item.learned;
+delete item.learned;
+if(item.released){proving.owner.delete(batch?route.keys[j]:route.key);delete item.released;}
+if(learned.length)shutLog(t.ctx).log.push([r.worker,learned]);
+proving.done.set(item.id,item);proving.pending.delete(item.id);
+}
+if(proving.wake)proving.wake();
+});
+p.catch(err=>{if(proving.pending.get(t.id)===p){proving.error=err;if(proving.wake)proving.wake();}});
+for(let j=i;j<end;j++)proving.pending.set(fresh[j].id,p);
+end=i;
+}
+if(fresh.length)dispatchSolveQueue();
+const first=result.needsProofs.length&&result.needsProofs[0].id;
+if(result.waitAll)await Promise.all(result.needsProofs.map(t=>proving.pending.get(t.id)));
+else while(first&&!proving.done.has(first)&&!proving.error){
+if(result.more&&proving.done.size&&!_siSolveQueue.length&&solverIdleWorkers(result.worker,0,parallelOnly)>=result.more&&pool.idle.some(w=>!pool.parked.has(w)))break;
+await new Promise(resolve=>{proving.wake=resolve;});
+proving.wake=null;
+}
+if(proving.error)throw proving.error;
+ensureCurrent();
+const delivered=[...proving.done.values()];proving.done.clear();
+const rerun={type:'solve',rerun:true,proveKey:msg.proveKey,proveWidth:Math.max(msg.proveWidth,wave),proofs:delivered,proveIdle:Math.max(+(operation.size===1),solverIdleWorkers(result.worker,0,parallelOnly))};
+for(const ctx of proving.shut.keys()){const events=shutFor(ctx,result.worker);if(events)(rerun.shut||(rerun.shut=[])).push([ctx,events]);}
+result=await queueSolverWorkerMessage(rerun,true,operation,result.worker).catch(err=>{
+if(!/proof run lost/.test(err&&err.message))throw err;
+ensureCurrent();
+return queueSolverWorkerMessage(Object.assign(rerun,{restore:chain,inFlight:[...proving.pending.keys(),...proving.done.keys()]}),true,operation,result.worker);
+});
+ensureCurrent();
+}
+if(proving.pending.size)solverRejectQueued(makeSolverCancellationError('Solver proofs settled'),task=>{
+if(task.owner!==operation||task.msg.type!=='solveProve')return true;
+if(task.msg.batch)for(const item of task.msg.batch)proving.pending.delete(item.id);
+else proving.pending.delete(task.msg.task.id);
+});
+return result;
+};
+const round2=async(msg,result)=>{
+while(result.needsKillAll&&result.resumeKey){
+ensureCurrent();
+const{key}=result.shard;
+let pending=operation.stages.get(key);
+if(!pending){
+pending=runParallelSolverShards(result.shard,common,pool,operation);
+operation.stages.set(key,pending);
+}
+const shards=await pending;
+ensureCurrent();
+msg={...msg,resume:result.resumeKey,resumeKey:result.resumeKey,round2:true,shards};
+result=await proofs(msg,result.worker);
+}
+return result;
+};
+msg.batChecked=true;msg.parallelOnly=parallelOnly;msg.deferKillAll=pool.workers.length>1;
+const resume=work&&work.stopped;
+if(resume){Object.assign(msg,{resume:resume.key,proveKey:resume.proveKey,proveWidth:resume.proveWidth});if(resume.chain)(operation.chains||(operation.chains=new Map())).set(resume.proveKey,resume.chain.slice());if(resume.owners)for(const[k,w]of resume.owners)proving.owner.set(k,w);}
+else{
+if(operation.owner==='probe')Object.assign(msg,{verdict:true,resumeKey:'r#'+(++_siSolveSeq)});
+if(pool.workers.length>1&&!options.useStats)Object.assign(msg,{proveKey:'p#'+(++_siSolveSeq),proveWidth:Math.max(operation.slots+pool.workers.length-pool.reserved,solverIdleWorkers(-1,0,parallelOnly))*(operation.size===1?8:parallelOnly?1:2)});
+}
+if(msg.proveKey){(operation.proveKeys||(operation.proveKeys=new Set())).add(msg.proveKey);msg.proveIdle=Math.max(+(operation.size===1),solverIdleWorkers(-1,1,parallelOnly));}
+let result=await round2(msg,await proofs(msg,resume?resume.worker:undefined));
+if(result.verdictOnly&&operation.owner!=='probe'){
+const take={...msg,verdict:false,resume:msg.resumeKey};
+result=await round2(take,await proofs(take,result.worker));
+}
+if(result.verdictOnly)operation.stopped={key:msg.resumeKey,worker:result.worker,proveKey:msg.proveKey,proveWidth:msg.proveWidth,chain:operation.chains&&operation.chains.get(msg.proveKey),owners:proving.owner};
+return result;
+}
+function solverBeginOperation(cacheKey,render,options,operation){
+const probeWork=window._solverProbeWork||(window._solverProbeWork=new Map()),work=operation.owner==='probe'?null:probeWork.get(cacheKey);
+if(work)probeWork.delete(cacheKey);
+Object.assign(operation,{work,stages:work?work.stages:options.blockStages||new Map(),promise:null,stopped:null,size:groupTotal(render.monGroups)});
+if(work&&work.stopped)operation.proveKeys=new Set([work.stopped.proveKey||work.stopped.key]);
+_solverResultPending.set(cacheKey,operation);
+}
+function solverDiscardProbes(keys,owner){
+const paused=window._solverProbeWork;
+if(owner==='probe'&&paused&&paused.size){
+const drop=new Set();
+for(const[key,work]of paused)if(!keys.has(key)){
+if(work.stopped)drop.add(work.stopped.proveKey||work.stopped.key);
+paused.delete(key);
+}
+if(drop.size)solverReleaseWork(_dq9Pool,drop);
+}
+if(detailSpeed)detailSpeed.fleePending.clear();
+}
+function solverRetainProbe(cacheKey,operation){
+const probeWork=window._solverProbeWork;
+const retire=old=>{
+if(old&&old.stopped)(operation.proveKeys||(operation.proveKeys=new Set())).add(old.stopped.proveKey||old.stopped.key);
+};
+solverResultCachePut(probeWork,cacheKey,{stages:operation.stages,stopped:operation.stopped},retire);
+if(operation.proveKeys&&operation.stopped)operation.proveKeys.delete(operation.stopped.proveKey||operation.stopped.key);
+}
+solveHooks={
+pick(p,t){
+const{route,msg}=t,prefer=route?route.owners.get(route.key):t.prefer;
+if(!(prefer>=0&&prefer<p.workers.length)){
+if(msg.task){
+let same=p.idle.findIndex(w=>!p.parked.has(w)&&p.workers[w].solverProofCtx===msg.task.ctx);
+if(same<0)same=p.idle.findIndex(w=>!p.parked.has(w));
+return same<0?0:same;
+}
+const free=i=>msg.type!=='solve'||!p.parked.has(p.idle[i]);
+for(let i=p.idle.length-1;i>=0;i--){
+const w=p.workers[p.idle[i]];
+if(free(i)&&(msg.spec?w.solverSpec===msg.spec:w.solverType===msg.type))return i;
+}
+for(let i=p.idle.length-1;i>=0;i--)if(free(i))return i;
+return-2;
+}
+const at=p.idle.indexOf(prefer);
+return at<0?-2:at;
+},
+payload(pool,wi,t,worker){
+const route=t.route;
+if(t.msg.type==='solveScreen'){
+const owners=t.owner.owners;
+for(let i=0;i<owners.length;i++)if(owners[i].cancelled)t.msg.checks[i]=null;
+}else pool.parked.delete(wi);
+if(route){
+if(route.keys)for(const key of route.keys)route.owners.set(key,wi);
+else route.owners.set(route.key,wi);
+const events=route.shutFor(t.msg.task.ctx,wi);if(events)t.msg.task.shut=events;
+}
+const spec=t.msg.spec;
+const payload=spec&&spec===worker.solverSpec?{...t.msg,spec:null}:t.msg;
+if(t.msg.type!=='solveScreen'){
+worker.solverSpec=spec;worker.solverType=t.msg.type;if(t.msg.task)worker.solverProofCtx=t.msg.task.ctx;
+}
+return payload;
+},
+init(pool){pool.parked=new Set();},
+prepare(pool){
+if(pool.screen)pool.screen=null;
+if(pool.waiting&&pool.waiting.size)solverAdmitTasks(pool,_siSolveQueue);
+},
+receive(workerIdx,m,t){
+if(m.needsProofs)solverParkWorker(_dq9Pool,workerIdx,t);
+return m.resumeKey;
+},
+start(task){
+if(task.msg.type==='solveScreen')Promise.resolve().then(dispatchSolveQueue);
+else if(!task.route)dispatchSolveQueue();
+},
+abort(err){
+for(const op of _solverResultPending.values()){op.cancelled=true;op.error=err;if(op.wake)op.wake();}
+_solverResultPending.clear();
+if(window._solverProbeWork)window._solverProbeWork.clear();
+},
+cancel(err,keepKeys,owner){
+const keys=new Set(keepKeys||[]),retained=new Set(),keep=task=>retained.has(task.owner)||task.owner&&task.owner.owners&&task.owner.owners.some(op=>retained.has(op));
+for(const[key,operation]of _solverResultPending){
+if(keys.has(key)&&!operation.cancelled){operation.gen=_siSolveGen;operation.owner=owner==='probe'?'probe':'view';retained.add(operation);}
+else{operation.cancelled=true;operation.error=err;_solverResultPending.delete(key);if(operation.wake)operation.wake();}
+}
+solverDiscardProbes(keys,owner);
+return keep;
+},
+solve(render,options,idBase,bucketBase,owner,key,dispatch){
+const cacheKey=key===undefined?solverResultCacheKey(render,options):key;
+const cached=getCachedSolverResult(cacheKey,idBase,bucketBase);
+if(cached)return Promise.resolve(cached);
+const oldPending=_solverResultPending.get(cacheKey);
+if(oldPending&&!oldPending.cancelled&&oldPending.gen===_siSolveGen){
+if(owner!=='probe')oldPending.owner='view';
+return oldPending.promise.then(entry=>entry.result.verdictOnly&&owner!=='probe'?queueSolveTask(render,options,idBase,bucketBase,owner):rebaseSolverCachedResult(entry,idBase,bucketBase));
+}
+if(oldPending)_solverResultPending.delete(cacheKey);
+return dispatch((pool,common,msg,operation,finish)=>{
+solverBeginOperation(cacheKey,render,options,operation);
+const ensureCurrent=()=>{
+if(operation.cancelled||operation.gen!==_siSolveGen||_solverResultPending.get(cacheKey)!==operation)
+throw operation.error||makeSolverCancellationError('Solver generation changed');
+};
+operation.promise=solverParallelStages(msg,options,operation,pool,ensureCurrent,common).then(result=>{
+ensureCurrent();
+if(!result)return setCachedSolverResult(cacheKey,solverDashResult(false),idBase,bucketBase);
+if(result.verdictOnly){
+solverRetainProbe(cacheKey,operation);
+return{result,idBase:idBase||0,bucketBase:bucketBase||0};
+}
+if(result.needsBlockFallback)result.blockStages=operation.stages;
+return setCachedSolverResult(cacheKey,result,idBase,bucketBase);
+},err=>{
+solverRejectQueued(err,task=>task.owner!==operation);
+throw err;
+}).finally(()=>{
+finish();
+if(operation.admitted)pool.reserved-=operation.slots;
+if(_solverResultPending.get(cacheKey)===operation)_solverResultPending.delete(cacheKey);
+if(operation.stages.has('screen'))solverReleaseWork(pool,operation.proveKeys);
+dispatchSolveQueue();
+});
+return operation.promise.then(entry=>rebaseSolverCachedResult(entry,idBase,bucketBase));
+});
+}
+};
 const uiVal=(id)=>byId(id).value;
 Object.assign(i18nDict,{C17,C18});
 function refreshI18n(){
@@ -914,7 +1043,6 @@ function executeSharedSearch(config){
 if(isSearching){requestSearchCancel();return;}
 const conds=config.conds||getUltimateConds();
 if(config.condsTransform)config.condsTransform(conds);
-const searchFilterLoc=readSearchFilterLoc();
 if(!getLocationBQFilters(conds).valid){
 showConditionConflictResult();
 return;
@@ -922,11 +1050,11 @@ return;
 if(config.validateConds&&!config.validateConds(conds)){return;}
 const rangeData=getValidatedSeedRange();
 if(!rangeData)return;
-let{startSeed,endSeed}=rangeData;
+let{startSeed,endSeed,searchFilterLoc}=rangeData;
 endSeed=Math.min(endSeed,seedCapForConds(conds));
 isSearching=true;searchCancel=false;
 const btn=byId(config.btnId);
-const restoreStyle=btn?setStopButton(btn,config.stopText||'STOP'):null;
+const restoreStyle=btn?setStopButton(btn,'STOP'):null;
 const restoreBtn=()=>{if(btn){restoreStyle();btn.textContent=config.btnText;}};
 let ranksToSearch=readRanksToSearch();
 if(config.filterRanks){ranksToSearch=config.filterRanks(ranksToSearch,conds);}
@@ -1099,7 +1227,6 @@ executeSharedSearch({
 conds,
 btnId:'searchBtnBug',
 btnText:H07,
-stopText:'STOP',
 emptyRankMsg:B07,
 sortTopN:fastFloor?Infinity:undefined,
 condsTransform:c=>{if(fastFloor)c.anomaly='';},
@@ -1207,7 +1334,6 @@ function executeItemSearch(config){
 executeSharedSearch({
 btnId:config.btnId,
 btnText:config.btnText,
-stopText:'STOP',
 filterRanks:config.filterRanks,
 processor:'item',
 sortTopN:config.sortTopN,
@@ -1545,14 +1671,10 @@ headerExtra+=` ｜ ${patternName} (${probText})`;
 const{grid,progressSpan}=initSearchResultArea(`<div style="color:#0ca;font-size:12px;margin-bottom:6px;">${ENV_NAMES[monEnvType][1]} Rank ${monFloorMR} ｜ ${md.jp} (${md.en}) ｜ POP=${N} (Zoom=${nVal}) ｜ AT: ${atmin}～${atmax} ${headerExtra}</div>`);
 if(ranks.length===0){progressSpan.textContent="100% ("+B07+")";isSearching=false;restoreBtn();return;}
 const job={
-kind:'atMonster',lang:DISPLAY_LANG,
-conds,searchFilterLoc,searchOnlyWithD,ranks,
-startSeed,endSeed:Math.min(endSeed,maxSeed),
-N,atmin,atmax,deftMax,userDeft,
-pType,atThreshold,atMaxSteps,patternName,probText,
+kind:'atMonster',lang:DISPLAY_LANG,conds,searchFilterLoc,searchOnlyWithD,ranks,
+startSeed,endSeed:Math.min(endSeed,maxSeed),N,atmin,atmax,deftMax,userDeft,pType,atThreshold,atMaxSteps,patternName,probText,
 };
-runAtResultSearch(job,grid,progressSpan,restoreBtn,
-"AT Monster Search error:");
+runAtResultSearch(job,grid,progressSpan,restoreBtn,"AT Monster Search error:");
 }
 function runAtResultSearch(job,grid,progressSpan,restoreBtn,errorLabel){
 let hitCount=0;
@@ -1605,6 +1727,7 @@ threshold,pType,maxSteps,POPIndex,userDeft,searchFilterLoc,targetRankKey,startSe
 };
 runAtResultSearch(job,grid,progressSpan,restoreBtn,"AT Pattern Search error:");
 }
+let detailSpeed=null;
 const GC=[[['#f44','#888'],['#FFAEC9','#888']],[['#4c4','#888'],['#fa0','#888']],[['#00A2E8','#888'],['#B5E61D','#888']]];
 function siBuildSeqHtml(seqArray){
 let items=seqArray.map(item=>{
@@ -1616,6 +1739,53 @@ let fw=item.red?'bold':'normal';
 return`<span style="color:${color};font-weight:${fw};" title="${item.type}">${item.val}</span>`;
 });
 return`<div style="margin-top:6px;font-size:11px;color:#aaa;line-height:1.6;">`+C24+`: [ ${items.map((h,i)=>(i?seqArray[i-1].bk!==seqArray[i].bk?'<span style="display:inline-block;height:1.4em;border-left:1px dashed #aaa;margin:0 6px;vertical-align:middle;"></span>':', ':'')+h).join('')} ]</div>`;
+}
+function fillSupportSelects(sels,model,envType,floorMR,nameOf,empty){
+const alone=!!(model&&model.isAlone),pool=alone?null:(model||getEncounterSupportPool(envType,floorMR)).supportPool.map(s=>s.hex),vals=pool&&(empty?[''].concat(pool):pool);
+for(const sel of sels){
+if(!sel)continue;
+if(empty||alone)sel.disabled=alone;
+if(alone)sel.innerHTML='<option disabled selected>Alone</option>';
+else if(sel.options.length!==vals.length||vals.some((v,i)=>sel.options[i].value!==v)){sel.innerHTML='';for(const v of vals)sel.options.add(new Option(v?nameOf(v):'—',v));}
+}
+return pool;
+}
+function solverEncounterLabel(row,base,label,pTag,state){
+const tag=state==='pending'?' <span style="color:#888;font-size:9px;" title="solver judging">…</span>':state===null?' <span style="color:#fa0;font-size:9px;">'+SOLVER_UNKNOWN_LABEL+'</span>':'';
+row.desc=base+(state==='fallback'?'':label)+tag+pTag;
+row.killAllDesc=label&&state!=='fallback'?base+tag+pTag:undefined;
+}
+window._solverComboMap={};
+window._solverComboId=0;
+window._solverBucketId=0;
+const snapshotSolverOptions=()=>({chars:readCharStatsFromDom(),useStats:solverUseStatsEnabled(),multiPlayer:solverMultiPlayerEnabled()});
+function solverBucketTask(b,bat,monGroups){return{bat,monGroups,monId:b.monId,mapDeft:b.mapDeft,userDeft:b.userDeft,canRound2:b.canRound2,metal:b.metal&&monGroups.some(g=>isMetalHex(g.hex))};}
+const makeD1SolveTask=b=>b.singleEncounter?solverBucketTask(b,b.d1,b.singleEncounter.monGroups):null;
+function solverFleeHTML(){return'<div style="font-size:9px;margin-left:16px;"><span style="color:#f44;">'+L44+'</span></div>';}
+function solverFleeItemsHTML(items){return items.slice().sort((a,b)=>a.order-b.order).map(v=>v.html).join(' · ');}
+function buildSolverLegendHtml(){
+const legends=[
+['🛡️',T('Shield block','盾格擋','盾ガード')],
+['⚔',T('Falcon Blade','隼劍','はやぶさの剣')],
+['🪡',T('Poison Needle','毒針','どくばり')],
+[T('(weapon)','(武器)'),'×1.1'],
+['🗡',T('Metal Slime Sword/Spear','金屬史萊姆劍／槍','メタスラの剣／やり')],
+['🌀',T('Attribeauty','風林火山')],
+['💨',T('Miss (AT consumed)','Miss (AT 照常消耗)','ミス (AT消費あり)')],
+['👉',T('Target Support Monster but not Metal','瞄跟班、不瞄金屬','メタルでなくお供を撃つ')],
+['🔱',T('Poker','鬼神槍','きしんのまそう')],
+];
+return'<div style="font-size:9px;color:#666;margin:4px 0 2px 0;line-height:1.6;">'+legends.map(([e,n])=>e+'<span style="color:#888;">'+n+'</span>').join('')+'</div>';
+}
+function initSolverStatInputs(){
+for(let i=1;i<=4;i++){
+for(const f of SOLVER_INPUT_FIELDS){const input=byId('si_'+f.dom+i);if(input)Object.assign(input,{min:f.min,max:999,step:1});}
+const atk=byId('si_atk'+i);
+if(!atk)continue;
+Object.assign(atk,{min:0,max:999,step:1,placeholder:T('Auto','自動'),
+title:T('Final ATK override (0–999); leave blank to use STR plus equipment.','最終 ATK 覆寫（0–999）；空白時依 STR＋裝備自動計算。','最終攻撃力を指定（0–999）。空欄なら STR＋装備から自動計算。')});
+atk.setAttribute('aria-label','ATK '+i);
+}
 }
 function initATDetailUI(){
 initSolverStatInputs();
@@ -1641,29 +1811,272 @@ patSel.options.add(new Option('----','none'));
 appendPatternOptions(patSel);
 }
 }
-function fillSupportSelects(sels,model,envType,floorMR,nameOf,empty){
-const alone=!!(model&&model.isAlone),pool=alone?null:(model||getEncounterSupportPool(envType,floorMR)).supportPool.map(s=>s.hex),vals=pool&&(empty?[''].concat(pool):pool);
-for(const sel of sels){
-if(!sel)continue;
-if(empty||alone)sel.disabled=alone;
-if(alone)sel.innerHTML='<option disabled selected>Alone</option>';
-else if(sel.options.length!==vals.length||vals.some((v,i)=>sel.options[i].value!==v)){sel.innerHTML='';for(const v of vals)sel.options.add(new Option(v?nameOf(v):'—',v));}
+function expandCombo(id){
+if(id&&typeof id==='object'){
+const body=id.lastElementChild;
+if(!id.open||!body||body.innerHTML)return;
+const root=id.closest('[id^="combo_detail_"]'),parents=[];
+for(let node=id;node&&node!==root;node=node.parentElement)if(node.dataset&&node.dataset.solverVariantKind)parents.push(node);
+let data=root&&window._solverComboMap[root.id.replace('combo_detail_','')];
+for(const node of parents.reverse()){const list=data&&data[node.dataset.solverVariantKind];data=list&&list[Number(node.dataset.solverVariantIndex)];}
+if(data&&(data.neutralConditions&&data.neutralConditions.proof||data.battleProof))body.innerHTML=renderSolverSimTrace(data);
+return;
 }
-return pool;
+const el=byId('combo_detail_'+id);
+if(!el)return;
+if(el.innerHTML){el.style.display=el.style.display==='none'?'block':'none';return;}
+const data=window._solverComboMap[id];
+if(!data)return;
+el.innerHTML=el.solverPatterns?el.solverPatterns.map((m,n)=>{
+const cid=m.comboIds[el.solverColumn],trace=renderSolverSimTrace(window._solverComboMap[cid]);
+return'<div style="font-size:9px;margin:4px 0 0 24px;">'+m.desc+'</div>'+(n?'<div id="combo_detail_'+cid+'">'+trace+'</div>':trace);
+}).join(''):renderSolverSimTrace(data);
+el.style.display='block';
 }
-function _addResult(resultsByT,T,effMon,desc,monGroups,killAllDesc,fleeDesc){
-const bucket=solverMapEntry(resultsByT,T,()=>({mixes:[],flee:[],nextOrder:0}));
-const order=bucket.nextOrder++;
-if(effMon<0){bucket.flee.push({order,desc});return;}
-bucket.mixes.push({desc,monGroups,killAllDesc,fleeDesc,order});
+function solverRevealRows(bucketId,from,to){const rows=document.getElementsByClassName(bucketId+'_row');for(let i=from;i<to;i++)if(rows[i])rows[i].style.display='';}
+async function showBlockFallback(bucketId){
+const st=window._solverBuckets&&window._solverBuckets[bucketId];
+if(!st||!st.blocked)return;
+if(!st.request){
+solverRevealRows(bucketId,0,st.init);
+st.shown=st.init;
+st.blocked=false;
+const blkEl=byId(bucketId+'_blk'),moreEl=byId(bucketId+'_more');
+if(blkEl)blkEl.style.display='none';
+if(moreEl&&st.shown<st.total)moreEl.style.display='';
+return;
 }
-function updATDetail(settled){
+if(st.loading)return;
+const request=st.request,gen=_siSolveGen,el=byId(request.elementId),prompt=byId(bucketId+'_blk');
+if(!el||!prompt)return;
+const current=()=>gen===_siSolveGen&&byId(request.elementId)===el;
+st.loading=true;
+prompt.textContent=L43;
+try{
+const result=await queueSolveTask(request.render,{...request.options,blockFallback:true,blockStages:request.stages},request.idBase,request.bucketBase);
+if(!current())return;
+const verdict=solverResultVerdict(result);
+if(verdict!==true&&verdict!==false){
+prompt.textContent=verdict==='limit'?SOLVER_LIMIT_LABEL:T('Result unknown — click to retry alternatives','結果未知，點擊重試替代方案','結果は不明です — クリックして代替案を再計算');
+return;
+}
+request.complete(result,request.options);
+st.blocked=false;
+delete st.request;
+for(const id of Object.keys(result.buckets||{}))showBlockFallback(id);
+if(detailSpeed)detailSpeed.block(request,result);
+}catch(e){
+if(current())prompt.textContent=T('Calculation failed — click to retry alternatives','計算失敗，點擊重試替代方案','計算に失敗しました — クリックして代替案を再計算');
+}finally{st.loading=false;}
+}
+function showMoreCombos(bucketId){
+const st=window._solverBuckets&&window._solverBuckets[bucketId];
+if(!st)return;
+const next=Math.min(st.shown+10,st.total);
+solverRevealRows(bucketId,st.shown,next);
+st.shown=next;
+const moreEl=byId(bucketId+'_more');
+if(!moreEl)return;
+if(st.shown>=st.total)moreEl.style.display='none';
+else moreEl.textContent='+'+(st.total-st.shown)+L09;
+}
+function closeSolverBucket(){
+cancelAllSolveTasks('Solver view closed');
+if(detailSpeed)detailSpeed.refresh();
+window._solverRunMetalGate=null;
+window._solverComboMap={};window._solverBuckets={};
+const ov=byId('si_submodal');
+if(!ov)return;
+ov.style.display='none';
+const body=byId('si_submodal_body');
+if(body)body.innerHTML='';
+}
+function ensureSolverSubmodal(){
+if(byId('si_submodal'))return;
+const ov=document.createElement('div');
+ov.id='si_submodal';
+ov.style.cssText='display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10001;background:rgba(0,0,0,0.78);align-items:flex-start;justify-content:center;padding:18px;overflow:auto;';
+ov.onclick=(e)=>{if(e.target===ov)closeSolverBucket();};
+ov.innerHTML='<div onclick="event.stopPropagation()" style="background:#0a0a1a;border:1px solid #0ff;border-radius:12px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:14px;box-shadow:0 0 24px rgba(0,255,255,0.25);">'+'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:-webkit-sticky;position:sticky;top:0;background:#0a0a1a;padding-bottom:6px;border-bottom:1px solid #224;">'+'<span id="si_submodal_title" style="color:#0ff;font-size:14px;font-weight:bold;"></span>'+'<span onclick="closeSolverBucket()" style="cursor:pointer;color:#999;font-size:22px;line-height:1;padding:0 4px;">&times;</span>'+'</div><div id="si_submodal_body"></div></div>';
+document.body.appendChild(ov);
+}
+function buildSolverBucketView(b,bucket,viewGen){
+const d2=bucket==='d2',label=bucket==='d1'?'1':d2?'2-3':'4-5';
+const title=[hex4(b.seed),ENV_OPTS[b.envType-1]+' '+b.floorMR,b.pTypeStr,H06+' '+siFormatAT(b[bucket]),L40+'x '+label].join(' | ');
+const view={html:buildSolverLegendHtml(),title,tasks:[],elementIds:[],meta:[],flee:new Map()};
+const none='<div style="color:#666;font-size:11px;margin-left:16px;">'+L45+'</div>';
+const header=(bat,label)=>'<div style="margin:6px 0 2px 0;">'+H06+' <span style="color:#fa0;font-weight:bold;font-size:14px;">'+siFormatAT(bat)+'</span> <span style="color:#888;font-size:10px;">'+label+'</span></div>';
+const queue=(task,meta)=>{
+const id='si_solver_task_'+viewGen+'_'+view.tasks.length;
+view.tasks.push(task);view.elementIds.push(id);view.meta.push(meta||null);
+view.html+='<div id="'+id+'"><div style="color:#39C5BB;font-size:10px;margin-left:16px;">'+L43+'</div></div>';
+};
+if(bucket==='d1'){
+view.html+=header(b.d1,'×1');
+const task=makeD1SolveTask(b);
+if(task)queue(task);else view.html+=none;
+return view;
+}
+let any=false;
+for(const count of d2?[2,3]:[4,5]){
+const entry=b.resultsByT&&b.resultsByT.get(count);
+if(!entry||!entry.mixes.length&&!entry.flee.length)continue;
+any=true;
+const bat=battleATForCount(b,count),section='T'+count;
+view.html+=header(bat,'×'+count);
+for(const m of entry.mixes){
+const rowId='si_solver_pattern_'+viewGen+'_'+view.tasks.length,descId=rowId+'_desc';
+view.html+='<div id="'+rowId+'"><div id="'+descId+'" style="font-size:9px;margin-left:16px;color:#888;line-height:1.4;margin-bottom:1px;">'+m.desc+'</div>';
+queue(solverBucketTask(b,bat,m.monGroups),{
+section,rowId,descId,desc:m.desc,fleeDesc:m.fleeDesc,fleeOrder:m.order,killAllDesc:m.killAllDesc});
+view.html+='</div>';
+}
+const rowId='si_solver_flee_'+viewGen+'_'+section,itemsId=rowId+'_items',items=entry.flee.map(v=>({order:v.order,html:v.desc}));
+view.flee.set(section,{rowId,itemsId,items});
+view.html+='<div id="'+rowId+'" style="'+(items.length?'':'display:none;')+'font-size:9px;margin-left:16px;"><span style="color:#f44;">'+L44+'</span> <span id="'+itemsId+'">'+solverFleeItemsHTML(items)+'</span></div>';
+}
+if(!any)view.html+=none;
+return view;
+}
+function solverRewriteComboIds(html,comboFn,bucketFn){return html.replace(/expandCombo\((\d+)\)/g,(_,n)=>'expandCombo('+comboFn(n)+')').replace(/combo_detail_(\d+)/g,(_,n)=>'combo_detail_'+comboFn(n)).replace(/\bsb(\d+)(?=[_'"\s]|$)/g,(_,n)=>'sb'+bucketFn(n));}
+function solverComboIds(html){return(html.match(/expandCombo\(\d+\)/g)||[]).map(x=>x.slice(12,-1));}
+function solverTaskOutputSignature(comboIds,useStats){
+const stable=v=>Array.isArray(v)?v.map(x=>stable(x)):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
+const json=v=>JSON.stringify(stable(v||null));
+const rowSig=(r,variant)=>[r.actionSig,json(r.eggAssign),json(r.assign),json(r.defend),variant&&!useStats?renderSolverConditionSummary(r):''].join('\x1d');
+return comboIds.map(id=>{
+const e=window._solverComboMap&&window._solverComboMap[id];
+return e?[rowSig(e),...(e.planVariants||[]).map(r=>rowSig(r,true)),'\x1f',...(e.skillVariants||[]).map(r=>rowSig(r,true))].join('\x1e'):'missing:'+id;
+}).join('\x1c');
+}
+function solverMatchingRows(patterns,m,i,html,useStats){
+m.index=i;m.comboIds=solverComboIds(html);
+const key=m.section+'\x1a'+solverRewriteComboIds(html,()=>'#',()=>'#');
+const matches=patterns.get(key);
+if(!matches){patterns.set(key,{first:m});return;}
+const groups=matches.groups||(matches.groups=new Map([[solverTaskOutputSignature(matches.first.comboIds,useStats),[matches.first]]]));
+const detail=solverTaskOutputSignature(m.comboIds,useStats),rows=groups.get(detail);
+if(!rows){groups.set(detail,[m]);return;}
+return rows;
+}
+function solverEncounterVerdict(result){
+if(result&&!result.renderError&&result.needsBlockFallback)return'block-pending';
+const verdict=solverResultVerdict(result);
+return verdict===true&&result.fallback?'fallback':verdict;
+}
+function runSolverBucketTasks(view,options,viewGen){
+const{tasks,elementIds,meta}=view,ID_SPAN=100000,BK_SPAN=1000,patterns=new Map(),metalGates=new Set();
+const fill=(i,html)=>{const el=byId(elementIds[i]);if(el)el.innerHTML=html||SOLVER_DASH;};
+const mergePattern=(i,html)=>{
+const m=meta[i];
+if(!m)return;
+const rows=solverMatchingRows(patterns,m,i,html,options.useStats);
+if(!rows)return;
+const previous=rows[0],at=rows.findIndex(row=>row.index>i);
+if(at<0)rows.push(m);else rows.splice(at,0,m);
+const keep=rows[0],drop=keep===m?previous:m;
+const opened=previous.comboIds.map(id=>{const el=byId('combo_detail_'+id);return el&&el.style.display==='block';});
+const dup=byId(drop.rowId);
+if(dup)dup.remove();
+const desc=byId(keep.descId);
+if(desc)desc.innerHTML=rows.map(row=>row.desc).join('<br>');
+keep.comboIds.forEach((id,k)=>{
+const el=byId('combo_detail_'+id);
+if(!el)return;
+el.solverPatterns=rows;el.solverColumn=k;
+el.innerHTML='';el.style.display='none';
+if(opened[k])expandCombo(+id);
+});
+};
+const complete=(i,result,opt=options)=>{
+if(viewGen!==_siSolveGen)return;
+if(result.comboMap)Object.assign(window._solverComboMap,result.comboMap);
+if(result.buckets)Object.assign(window._solverBuckets,result.buckets);
+const verdict=solverEncounterVerdict(result),m=meta[i];
+if(detailSpeed)detailSpeed.remember(tasks[i],opt,verdict);
+if(result.needsMetalGate){
+if(!metalGates.size)window._solverRunMetalGate=i=>{
+const prompt=byId(elementIds[i]+'_mg');
+if(viewGen!==_siSolveGen||!metalGates.has(i)||!prompt||prompt.dataset.running)return;
+prompt.dataset.running='1';
+prompt.textContent=L43;
+const runOptions={...options,metalGate:true};
+queueSolveTask(tasks[i],runOptions,i*ID_SPAN,i*BK_SPAN).then(m=>{
+if(viewGen!==_siSolveGen)return;
+complete(i,m,runOptions);
+}).catch(e=>{
+if(viewGen!==_siSolveGen)return;
+console.warn('[Solver] 金屬點擊計算失敗:',e&&e.message);
+const again=byId(elementIds[i]+'_mg');
+if(again){again.textContent=SOLVER_METAL_GATE_LABEL;delete again.dataset.running;}
+});
+};
+metalGates.add(i);
+return fill(i,solverMetalGatePromptHTML(elementIds[i],i));
+}
+if(metalGates.delete(i)&&!metalGates.size)window._solverRunMetalGate=null;
+if(result.needsBlockFallback){
+const bucketId='sb'+i*BK_SPAN;
+const request={render:tasks[i],options:opt,stages:result.blockStages,idBase:i*ID_SPAN,bucketBase:i*BK_SPAN,
+elementId:elementIds[i],complete:complete.bind(null,i)};
+window._solverBuckets[bucketId]={blocked:true,request};
+return fill(i,solverBlockPromptHTML(bucketId));
+}
+if(verdict===false&&m){
+const section=view.flee.get(m.section);
+if(section){
+section.items.push({order:m.fleeOrder,html:m.fleeDesc});
+const itemsEl=byId(section.itemsId),rowEl=byId(section.rowId);
+if(itemsEl)itemsEl.innerHTML=solverFleeItemsHTML(section.items);
+if(rowEl)rowEl.style.display='';
+}
+const row=byId(m.rowId);
+if(row)row.remove();
+return;
+}
+const html=verdict===false?solverFleeHTML():verdict==='limit'||verdict===null?'<div style="font-size:9px;margin-left:16px;color:#fa0;">'+(verdict?SOLVER_LIMIT_LABEL:SOLVER_UNKNOWN_LABEL)+'</div>':result&&result.html!==undefined?result.html:'';
+if(verdict==='fallback'&&m&&m.killAllDesc){const descEl=byId(m.descId);if(descEl)descEl.innerHTML=m.killAllDesc;m.desc=m.killAllDesc;}
+fill(i,html);mergePattern(i,html||SOLVER_DASH);
+};
+tasks.forEach((task,i)=>{
+queueSolveTask(task,options,i*ID_SPAN,i*BK_SPAN).then(m=>complete(i,m)).catch(e=>{
+if(viewGen!==_siSolveGen)return;
+console.warn('[Solver] Worker solve 失敗:',e&&e.message);
+fill(i,'<div style="font-size:9px;margin-left:16px;"><span style="color:#fa0;">'+T('Worker failed. Result unknown.','Worker 失敗，結果未知。','Worker が失敗したため結果は不明です。')+'</span></div>');
+});
+});
+}
+function showSolverBucket(bucket){
+const b=window._siBuckets;
+if(!b)return;
+let options;
+try{options=snapshotSolverOptions();}
+catch(e){
 window._siBuckets=null;
-_siDtlGen++;
+cancelAllSolveTasks('Invalid character stats',[],'probe');
+ensureSolverSubmodal();
+const title=byId('si_submodal_title');if(title)title.textContent='Solver';
+const body=byId('si_submodal_body');if(body)body.innerHTML='<div style="color:#f44;">'+e.message+'</div>';
+const modal=byId('si_submodal');if(modal)modal.style.display='flex';
+return;
+}
+const viewGen=_siSolveGen+1;
+ensureSolverSubmodal();
+Object.assign(window,{_solverComboMap:{},_solverComboId:0,_solverBucketId:0,_solverBuckets:{},_solverRunMetalGate:null});
+const view=buildSolverBucketView(b,bucket,viewGen);
+cancelAllSolveTasks('Superseded by a new Solver view',detailSpeed?detailSpeed.keys(view.tasks,options):[]);
+byId('si_submodal_title').textContent=view.title;
+byId('si_submodal_body').innerHTML=view.html;
+byId('si_submodal').style.display='flex';
+if(view.tasks.length)runSolverBucketTasks(view,options,viewGen);
+}
+function updATDetail(){
+window._siBuckets=null;
+if(detailSpeed)detailSpeed.begin();
 let _solverOpt;
 try{_solverOpt=snapshotSolverOptions();}
 catch(e){
-_siDtlSignature=null;
+if(detailSpeed)detailSpeed.reset();
 cancelAllSolveTasks('Invalid character stats',[],'probe');
 const box=byId('si_at_results');if(box)box.innerHTML='<div style="color:#f44;">'+e.message+'</div>';
 const target=byId('si_target_results');if(target)target.innerHTML='';
@@ -1687,7 +2100,7 @@ const pTypeStr=pSelect.value;
 const pType=AT_PAT[pTypeStr]||0;
 if(seed>0x7FFF||!/^[0-9A-Fa-f]{1,4}$/.test(seedHex)){
 fillSupportSelects([supSel1,supSel2],null,envType,floorMR,getMonsterShieldName);
-_siDtlSignature=null;
+if(detailSpeed)detailSpeed.reset();
 closeSolverBucket();
 byId('si_at_results').innerHTML='<div style="color:#f44;">'+C17+'</div>';
 byId('si_target_results').innerHTML='';
@@ -1734,9 +2147,9 @@ patternMsg=foundOffset!==-1?
 C20+` <span class="si-highlight" style="color:#0f0;">AT +${abs_1+foundOffset}</span>`:`<span style="color:#888;">${scanMax}`+C21+`</span>`;
 }
 let battleStr="";
-const atDtlKeys=[],atDtlProbes=[];
+const probes=detailSpeed&&detailSpeed.prepare(_solverOpt);
 let seqHtml;
-if(pType>0&&foundOffset!==-1){
+if(foundOffset!==-1){
 const budgets=battleATBudgetsForRun(atContext,abs_1+foundOffset,anchorEnd);
 const{d1,d2,d4}=budgets;
 seqHtml=siBuildSeqHtml(foundSequence);
@@ -1752,41 +2165,29 @@ return` <span style="color:#6a6;font-size:9px;">p≈${txt}%</span>`;
 };
 const _solverMercyLv=maxCharLv(_solverOpt.chars);
 const _taskBase={monId,mapDeft,userDeft,canRound2,metal:encounterModel.metal};
-const _fleeState=(task,key)=>{
-if(task.bat<0)return'flee';
-if(task.metal&&solverMetalCompanionGated(task.monGroups,monId,_solverOpt.chars))return'metal-gate';
-const known=settled&&settled.has(key),v=known?settled.get(key):peekFleeVerdict(key);
-if(v===false)return'flee';
-if(v==='fallback')return'fallback';
-if(v==='block-pending')return'block-pending';
-if(v==='limit')return'limit';
-if(v===true)return'ok';
-if(known)return'unknown';
-atDtlProbes.push(task);
-return'pending';
-};
-const _pendTag=(st)=>st==='pending'?' <span style="color:#888;font-size:9px;" title="solver judging">…</span>':st==='unknown'?' <span style="color:#fa0;font-size:9px;">'+SOLVER_UNKNOWN_LABEL+'</span>':'';
 for(const encounter of encounters){
 const{total:T,monGroups:mg,probability}=encounter;
 const atDtlTask=solverBucketTask(_taskBase,battleATForCount(budgets,T),mg);
-const key=atDtlTask.bat>=0?solverResultCacheKey(atDtlTask,_solverOpt):null;
-if(key!==null)atDtlKeys.push(key);
+const key=probes&&atDtlTask.bat>=0?probes.key(atDtlTask):null;
 if(T===1)continue;
-const plan=deriveSolverBattlePlan(mg,monId,_solverMercyLv,atDtlTask.bat===0,null,atDtlTask.metal);
-const state=_fleeState(atDtlTask,key),pTag=_pFmt(probability);
 const labels=mg.slice(1).map(s=>mergedSpeciesLabel(s));
 const base=`<span style="color:#f9c">${mergedSpeciesLabel(mg[0])}</span>`+(labels.length?` <span style="color:#a8f">+${labels.join('+')}</span>`:'');
-const fleeDesc=base+pTag,killAllDesc=base+_pendTag(state)+pTag;
-if(state==='flee')_addResult(resultsByT,T,-1,fleeDesc);
-else if(state==='fallback')_addResult(resultsByT,T,T,fleeDesc,mg,undefined,fleeDesc);
-else if(plan.planType==='kill_all')_addResult(resultsByT,T,T,killAllDesc,mg,undefined,fleeDesc);
-else{
-const label=!labels.length?L36:plan.planType==='mercy_first'?L39:plan.postAlive>0?L38:L37;
-const desc=base+`<span style="color:#0f0"> ${label}→×${plan.effMon}</span>`+_pendTag(state)+pTag;
-_addResult(resultsByT,T,plan.effMon,desc,mg,killAllDesc,fleeDesc);
+const bucket=solverMapEntry(resultsByT,T,()=>({mixes:[],flee:[],nextOrder:0}));
+const order=bucket.nextOrder++,pTag=_pFmt(probability),fleeDesc=base+pTag;
+const known=atDtlTask.bat<0?false:probes?detailSpeed.peek(key):undefined;
+if(known===false){bucket.flee.push({order,desc:fleeDesc});continue;}
+const plan=known!=='fallback'&&solverBattleSummary(mg,monId,_solverMercyLv,atDtlTask.bat===0,atDtlTask.metal);
+let label='';
+if(plan&&plan.planType!=='kill_all'){
+const name=!labels.length?L36:plan.planType==='mercy_first'?L39:plan.postAlive>0?L38:L37;
+label=`<span style="color:#0f0"> ${name}→×${plan.effMon}</span>`;
 }
+const row={monGroups:mg,fleeDesc,order};
+const pending=probes&&!known&&probes.add(atDtlTask,key,bucket,row,base,label,pTag,plan);
+solverEncounterLabel(row,base,label,pTag,pending?'pending':known===null?'metal-gate':known);
+bucket.mixes.push(row);
 }
-window._siBuckets={d1,d2,d4,monId,mapDeft,userDeft,canRound2,metal:encounterModel.metal,resultsByT,
+window._siBuckets={seed,envType,floorMR,pTypeStr,d1,d2,d4,monId,mapDeft,userDeft,canRound2,metal:encounterModel.metal,resultsByT,
 singleEncounter:encounters.find(e=>e.total===1)};
 const _batBtn=(val,bk,lbl)=>`<span onclick="showSolverBucket('${bk}')" title="${L40}${lbl}${L41}" style="color:#fa0;font-weight:bold;font-size:15px;cursor:pointer;text-decoration:underline dotted;padding:0 3px;">${siFormatAT(val)}</span>`;
 battleStr=`<div style="margin:2px 0;">${H06} ${_batBtn(d1,'d1','×1')} / ${_batBtn(d2,'d2','×2-3')} / ${_batBtn(d4,'d4','×4-5')}</div>`+`<div style="color:#0aa;font-size:9px;margin:1px 0 0 0;">${L42}</div>`;
@@ -1798,15 +2199,7 @@ seqHtml=siBuildSeqHtml(defaultSim.seq);
 battleStr=[[abs_1,'×1'],[abs_2,'×2-3'],[abs_4,'×4-5']].map(([at,label],i)=>`<div id="batLine${i+1}" style="margin:2px 0;">${H06} <span style="color:#fa0;font-weight:bold;font-size:14px;">${at}</span> <span style="color:#888;font-size:10px;">${label}</span></div>`).join('');
 }
 battleStr+=`<div style="color:#888;font-size:11px;margin-top:3px;">${foundOffset!==-1?C22:C23}</div><div style="margin-top:3px;">${seqHtml}</div>`;
-const activeKeys=Array.from(new Set(atDtlKeys)).sort();
-const atDtlSignature=JSON.stringify(activeKeys);
-if(atDtlSignature!==_siDtlSignature){_siDtlSignature=atDtlSignature;cancelAllSolveTasks('AT Detail inputs changed',activeKeys,'probe');}
-const atDtlGen=_siDtlGen;
-if(atDtlProbes.length){
-Promise.all(atDtlProbes.map(t=>requestFleeVerdict(t,_solverOpt))).then((verdicts)=>{
-if(atDtlGen===_siDtlGen)updATDetail(new Map(atDtlProbes.map((t,i)=>[solverResultCacheKey(t,_solverOpt),verdicts[i]])));
-});
-}
+if(probes)probes.run();
 const s_target=advanceATRng(seed,targetTotalStep);
 const atTarget_val=atFromRng(s_target);
 const _mainRR=rareRarity[0];
@@ -1823,350 +2216,90 @@ const targetBox=byId('si_target_results');
 targetBox.innerHTML=`<div>AT <span style="color:#fff;">${targetTotalStep}</span>: <span class="si-highlight" style="color:#f44;font-size:15px;">${atTarget_val}</span></div><div style="font-size:11px;margin-top:5px;color:#ccc;">`+C25+` (≤${DropThreshold}): ${passesATThreshold(atTarget_val,DropThreshold)?'✅ '+L46:'❌ '+L47}<br>`+C26+` (Lv${firstThiefLv} ≤${ThiefThreshold}): ${passesATThreshold(atTarget_val,ThiefThreshold)?'✅ '+L46:'❌ '+L47}</div>`;
 }
 function openATDetail(){byId('atDetailModal').style.display='flex';updATDetail();}
-function closeATDetail(e){if(!e||e.target.className==='modal-close'){_siDtlSignature=null;cancelAllSolveTasks('AT Detail closed',[],'probe');byId('atDetailModal').style.display='none';}}
+function closeATDetail(e){
+if(e&&e.target.className!=='modal-close')return;
+if(detailSpeed)detailSpeed.reset();
+cancelAllSolveTasks('AT Detail closed',[],'probe');
+byId('atDetailModal').style.display='none';
+}
 const debUpdATDetail=debounce(updATDetail,100);
 document.addEventListener('input',e=>{if(e.target.classList.contains('sv-stat'))debUpdATDetail();});
-window._solverComboMap={};
-window._solverComboId=0;
-window._solverBucketId=0;
-const SOLVER_RESULT_CACHE_MAX=192;
-const _solverResultCache=new Map();
-const _solverResultPending=new Map();
-const snapshotSolverOptions=()=>({chars:readCharStatsFromDom(),useStats:solverUseStatsEnabled(),multiPlayer:solverMultiPlayerEnabled()});
-const _fleeVerdict=new Map();
-const _fleePending=new Map();
-const FLEE_ID_BASE=900000,FLEE_BK_BASE=9000;
-let _fleeProbeSeq=0;
-function solverBucketTask(b,bat,monGroups){return{bat,monGroups,monId:b.monId,mapDeft:b.mapDeft,userDeft:b.userDeft,canRound2:b.canRound2,metal:b.metal&&monGroups.some(g=>isMetalHex(g.hex))};}
-const makeD1SolveTask=b=>b.singleEncounter?solverBucketTask(b,b.d1,b.singleEncounter.monGroups):null;
-function solverFleeHTML(){return'<div style="font-size:9px;margin-left:16px;"><span style="color:#f44;">'+L44+'</span></div>';}
-function solverFleeItemsHTML(items){return items.slice().sort((a,b)=>a.order-b.order).map(v=>v.html).join(' · ');}
-function buildSolverLegendHtml(){
-const legends=[
-['🛡️',T('Shield block','盾格擋','盾ガード')],
-['⚔',T('Falcon Blade','隼劍','はやぶさの剣')],
-['🪡',T('Poison Needle','毒針','どくばり')],
-[T('(weapon)','(武器)'),'×1.1'],
-['🗡',T('Metal Slime Sword/Spear','金屬史萊姆劍／槍','メタスラの剣／やり')],
-['🌀',T('Attribeauty','風林火山')],
-['💨',T('Miss (AT consumed)','Miss (AT 照常消耗)','ミス (AT消費あり)')],
-['👉',T('Target Support Monster but not Metal','瞄跟班、不瞄金屬','メタルでなくお供を撃つ')],
-['🔱',T('Poker','鬼神槍','きしんのまそう')],
-];
-return'<div style="font-size:9px;color:#666;margin:4px 0 2px 0;line-height:1.6;">'+legends.map(([e,n])=>e+'<span style="color:#888;">'+n+'</span>').join('')+'</div>';
-}
-function initSolverStatInputs(){
-for(let i=1;i<=4;i++){
-for(const f of SOLVER_INPUT_FIELDS){const input=byId('si_'+f.dom+i);if(input)Object.assign(input,{min:f.min,max:999,step:1});}
-const atk=byId('si_atk'+i);
-if(!atk)continue;
-Object.assign(atk,{min:0,max:999,step:1,placeholder:T('Auto','自動'),
-title:T('Final ATK override (0–999); leave blank to use STR plus equipment.','最終 ATK 覆寫（0–999）；空白時依 STR＋裝備自動計算。','最終攻撃力を指定（0–999）。空欄なら STR＋装備から自動計算。')});
-atk.setAttribute('aria-label','ATK '+i);
-}
-}
 function applyJobStats(charNum){
 const sel=byId('si_job'+charNum),job=sel&&sel.value!==''&&VOC_STATS[parseInt(sel.value,10)];
 if(!job)return;
 for(const f of SOLVER_INPUT_FIELDS){const el=byId('si_'+f.dom+charNum);if(el)el.value=job.s[f.preset];}
 updATDetail();
 }
-function solverRevealRows(bucketId,from,to){const rows=document.getElementsByClassName(bucketId+'_row');for(let i=from;i<to;i++)if(rows[i])rows[i].style.display='';}
-async function showBlockFallback(bucketId){
-const st=window._solverBuckets&&window._solverBuckets[bucketId];
-if(!st||!st.blocked)return;
-if(!st.request){
-solverRevealRows(bucketId,0,st.init);
-st.shown=st.init;
-st.blocked=false;
-const blkEl=byId(bucketId+'_blk'),moreEl=byId(bucketId+'_more');
-if(blkEl)blkEl.style.display='none';
-if(moreEl&&st.shown<st.total)moreEl.style.display='';
-return;
-}
-if(st.loading)return;
-const request=st.request,gen=_siSolveGen,el=byId(request.elementId),prompt=byId(bucketId+'_blk');
-if(!el||!prompt)return;
-const current=()=>gen===_siSolveGen&&byId(request.elementId)===el;
-st.loading=true;
-prompt.textContent=L43;
-try{
-const result=await queueSolveTask(request.render,{...request.options,blockFallback:true,blockStages:request.stages},request.idBase,request.bucketBase);
-if(!current())return;
-const verdict=solverResultVerdict(result);
-if(verdict!==true&&verdict!==false){
-prompt.textContent=verdict==='limit'?SOLVER_LIMIT_LABEL:T('Result unknown — click to retry alternatives','結果未知，點擊重試替代方案','結果は不明です — クリックして代替案を再計算');
-return;
-}
-request.complete(result,request.options);
-st.blocked=false;
-delete st.request;
-for(const id of Object.keys(result.buckets||{}))showBlockFallback(id);
-setCachedSolverResult(solverResultCacheKey(request.render,request.options),result,request.idBase,request.bucketBase);
-}catch(e){
-if(current())prompt.textContent=T('Calculation failed — click to retry alternatives','計算失敗，點擊重試替代方案','計算に失敗しました — クリックして代替案を再計算');
-}finally{st.loading=false;}
-}
-function showMoreCombos(bucketId){
-const st=window._solverBuckets&&window._solverBuckets[bucketId];
-if(!st)return;
-const next=Math.min(st.shown+10,st.total);
-solverRevealRows(bucketId,st.shown,next);
-st.shown=next;
-const moreEl=byId(bucketId+'_more');
-if(!moreEl)return;
-if(st.shown>=st.total)moreEl.style.display='none';
-else moreEl.textContent='+'+(st.total-st.shown)+L09;
-}
-function expandCombo(id){
-if(id&&typeof id==='object'){
-const body=id.lastElementChild;
-if(!id.open||!body||body.innerHTML)return;
-const root=id.closest('[id^="combo_detail_"]'),parents=[];
-for(let node=id;node&&node!==root;node=node.parentElement)if(node.dataset&&node.dataset.solverVariantKind)parents.push(node);
-let data=root&&window._solverComboMap[root.id.replace('combo_detail_','')];
-for(const node of parents.reverse()){const list=data&&data[node.dataset.solverVariantKind];data=list&&list[Number(node.dataset.solverVariantIndex)];}
-if(data&&(data.neutralConditions&&data.neutralConditions.proof||data.battleProof))body.innerHTML=renderSolverSimTrace(data);
-return;
-}
-const el=byId('combo_detail_'+id);
-if(!el)return;
-if(el.innerHTML){el.style.display=el.style.display==='none'?'block':'none';return;}
-const data=window._solverComboMap[id];
-if(!data)return;
-el.innerHTML=el.solverPatterns?el.solverPatterns.map((m,n)=>{
-const cid=m.comboIds[el.solverColumn],trace=renderSolverSimTrace(window._solverComboMap[cid]);
-return'<div style="font-size:9px;margin:4px 0 0 24px;">'+m.desc+'</div>'+(n?'<div id="combo_detail_'+cid+'">'+trace+'</div>':trace);
-}).join(''):renderSolverSimTrace(data);
-el.style.display='block';
-}
-function solverResultCacheKey(render,options){return[DISPLAY_LANG,render.monId,render.bat,solverAllowsRound2(render.mapDeft,render.canRound2)?1:0,render.userDeft,render.mapDeft,options.useStats?1:0,options.multiPlayer?1:0,options.blockFallback?1:0,options.metalGate?1:0,options.useStats?JSON.stringify(options.chars):'neutral',(render.monGroups||[]).map(g=>[g.hex,g.count||1,g.death||0,g.isMain?1:0].join(':')).join(',')].join('|');}
-function solverRewriteComboIds(html,comboFn,bucketFn){return html.replace(/expandCombo\((\d+)\)/g,(_,n)=>'expandCombo('+comboFn(n)+')').replace(/combo_detail_(\d+)/g,(_,n)=>'combo_detail_'+comboFn(n)).replace(/\bsb(\d+)(?=[_'"\s]|$)/g,(_,n)=>'sb'+bucketFn(n));}
-function rebaseSolverCachedResult(entry,idBase,bucketBase){
-const src=entry.result,idDelta=(idBase||0)-(entry.idBase||0),bucketDelta=(bucketBase||0)-(entry.bucketBase||0);
-const html=idDelta||bucketDelta?solverRewriteComboIds(src.html||'',n=>+n+idDelta,n=>+n+bucketDelta):src.html||'';
-const comboMap={},buckets={};
-for(const[id,value]of Object.entries(src.comboMap||{}))comboMap[+id+idDelta]={...value};
-for(const[id,value]of Object.entries(src.buckets||{})){const m=/^sb(\d+)$/.exec(id);buckets[m?'sb'+(+m[1]+bucketDelta):id]={...value};}
-return{...src,html,comboMap,buckets};
-}
-function getCachedSolverResult(key,idBase,bucketBase){
-const entry=_solverResultCache.get(key);
-if(!entry)return null;
-solverCachePut(_solverResultCache,key,entry);
-return rebaseSolverCachedResult(entry,idBase,bucketBase);
-}
-function setCachedSolverResult(key,result,idBase,bucketBase){
-const entry={result,idBase:idBase||0,bucketBase:bucketBase||0};
-if(result.renderError||!result.needsBlockFallback&&solverResultVerdict(result)===null)return entry;
-solverCachePut(_solverResultCache,key,entry,SOLVER_RESULT_CACHE_MAX);
-return entry;
-}
-function solverResultVerdict(result){
-if(!result||result.renderError||result.needsKillAll||result.needsBlockFallback)return null;
-const s=result.solvable;
-return s===true?true:s===null&&result.limited?'limit':s===false&&!result.incomplete?false:null;
-}
+const _fleeVerdict=new Map();
+const _fleePending=new Map();
+const FLEE_ID_BASE=900000,FLEE_BK_BASE=9000;
+let _fleeProbeSeq=0;
 function peekFleeVerdict(k){
 if(_fleeVerdict.has(k))return _fleeVerdict.get(k);
 const cached=_solverResultCache.get(k);
 const state=!cached?null:cached.result.needsBlockFallback?'block-pending':solverResultVerdict(cached.result)==='limit'?'limit':null;
-if(state)solverCachePut(_solverResultCache,k,cached);
+if(state)solverResultCachePut(_solverResultCache,k,cached);
 return state;
 }
-function cacheFleeVerdictResult(task,opt,result,key=solverResultCacheKey(task,opt)){
-if(result&&!result.renderError&&result.needsBlockFallback)return'block-pending';
-const verdict=solverResultVerdict(result);
-if(verdict===null||verdict==='limit')return verdict;
-const solvable=verdict&&result.fallback?'fallback':verdict;
-_fleeVerdict.set(key,solvable);
-return solvable;
+function cacheFleeVerdictResult(task,opt,verdict,key){
+if(verdict===true||verdict===false||verdict==='fallback')_fleeVerdict.set(key||solverResultCacheKey(task,opt),verdict);
+return verdict;
 }
-function requestFleeVerdict(task,opt){
-const k=solverResultCacheKey(task,opt);
+function requestFleeVerdict(task,opt,k=solverResultCacheKey(task,opt)){
 if(_fleeVerdict.has(k))return Promise.resolve(_fleeVerdict.get(k));
 if(_fleePending.has(k))return _fleePending.get(k);
 const solveGen=_siSolveGen,n=++_fleeProbeSeq;
-const p=queueSolveTask(task,opt,FLEE_ID_BASE+n*100,FLEE_BK_BASE+n,'probe').then(m=>solveGen!==_siSolveGen?null:cacheFleeVerdictResult(task,opt,m,k)).catch(()=>null).finally(()=>{if(_fleePending.get(k)===p)_fleePending.delete(k);});
+const p=queueSolveTask(task,opt,FLEE_ID_BASE+n*100,FLEE_BK_BASE+n,'probe',k).then(m=>solveGen!==_siSolveGen?null:cacheFleeVerdictResult(task,opt,solverEncounterVerdict(m),k)).catch(()=>null).finally(()=>{if(_fleePending.get(k)===p)_fleePending.delete(k);});
 _fleePending.set(k,p);
 return p;
 }
-function ensureSolverSubmodal(){
-if(byId('si_submodal'))return;
-const ov=document.createElement('div');
-ov.id='si_submodal';
-ov.style.cssText='display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10001;background:rgba(0,0,0,0.78);align-items:flex-start;justify-content:center;padding:18px;overflow:auto;';
-ov.onclick=(e)=>{if(e.target===ov)closeSolverBucket();};
-ov.innerHTML='<div onclick="event.stopPropagation()" style="background:#0a0a1a;border:1px solid #0ff;border-radius:12px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:14px;box-shadow:0 0 24px rgba(0,255,255,0.25);">'+'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:-webkit-sticky;position:sticky;top:0;background:#0a0a1a;padding-bottom:6px;border-bottom:1px solid #224;">'+'<span id="si_submodal_title" style="color:#0ff;font-size:14px;font-weight:bold;"></span>'+'<span onclick="closeSolverBucket()" style="cursor:pointer;color:#999;font-size:22px;line-height:1;padding:0 4px;">&times;</span>'+'</div><div id="si_submodal_body"></div></div>';
-document.body.appendChild(ov);
+let atDetailKey=null;
+if(solveHooks)detailSpeed={
+fleePending:_fleePending,peek:peekFleeVerdict,remember:cacheFleeVerdictResult,
+begin(){_siDtlGen++;},
+reset(){atDetailKey=null;},
+refresh(){if(atDetailKey!==null)updATDetail();},
+keys(tasks,options){return tasks.map(task=>solverResultCacheKey(task,options));},
+block(request,result){
+setCachedSolverResult(solverResultCacheKey(request.render,request.options),result,request.idBase,request.bucketBase);
+},
+prepare(options){
+const keys=new Set(),waiting=[];
+return{
+key(task){
+const key=solverResultCacheKey(task,options);
+keys.add(key);
+return key;
+},
+add(task,key,bucket,row,base,label,pTag,plan){
+if(task.metal&&solverMetalCompanionGated(task.monGroups,task.monId,options.chars,plan))return false;
+waiting.push({task,key,bucket,row,base,label,pTag});
+return true;
+},
+run(){
+const active=Array.from(keys).sort(),signature=JSON.stringify(active);
+if(signature!==atDetailKey){
+atDetailKey=signature;
+cancelAllSolveTasks('AT Detail inputs changed',active,'probe');
 }
-function closeSolverBucket(){
-cancelAllSolveTasks('Solver view closed');
-if(_siDtlSignature)updATDetail();
-window._solverRunMetalGate=null;
-window._solverComboMap={};window._solverBuckets={};
-const ov=byId('si_submodal');
-if(!ov)return;
-ov.style.display='none';
-const body=byId('si_submodal_body');
-if(body)body.innerHTML='';
-}
-function solverComboIds(html){return(html.match(/expandCombo\(\d+\)/g)||[]).map(x=>x.slice(12,-1));}
-function solverTaskOutputSignature(comboIds,useStats){
-const stable=v=>Array.isArray(v)?v.map(x=>stable(x)):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
-const json=v=>JSON.stringify(stable(v||null));
-const rowSig=(r,variant)=>[solverComboActionSignature(r.combo),json(r.eggAssign),json(r.assign),json(r.defend),variant&&!useStats?renderSolverConditionSummary(r):''].join('\x1d');
-return comboIds.map(id=>{
-const e=window._solverComboMap&&window._solverComboMap[id];
-return e?[rowSig(e),...(e.planVariants||[]).map(r=>rowSig(r,true)),'\x1f',...(e.skillVariants||[]).map(r=>rowSig(r,true))].join('\x1e'):'missing:'+id;
-}).join('\x1c');
-}
-function buildSolverBucketView(b,bucket,viewGen){
-const view={html:buildSolverLegendHtml(),title:'',tasks:[],elementIds:[],meta:[],flee:new Map()};
-const none='<div style="color:#666;font-size:11px;margin-left:16px;">'+L45+'</div>';
-const header=(bat,label)=>'<div style="margin:6px 0 2px 0;">'+H06+' <span style="color:#fa0;font-weight:bold;font-size:14px;">'+siFormatAT(bat)+'</span> <span style="color:#888;font-size:10px;">'+label+'</span></div>';
-const queue=(task,meta)=>{
-const id='si_solver_task_'+viewGen+'_'+view.tasks.length;
-view.tasks.push(task);view.elementIds.push(id);view.meta.push(meta||null);
-view.html+='<div id="'+id+'"><div style="color:#39C5BB;font-size:10px;margin-left:16px;">'+L43+'</div></div>';
-};
-if(bucket==='d1'){
-view.title=H06+' '+siFormatAT(b.d1)+'｜'+L40+'×1';
-view.html+=header(b.d1,'×1');
-const task=makeD1SolveTask(b);
-if(task)queue(task);else view.html+=none;
-return view;
-}
-const d2=bucket==='d2',label=d2?'×2-3':'×4-5';
-view.title=H06+' '+siFormatAT(d2?b.d2:b.d4)+'｜'+L40+label;
-let any=false;
-for(const count of d2?[2,3]:[4,5]){
-const entry=b.resultsByT&&b.resultsByT.get(count);
-if(!entry||!entry.mixes.length&&!entry.flee.length)continue;
-any=true;
-const bat=battleATForCount(b,count),section='T'+count;
-view.html+=header(bat,'×'+count);
-for(const m of entry.mixes){
-const rowId='si_solver_pattern_'+viewGen+'_'+view.tasks.length,descId=rowId+'_desc';
-view.html+='<div id="'+rowId+'"><div id="'+descId+'" style="font-size:9px;margin-left:16px;color:#888;line-height:1.4;margin-bottom:1px;">'+m.desc+'</div>';
-queue(solverBucketTask(b,bat,m.monGroups),{
-section,rowId,descId,desc:m.desc,fleeDesc:m.fleeDesc,fleeOrder:m.order,killAllDesc:m.killAllDesc});
-view.html+='</div>';
-}
-const rowId='si_solver_flee_'+viewGen+'_'+section,itemsId=rowId+'_items',items=entry.flee.map(v=>({order:v.order,html:v.desc}));
-view.flee.set(section,{rowId,itemsId,items});
-view.html+='<div id="'+rowId+'" style="'+(items.length?'':'display:none;')+'font-size:9px;margin-left:16px;"><span style="color:#f44;">'+L44+'</span> <span id="'+itemsId+'">'+solverFleeItemsHTML(items)+'</span></div>';
-}
-if(!any)view.html+=none;
-return view;
-}
-function runSolverBucketTasks(view,options,viewGen){
-const{tasks,elementIds,meta}=view,ID_SPAN=100000,BK_SPAN=1000,patterns=new Map(),metalGates=new Set();
-const fill=(i,html)=>{const el=byId(elementIds[i]);if(el)el.innerHTML=html||SOLVER_DASH;};
-const mergePattern=(i,html)=>{
-const m=meta[i];
-if(!m)return;
-m.index=i;m.comboIds=solverComboIds(html);
-const key=m.section+'\x1a'+solverRewriteComboIds(html,()=>'#',()=>'#');
-const matches=patterns.get(key);
-if(!matches){patterns.set(key,{first:m});return;}
-const groups=matches.groups||(matches.groups=new Map([[solverTaskOutputSignature(matches.first.comboIds,options.useStats),[matches.first]]]));
-const detail=solverTaskOutputSignature(m.comboIds,options.useStats),rows=groups.get(detail);
-if(!rows){groups.set(detail,[m]);return;}
-const previous=rows[0],at=rows.findIndex(row=>row.index>i);
-if(at<0)rows.push(m);else rows.splice(at,0,m);
-const keep=rows[0],drop=keep===m?previous:m;
-const opened=previous.comboIds.map(id=>{const el=byId('combo_detail_'+id);return el&&el.style.display==='block';});
-const dup=byId(drop.rowId);
-if(dup)dup.remove();
-const desc=byId(keep.descId);
-if(desc)desc.innerHTML=rows.map(row=>row.desc).join('<br>');
-keep.comboIds.forEach((id,k)=>{
-const el=byId('combo_detail_'+id);
-if(!el)return;
-el.solverPatterns=rows;el.solverColumn=k;
-el.innerHTML='';el.style.display='none';
-if(opened[k])expandCombo(+id);
+if(!waiting.length)return;
+const gen=_siDtlGen;
+Promise.all(waiting.map(p=>requestFleeVerdict(p.task,options,p.key))).then(verdicts=>{
+if(gen!==_siDtlGen)return;
+const changed=new Set();
+waiting.forEach(({bucket,row,base,label,pTag},i)=>{
+if(verdicts[i]!==false)return solverEncounterLabel(row,base,label,pTag,verdicts[i]);
+bucket.flee.push({order:row.order,desc:row.fleeDesc});
+row.fled=true;
+changed.add(bucket);
 });
-};
-const complete=(i,result,opt=options)=>{
-if(viewGen!==_siSolveGen)return;
-if(result.comboMap)Object.assign(window._solverComboMap,result.comboMap);
-if(result.buckets)Object.assign(window._solverBuckets,result.buckets);
-const verdict=cacheFleeVerdictResult(tasks[i],opt,result),m=meta[i];
-if(result.needsMetalGate){
-metalGates.add(i);window._solverRunMetalGate=runMetalGate;
-return fill(i,solverMetalGatePromptHTML(elementIds[i],i));
+for(const bucket of changed){
+solverKeep(bucket.mixes,row=>!row.fled);
+bucket.flee.sort((a,b)=>a.order-b.order);
 }
-if(metalGates.delete(i)&&!metalGates.size)window._solverRunMetalGate=null;
-if(result.needsBlockFallback){
-const bucketId='sb'+i*BK_SPAN;
-const request={render:tasks[i],options:opt,stages:result.blockStages,idBase:i*ID_SPAN,bucketBase:i*BK_SPAN,
-elementId:elementIds[i],complete:complete.bind(null,i)};
-window._solverBuckets[bucketId]={blocked:true,request};
-return fill(i,solverBlockPromptHTML(bucketId));
-}
-if(verdict===false&&m){
-const section=view.flee.get(m.section);
-if(section){
-section.items.push({order:m.fleeOrder,html:m.fleeDesc});
-const itemsEl=byId(section.itemsId),rowEl=byId(section.rowId);
-if(itemsEl)itemsEl.innerHTML=solverFleeItemsHTML(section.items);
-if(rowEl)rowEl.style.display='';
-}
-const row=byId(m.rowId);
-if(row)row.remove();
-return;
-}
-const html=verdict===false?solverFleeHTML():verdict==='limit'||verdict===null?'<div style="font-size:9px;margin-left:16px;color:#fa0;">'+(verdict?SOLVER_LIMIT_LABEL:SOLVER_UNKNOWN_LABEL)+'</div>':result&&result.html!==undefined?result.html:'';
-if(verdict==='fallback'&&m&&m.killAllDesc){const descEl=byId(m.descId);if(descEl)descEl.innerHTML=m.killAllDesc;m.desc=m.killAllDesc;}
-fill(i,html);mergePattern(i,html||SOLVER_DASH);
-};
-const runMetalGate=i=>{
-const prompt=byId(elementIds[i]+'_mg');
-if(viewGen!==_siSolveGen||!metalGates.has(i)||!prompt||prompt.dataset.running)return;
-prompt.dataset.running='1';
-prompt.textContent=L43;
-const runOptions={...options,metalGate:true};
-queueSolveTask(tasks[i],runOptions,i*ID_SPAN,i*BK_SPAN).then(m=>{
-if(viewGen!==_siSolveGen)return;
-complete(i,m,runOptions);
-}).catch(e=>{
-if(viewGen!==_siSolveGen)return;
-console.warn('[Solver] 金屬點擊計算失敗:',e&&e.message);
-const again=byId(elementIds[i]+'_mg');
-if(again){again.textContent=SOLVER_METAL_GATE_LABEL;delete again.dataset.running;}
 });
+dispatchSolveQueue();
+}
 };
-tasks.forEach((task,i)=>{
-queueSolveTask(task,options,i*ID_SPAN,i*BK_SPAN).then(m=>complete(i,m)).catch(e=>{
-if(viewGen!==_siSolveGen)return;
-console.warn('[Solver] Worker solve 失敗:',e&&e.message);
-fill(i,'<div style="font-size:9px;margin-left:16px;"><span style="color:#fa0;">'+T('Worker failed. Result unknown.','Worker 失敗，結果未知。','Worker が失敗したため結果は不明です。')+'</span></div>');
-});
-});
 }
-function showSolverBucket(bucket){
-const b=window._siBuckets;
-if(!b)return;
-let options;
-try{options=snapshotSolverOptions();}
-catch(e){
-window._siBuckets=null;
-cancelAllSolveTasks('Invalid character stats',[],'probe');
-ensureSolverSubmodal();
-const title=byId('si_submodal_title');if(title)title.textContent='Solver';
-const body=byId('si_submodal_body');if(body)body.innerHTML='<div style="color:#f44;">'+e.message+'</div>';
-const modal=byId('si_submodal');if(modal)modal.style.display='flex';
-return;
-}
-const viewGen=_siSolveGen+1;
-ensureSolverSubmodal();
-Object.assign(window,{_solverComboMap:{},_solverComboId:0,_solverBucketId:0,_solverBuckets:{},_solverRunMetalGate:null});
-const view=buildSolverBucketView(b,bucket,viewGen);
-cancelAllSolveTasks('Superseded by a new Solver view',view.tasks.map(task=>solverResultCacheKey(task,options)));
-byId('si_submodal_title').innerHTML=view.title;
-byId('si_submodal_body').innerHTML=view.html;
-byId('si_submodal').style.display='flex';
-if(view.tasks.length)runSolverBucketTasks(view,options,viewGen);
-}
+};
