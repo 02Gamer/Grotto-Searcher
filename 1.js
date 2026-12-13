@@ -1274,18 +1274,17 @@ const SPAWN_DB={
 12:[["026"],["027"],["028"],["0AB",18725],["0C7",25747],["0E7",8193],["0EE",0],["14D",11704]],
 },
 };
-const G_VALUES={
-1:[0,116,132,128,128,144,132,140,124,128,124,132,140],
-2:[0,124,120,116,132,136,128,136,140,136,128,128,136],
-3:[0,108,132,116,148,128,128,128,128,136,120,120,116],
-4:[0,140,132,132,128,140,144,124,128,136,128,124,124],
-5:[0,128,128,112,128,128,132,128,136,140,136,140,136]
-};
 const ONLY_MONSTERS={};
 for(const[env,floors]of Object.entries(SPAWN_DB)){
 const only=ONLY_MONSTERS[env]=[''];
 for(const[mr,rows]of Object.entries(floors)){
-const regular=rows.filter(row=>row.length>1).sort((a,b)=>a[1]-b[1]);
+const regular=[];
+rows.g=0;
+for(const row of rows){
+rows.g+=MONSTER_DB[row[0]].g;
+if(row.length>1)regular.push(row);
+}
+regular.sort((a,b)=>a[1]-b[1]);
 regular.forEach((row,i)=>{row[2]=i+1<regular.length?regular[i+1][1]-1:32767;});
 only[mr]=regular.reduce((hex,row)=>!hex||parseInt(row[0],16)<parseInt(hex,16)?row[0]:hex,'');
 }
@@ -1344,8 +1343,8 @@ function getFloorElistInfo(engine,f){
 const envType=engine._details[3];
 const baseMR=engine._details[2];
 let floorMR=floorMRAt(baseMR,f);
-const gArr=G_VALUES[envType];
-const G=gArr?gArr[floorMR]:0;
+const rows=SPAWN_DB[envType]&&SPAWN_DB[envType][floorMR];
+const G=rows?rows.g:0;
 const omArr=ONLY_MONSTERS[envType];
 const onlyMonId=omArr?omArr[floorMR]:"";
 const onlyMon=onlyMonId&&MONSTER_DB[onlyMonId]?getMonsterDisplayName(onlyMonId):"Unknown";

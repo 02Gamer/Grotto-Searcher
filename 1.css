@@ -64,8 +64,7 @@ button.go:active{transform:scale(0.95)}
 .lang-sw,.search-result-item{border-radius:4px;line-height:1.4}
 .lang-sw{padding:2px 8px;border:1px solid #444;font-size:11px}
 .lang-sw:hover{border-color:#00A2E8}
-.us-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:6px;margin-bottom:15px}
-.us-grid{align-items:flex-end;align-items:end}
+.us-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:6px;margin-bottom:15px;align-items:flex-end;align-items:end}
 .us-grid>div{min-width:0;line-height:1}
 .us-grid label{color:#ccc;display:block;margin-bottom:3px;font-size:10px;line-height:1.3}
 .us-grid select,.us-grid input,.fs-ctl,.si-field input,.si-field select,.dwf select,.dwf input,.mrt-topbar input,.mrt-topbar select,.at-row select,.at-row input[type=number]{background:#000;border:1px solid #555}

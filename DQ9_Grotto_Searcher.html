@@ -1910,10 +1910,10 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>走到 <strong>能出現目標怪物 的特定區域</strong>，打開 藏寶圖一覽，翻到 地圖法用地圖 所在頁面，按 B 鍵關閉<br><span class=c888>(在藏寶圖中，<strong>能出現目標怪物 的特定區域</strong>＝AT 靜止區域，俗稱 <strong style=color:#f6f>無敵 Zone</strong>)</span></li>
 <li>之後有兩種操作方式：<br>① 往指定方向走，地圖上出現 指定怪物，觸碰它進入戰鬥<br><strong style=color:magenta>② 站在原地不動，使用戰士技能「くちぶえ」呼叫被 地圖法用地圖 指定的怪物，進入戰鬥</strong><br><span class=c888>(不出現指定怪物時，從第 4 步重來)</span><br>老地圖 只能用方式 ①，新地圖 只能用方式 ②，本工具僅支援 ②</li>
 <li>按照 <strong>地圖法用地圖 指定的招式組合</strong>出招，幹掉所有敵怪，得到掉寶</li>
-<li>重複以上步驟 4～6，掉寶數量快到 99 時 用掉 (比如吃種子)，或 離開原地 賣了物品之後 從 3 重來</li>
+<li>重複以上步驟 4～6<br><span class=c888>掉寶數量快到 99 時，可以用掉 (比如吃種子)，也可以 賣了物品之後 回到原先位置重來</span></li>
 </ol>
 <h4 class="h1h4">「地圖法」如何控制掉寶？</h4>
-<p class=mb8>　每做一次上述操作步驟 4，AT 亂數的初始值 就會被設為「排在地圖頁最下方的地圖」的 Seed 值。<br>　把這個 Seed 當作初始值展開 AT 亂數數列，就能知道第幾步符合下述的 掉寶 Pattern。</p>
+<p class=mb8>　每做一次上述操作步驟 4，AT 亂數的初始值 就會被設為「排在地圖頁最下方的地圖」的 Seed 值。<br>　把這個 Seed 當作初始值展開 AT 亂數序列，就能知道第幾步符合下述的 掉寶 Pattern。</p>
 <h3 class="h1sec">掉寶判定</h3>
 <h4 class="h1h4">掉寶判定流程</h4>
 <p class=mb8>　戰鬥結束後，系統對接下來的 連續好幾步 AT 按照以下順序 判定它們能不能掉寶。</p>
@@ -1925,7 +1925,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>判定「盜賊秘傳書 4 自動偷盜」的 Rare 與 Normal</li></ol>
 <p class=k49>② 幹掉好幾組怪物時：</p>
 <p class=k49>　每個判定內先由第 1 組判到第 3 組，再進入下一個判定，順序為 掉落 → 盜賊秘傳書 1 → 盜賊秘傳書 2 → 盜賊秘傳書 3 → 盜賊秘傳書 4。每個判定都判 Rare 與 Normal。</p>
-<p class=k49>以上每個判定都 <strong style=color:magenta>先判 Rare；Rare 成功時跳過 Normal，失敗時才判 Normal。</strong><br>判定條件：</p>
+<p class=k49>以上每個判定都 <strong style=color:magenta>先判 Rare，Rare 成功時跳過 Normal，失敗時才判 Normal。</strong><br>判定條件：</p>
 <ul class=k11>
 <li><strong>掉落判定</strong>：<code>AT ≤ 掉寶率×32768</code></li>
 <li><strong>盜賊秘傳書判定</strong>：<code>AT ≤ int[32767÷int(掉寶率的倒數×100÷Lv)]+1</code></li>
@@ -1933,14 +1933,14 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </ul>
 <p class=k49>N 次 Rare 判定 全部成功時，連判 N 步 AT。<br>N 次 Rare 判定 全部失敗時，連判 2N 步 AT。<br>一部分 Rare 判定成功時，連判 (2N - Rare 成功次數) 步 AT。</p>
 <h4 class="h1h4" id=ATP-TW>掉寶 Pattern</h4>
-<p class=k49>　根據上述 掉寶判定流程，如果一個地圖 Seed 展開的 AT 亂數序列中 <strong style=color:#B5E61D>連續 n 步 AT (或符合特定排序規則的 AT 步數)</strong> <strong style=color:pink>都滿足 判定條件</strong>，那麼用該 Seed 的地圖 就能知道它第幾步 AT 掉哪個判定的寶物。詳見下面的<a href=#ATP-Table-TW class=k1>對照表</a>。</p>
+<p class=k49>　根據上述 掉寶判定流程，如果一個地圖 Seed 展開的 AT 亂數序列中 <strong style=color:#B5E61D>連續 n 步 AT (或符合特定排序規則的 AT 步數)</strong> <strong style=color:pink>都滿足 判定條件</strong>，那麼用該 Seed 的地圖 就能知道它第幾步 AT 掉哪個判定的寶物。詳見下方對照表。</p>
 <h4 class="h1h4" id=ATP-Table-TW>掉寶 Pattern 對照表</h4>
 <table class="h1c">
 <!--@ATPattern_List-->
 </table>
 <p class=k29>※ 註：「書」為盜賊秘傳書，每片 DQ9 卡帶只有一本，多人連線時 最多 4 本。</p>
 <div class="h1box2 mt12">
-<p class=mb4><strong class=h2m>掉落歸屬速查</strong></p>
+<p class=mb4><strong class=h2m>小工具：掉落歸屬速查</strong></p>
 <p class="dwnote">前提：4 名玩家、每人各帶 1 本盜賊秘傳書 → 書1～書4 全部生效</p>
 <div class=dwrow>
 <label class=dwf>地形<select id="dw_env_TW" onchange="dwUpd('TW')">
@@ -1966,18 +1966,18 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <summary>📖 地圖法用地圖 詳解</summary>
 <div>
 <h4 class=h1h4>地圖法用地圖 (排在地圖頁最下方的地圖)</h4>
-<p class=k49>　把 地圖法用地圖 的 Seed 代入 AT 函數，用其中幾個特定步數的返回值，就能決定三件事：① 呼叫出哪一種怪物、② 戰鬥能否「先制」、③ 戰鬥中該用甚麼招式組合 <span class=c888>(魔法/特技/道具)</span> 才能必定掉寶。</p>
-<p class=k49>　進入戰鬥前每用 1 次「魯拉」，下面所有步數都往後推 29 步；用 n 次魯拉 就是 +29n。</p>
+<p class=k49>　把 地圖法用地圖 的 Seed 代入 AT 函數，用其中幾個特定步數的返回值 就能決定 ① 呼叫出哪一種怪物、② 戰鬥能否「先制」、③ 戰鬥中用甚麼招式組合 <span class=c888>(魔法/特技/道具)</span> 才能必定掉寶。</p>
+<p class=k49>　呼叫怪物前 每用 1 次「魯拉」，下面①②③用的 AT 都往後推 29 步。用 n 次魯拉 則往後推 29n 步。</p>
 <h4 class=h1h4>① 怪物指定</h4>
 <ul class=k15>
-<li>用「第 35 步」的返回值 查該 地形×FloorMR 的怪物出現列表，即可查到它指定哪一種怪物</li>
-<li>例外：大地圖 不一定用 第 35 步，具體用第幾步 隨 地圖 Seed 及 地點 而變<br><span class=c888>本工具並未包含 大地圖 怪物出現列表 的資料，無法支援 大地圖 的地圖法</span></li>
+<li>用「第 35 步」的返回值查該 地形×FloorMR 的怪物出現列表，即可查到它指定哪一種怪物</li>
+<li>例外：大地圖 不一定用 第 35 步，具體用第幾步 隨地圖 Seed 及 角色所在地 而變<br><span class=c888>本工具不含 大地圖 怪物出現列表，不支援 大地圖 的地圖法</span></li>
 </ul>
 <h4 class=h1h4>② 先制判定</h4>
 <ul class=k15>
 <li>用「第 36 步」的返回值 代入下面的 地圖靈巧值公式 算出 地圖靈巧值，玩家隊伍任一角色靈巧值≥地圖靈巧值 時，進入戰鬥就能「先制」</li>
 <li id=mapdef-formula-TW>地圖靈巧值公式：<code>靈巧值＝ceil(AT÷32768×100-2)×20</code><br>最小為 0 (顯示為 1)，若大於 999 則顯示為 1000</li>
-<li>例外：用 ① 往指定方向走 遇敵 時 不一定用 第 36 步，有些地圖用第 37 步，還有些地圖用第 38 39 42 步，具體用第幾步 隨 地圖 Seed 及 地點 而變<br><span class=c888>這類地圖 使用目的大多是 怪物指定 而非 掉寶，本工具「M」搜尋 已能完美對應</span></li>
+<li>例外：用 ① 往指定方向走 遇敵 時 不一定用 第 36 步，有些地圖用第 37 步，還有些地圖用第 38 39 42 步，具體用第幾步 隨 地圖 Seed 及 角色所在地 而變<br><span class=c888>這類地圖大多用來 指定怪物 而非 掉寶，本工具「M」搜尋 已能完美對應</span></li>
 </ul>
 <h4 class=h1h4>③ 招式組合 (湊「戰」)</h4>
 <p class=k49>戰鬥起始 AT 步數：</p>
@@ -1988,9 +1988,9 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </table>
 <p class=k49>「戰」＝戰鬥中 必須用招式消耗掉的 AT 步數：
 <br><code>「戰」＝符合掉寶 Pattern 的 AT 步數－(戰鬥起始 AT 步數＋29×魯拉次數) </code>
-<br>符合掉寶 Pattern 的 AT 步數 是每個 Seed 的固有值，無法以任何手段改變。掉寶 Pattern 分<a href=#ATP-TW class=k1>好幾種</a>
+<br>符合掉寶 Pattern 的 AT 步數 是每個 Seed 的固有值，無法用任何手段改變。掉寶 Pattern 分<a href=#ATP-TW class=k1>好幾種</a>
 <br><span class=c888>本工具「AT」及「M」按鈕 已能完美搜尋 每張地圖法用地圖的「戰」</span></p>
-<p class=k49>招式組合＝一場戰鬥中 敵怪行動前 我方使用的所有招，必須同時滿足以下二者，缺一不可：</p>
+<p class=k49>招式組合＝一場戰鬥中 敵怪行動前 我方使用的所有招，必須同時滿足以下兩個條件，缺一不可：</p>
 <ol class=k15>
 <li><strong>須剛好「湊夠 AT」</strong><span class=c888>(也就是 <code>所有招 AT 消耗量之和 ＝「戰」</code>)</span></li>
 <li><strong>最後一招 恰好能 清光 戰鬥中所有敵怪</strong></li>
@@ -2001,6 +2001,12 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <tr><td>先制</td><td>第一回合 敵怪 未察覺<br>或被嚇得不敢動</td><td>2 回合</td><td>8 招</td></tr>
 <tr><td>非先制</td><td>第一回合 敵怪 已能行動</td><td>1 回合</td><td>4 招</td></tr>
 </table>
+<strong class=turn-note>進入第 2 回合時，系統會重新排列怪物的顯示順序並消耗 AT：</strong>
+<ul class=k11>
+<li><strong>AT + int(怪物總數÷2)</strong>　　(怪物總數含已死怪物)</li>
+<li>如果第一回合結束時畫面已顯示全體怪物，則不重排 ➔ <strong>AT + 0</strong></li>
+</ul>
+<span class=c888>※ 來源：TKG 反組譯解析</span>
 <p class=k49>各招式的 AT 消耗量：</p>
 <table class="h1w">
 <!--@BattleSkillAT-->
@@ -2012,12 +2018,6 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>所有秘傳書 <strong class=cfc0>必中</strong>。</li>
 <li><span class=c888>イオ系魔法消耗 AT 步數不穩定，會隨機跳動，一般不用於開發地圖法。</span></li>
 </ul>
-<strong class=turn-note>進入第 2 回合時，系統會重新排列怪物的顯示順序並消耗 AT：</strong>
-<ul class=k11>
-<li><strong>AT + int(怪物總數÷2)</strong>　　(怪物總數含已死怪物)</li>
-<li>如果第一回合結束時畫面已顯示全體怪物，則不重排 ➔ <strong>AT + 0</strong></li>
-</ul>
-<span class=c888>※ 來源：TKG 反組譯解析</span>
 </div>
 <p class=k49>如果湊不夠 AT，在多人連線且每片 DQ9 卡帶都有 盜賊秘傳書 時，可以湊「戰-2／戰-4／戰-6」而不影響 掉寶個數／掉寶內容 <span class=c888>(原理: 把判定起始點往前移 2/4/6 步，犧牲掉落／前面幾個人的盜賊秘傳書判定，讓後面幾個人的盜賊秘傳書判定起作用，而使 AT 更容易被湊出) (本工具尚未支援此種搜尋)</span>：</p>
 <table class=h1t>

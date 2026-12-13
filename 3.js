@@ -322,21 +322,23 @@ if(!route)dispatchSolveQueue();
 async function runParallelSolverShards(type,spec,common,pool,operation){
 if(pool.workers.length<2)return null;
 const roots=partitionSolverRoots(spec);
-if(roots.length===1)return null;
 if(roots.length===0)return mergeSolverShardPayloads(spec,[]);
+if(spec.kmc&&!spec.fieldMetal&&spec.spaces[0].key==='r1'&&(spec.spaces[0].short||roots.length===1))return roots.length===1&&!spec.useStats?null:spec;
 const progress={},waveWidth=2*(operation.slots+pool.workers.length-pool.reserved),pending=new Map();
+const batch=!spec.kmc&&spec.spaces[0].short?Math.max(1,Math.floor(roots.length/Math.max(waveWidth,pool.workers.length))):1;
 let next=0;
 const send=()=>{
 const width=common.parallelOnly?Math.max(waveWidth,pending.size+pool.idle.length):waveWidth;
 while(pending.size<width&&next<roots.length){
-const root=roots[next++];
-pending.set(root,queueSolverWorkerMessage({...common,type,spec,roots:[root]},false,operation).then(value=>({value}),error=>({error})));
+const group=roots.slice(next,next+batch);
+next+=batch;
+pending.set(group[0],queueSolverWorkerMessage({...common,type,spec,roots:group},false,operation).then(value=>({value}),error=>({error})));
 }
 };
 try{
 send();
-for(const root of roots){
-const item=await pending.get(root);
+for(let i=0;i<roots.length;i+=batch){
+const root=roots[i],item=await pending.get(root);
 pending.delete(root);
 if(operation.cancelled||operation.gen!==_siSolveGen)throw operation.error||makeSolverCancellationError('Solver generation changed');
 if(item.error)throw item.error;
@@ -421,8 +423,8 @@ for(const[ctx,events]of result.learned||[])shutLog(ctx).log.push([result.worker,
 const fresh=result.needsProofs.filter(t=>!proving.done.has(t.id)&&!proving.pending.has(t.id));
 const dense=fresh.length>1&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='P'&&t.hist&&!t.hist.length&&!t.carry&&!proving.owner.has(t.ctx+'\x1e'+t.key));
 const lanes=Math.max(1,pool.idle.length-Number(!!result.more&&proving.pending.size>0&&pool.parked.has(result.worker)&&pool.idle.includes(result.worker)));
-const carry=operation.size===1&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&t.tag[0]==='D'&&t.carry&&t.hist.length<=1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
-const size=dense||carry?Math.max(1,Math.min(4,Math.floor(fresh.length/(carry?pool.workers.length:lanes)))):1;
+const carry=(operation.size===1||parallelOnly||render.metal)&&fresh.length>=2*pool.workers.length&&fresh.every(t=>t.ctx===fresh[0].ctx&&(t.tag[0]==='D'||t.tag[0]==='O'&&parallelOnly)&&t.carry&&t.hist.length<=1&&!proving.owner.has(t.ctx+'\x1e'+t.key+'\x1ec'));
+const size=dense||carry?Math.max(1,Math.min(carry&&render.metal&&operation.size>1?2:4,Math.floor(fresh.length/(carry?pool.workers.length:lanes)))):1;
 if(!result.more)wave=0;
 else if(dense)wave=Math.max(wave,4*lanes);
 for(let end=fresh.length;end>0;){
@@ -473,9 +475,8 @@ return result;
 const round2=async(msg,result)=>{
 while(result.needsKillAll&&result.resumeKey){
 const kind=result.stageKind,stage=result.needsKillAll,field=kind==='kmc'?'prebuiltKmc':'prebuiltKillAll';
-const part=await buildStage(kind,stage,result.priority),prior=stage==='r2'&&await buildStage(kind,'r1');
-const prepared=part&&prior?{...prior,...part,incomplete:!!(prior.incomplete||part.incomplete),limited:!!(prior.limited||part.limited)}:part||prior||null;
-msg={...msg,resume:result.resumeKey,resumeKey:result.resumeKey,round2:true,deferKillAll:!!part,
+const prepared=await buildStage(kind,stage,result.priority);
+msg={...msg,resume:result.resumeKey,resumeKey:result.resumeKey,round2:true,deferKillAll:!!prepared,
 ...(kind==='killAll'?{prebuiltKmc:null}:{}),[field]:prepared};
 result=await proofs(msg,result.worker);
 }
