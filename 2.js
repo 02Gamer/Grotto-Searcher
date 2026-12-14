@@ -4179,6 +4179,7 @@ const r=removed+(removal?removal.values[i]||0:0),c=chips?chips.values[i]||0:0,su
 if(blocked(r,sum,largest))continue;
 let spent=0,peak=0;
 if(field){const f=field.values[i];spent=fieldSum+f;peak=Math.max(fieldMax,f);if(spent-(chips.all?0:peak)>=field.limit)continue;}
+if(needs&&(!Number.isInteger(slots)||slots<0))continue;
 const reached=needs&&(levels[slots]||(levels[slots]=[]));
 if(needs)for(let j=0;j<needs.length;j++)reached[j]=sums[j]+needs[j].values[i];
 if(short(reached,i,slots-1,rest))continue;
