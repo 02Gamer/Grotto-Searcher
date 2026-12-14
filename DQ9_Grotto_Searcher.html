@@ -1908,7 +1908,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>選擇 どうぐ → たからのちず 進入 藏寶圖一覽</li>
 <li>把 <strong>地圖法用地圖</strong> 排到 任意一頁的最下方<br><span class=c888>(也就是 從上往下數 第 8 張，或最後一頁的最後一張)<br>(排法有 3 種：按 Select 改變排序 / 刪掉不要的地圖 / 多打幾張新地圖)</span></li>
 <li>走到 <strong>能出現目標怪物 的特定區域</strong>，打開 藏寶圖一覽，翻到 地圖法用地圖 所在頁面，按 B 鍵關閉<br><span class=c888>(在藏寶圖中，<strong>能出現目標怪物 的特定區域</strong>＝AT 靜止區域，俗稱 <strong style=color:#f6f>無敵 Zone</strong>)</span></li>
-<li>之後有兩種操作方式：<br>① 往指定方向走，地圖上出現 指定怪物，觸碰它進入戰鬥<br><strong style=color:magenta>② 站在原地不動，使用戰士技能「くちぶえ」呼叫被 地圖法用地圖 指定的怪物，進入戰鬥</strong><br><span class=c888>(不出現指定怪物時，從第 4 步重來)</span><br>老地圖 只能用方式 ①，新地圖 只能用方式 ②，本工具僅支援 ②</li>
+<li>之後有兩種操作方式：<br>① 往指定方向走，地圖上出現 指定怪物，觸碰它進入戰鬥<br><strong style=color:#c018a0>② 站在原地不動，使用戰士技能「くちぶえ」呼叫被 地圖法用地圖 指定的怪物，進入戰鬥</strong><br><span class=c888>(不出現指定怪物時，從第 4 步重來)</span><br>老地圖 只能用方式 ①，新地圖 只能用方式 ②，本工具僅支援 ②</li>
 <li>按照 <strong>地圖法用地圖 指定的招式組合</strong>出招，幹掉所有敵怪，得到掉寶</li>
 <li>重複以上步驟 4～6<br><span class=c888>掉寶數量快到 99 時，可以用掉 (比如吃種子)，也可以 賣了物品之後 回到原先位置重來</span></li>
 </ol>
@@ -1925,7 +1925,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>判定「盜賊秘傳書 4 自動偷盜」的 Rare 與 Normal</li></ol>
 <p class=k49>② 幹掉好幾組怪物時：</p>
 <p class=k49>　每個判定內先由第 1 組判到第 3 組，再進入下一個判定，順序為 掉落 → 盜賊秘傳書 1 → 盜賊秘傳書 2 → 盜賊秘傳書 3 → 盜賊秘傳書 4。每個判定都判 Rare 與 Normal。</p>
-<p class=k49>以上每個判定都 <strong style=color:magenta>先判 Rare，Rare 成功時跳過 Normal，失敗時才判 Normal。</strong><br>判定條件：</p>
+<p class=k49>以上每個判定都 <strong style=color:#c018a0>先判 Rare，Rare 成功時跳過 Normal，失敗時才判 Normal。</strong><br>判定條件：</p>
 <ul class=k11>
 <li><strong>掉落判定</strong>：<code>AT ≤ 掉寶率×32768</code></li>
 <li><strong>盜賊秘傳書判定</strong>：<code>AT ≤ int[32767÷int(掉寶率的倒數×100÷Lv)]+1</code></li>
@@ -2044,7 +2044,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </tr>
 <tr>
 <td class="tl">DETAIL</td>
-<td class="cc">指定 <strong style=color:#FFAEC9>地圖 Seed、①地形、②FloorMR、④靈巧值上限、⑤魯拉、⑧掉寶 Pattern、⑥最大步數</strong>，<strong style=color:#99D9EA>Solver (Stats → 讓 隊伍 4 人的職業及數值 生效，Multi → 多人連線 解鎖多人使用 おうえん / 秘傳書招式)</strong>，<strong style=color:#B5E61D>敵組 (敵怪有幾組)、跟班怪物種類、盜賊秘傳書持有者 Lv</strong> 的情況下，算出 <strong style=color:magenta>戰鬥中 應該出甚麼招式組合 才能精準掉寶</strong>。<br>注：DETAIL 是一個 附加的小工具，與搜尋無關。將來作者會在 DETAIL 的界面中提供 DETAIL 專用的說明書 (現在還沒開始做)。</td>
+<td class="cc">指定 <strong style=color:#FFAEC9>地圖 Seed、①地形、②FloorMR、④靈巧值上限、⑤魯拉、⑧掉寶 Pattern、⑥最大步數</strong>，<strong style=color:#99D9EA>Solver (Stats → 讓 隊伍 4 人的職業及數值 生效，Multi → 多人連線 解鎖多人使用 おうえん / 秘傳書招式)</strong>，<strong style=color:#B5E61D>敵組 (敵怪有幾組)、跟班怪物種類、盜賊秘傳書持有者 Lv</strong> 的情況下，算出 <strong style=color:#c018a0>戰鬥中 應該出甚麼招式組合 才能精準掉寶</strong>。<br>注：DETAIL 是一個 附加的小工具，與搜尋無關。將來作者會在 DETAIL 的界面中提供 DETAIL 專用的說明書 (現在還沒開始做)。</td>
 </tr>
 </table>
 <h4 class="h1h4" id=param-desc-TW>面板參數說明</h4>
@@ -2088,7 +2088,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k15>
 <li>時期：2012～2013 年</li>
 <li>開發者：ちゃづけ、としゅき 以及其他關係者</li>
-<li>成功：<br>① 開發了 特定地圖 (新宿系列) 在大地圖上 必掉種子 的地圖法，掉率較第 1 代翻倍<br>② 開發了 B1F 必出金屬王 或 B13F 必出白金王 的地圖法</li>
+<li>成果：<br>① 開發了 特定地圖 (新宿系列) 在大地圖上 必掉種子 的地圖法，掉率較第 1 代翻倍<br>② 開發了 B1F 必出金屬王 或 B13F 必出白金王 的地圖法</li>
 <li>經緯：在 ちゃづけ 提供的 AT 技術支援下，としゅき 發現了 連續 2 個掉落 等 Pattern，然後用 人工手段 一枚一枚尋找符合條件的地圖 創建地圖法 並將其實用化 <span class=c888>(選擇地圖時，還專門考慮了哪些地圖 能用最簡單的攻擊手段 達成目標)</span>。
 <br>　除此之外，還研究了 藏寶圖中 必出金屬 的操作方法，以及 先制 現象與 靈巧值 的關係 <span class=c888>(先制與否 由 靈巧值 決定，且若使角色遇敵時 身處敵怪後方，則 先制 所需靈巧值 -200)</span>。</li>
 </ul>
@@ -2096,7 +2096,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k15>
 <li>時期：2025 年初</li>
 <li>開發者：TKG 以及其他關係者</li>
-<li>內容：開發了 敵減地圖 敵減樓層中 Flag0 區域 必掉以下物品 的地圖法：
+<li>成果：開發了 敵減地圖 敵減樓層中 Flag0 區域 必掉以下物品 的地圖法
 <br>種子：まりょくのたね、スキルのたね
 <br>金策：ふんさいのおおなた、まじゅうのツメ
 <br>其他：スライムのかんむり、エルフののみぐすり 等</li>
@@ -2110,7 +2110,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <ul class=k15>
 <li>時期：2026 年 1 月 2 日</li>
 <li>開發者：夜明前 以及其他關係者</li>
-<li>內容：發現 打開異世界之門 (多人連線 Host) 時，一般藏寶圖的 無敵 Zone 也能使 戰鬥中 AT 停止跑動 —— 這使得 所有藏寶圖怪物 都能用 地圖法 來必掉物品。由此而新開發的 地圖法 如下：
+<li>成果：發現 打開異世界之門 (多人連線 Host) 時，一般藏寶圖的 無敵 Zone 也能使 戰鬥中 AT 停止跑動 —— 這使得 所有藏寶圖怪物 都能用 地圖法 來必掉物品。由此而新開發的 地圖法 如下：
 <br>ちからのたね：トロル (遺跡 2 / 火山 3)
 <br>まもりのたね：キラーアーマー (冰 4)
 <br>すばやさのたね：キラーマシン (遺跡 5 / 冰 6)
@@ -2120,13 +2120,13 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <br>うつくしそう：レッドサイクロン (火山 6)
 <br>命のきのみ：アンクルホーン (火山 5 / 火山 4)
 <br>ふしぎなきのみ：ようじゅつし (火山 2 / 遺跡 4)
-<br>其他：地圖法不變，但可以找更快的 B1F/B5F/B9F/B13F 地圖的 無敵 Zone 來呼叫怪物</li>
+<br>其他：地圖法不變，但可以找更快的 B1F/B5F/B9F/B13F 地圖的 無敵 Zone 來呼叫怪物<br>開發者 夜明前 將其命名為 <strong style=color:#c018a0>扉地図法</strong></li>
 </ul>
 <h4 class=h1h4>第 4 代地圖法</h4>
 <ul class=k15>
 <li>時期：2026 年 1 月 (與第 3.5 代同時期)</li>
 <li>開發者：夜明前、リズ、TKG 以及其他關係者</li>
-<li>內容：<a href=?id=A16A8F target=_blank class=k1>Seed 6A8F</a> 這類 一次掉 3 個稀有寶物 的地圖 被擴展到 大地圖 也能使用，大地圖上 必掉 3 個種子。</li>
+<li>成果：<a href=?id=A16A8F target=_blank class=k1>Seed 6A8F</a> 這類 一次掉 3 個稀有寶物 的地圖 被擴展到 大地圖 也能使用，大地圖上 必掉 3 個種子。</li>
 <li>經緯：YouTuber リズ 專門製作了<a href=https://youtu.be/6rxjY_tmiiU target=_blank class=k1>動畫</a> 向廣大玩家普及。</li>
 </ul>
 <h4 class=h1h4>第 4.5 代地圖法</h4>
@@ -2170,7 +2170,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>Choose Items → Treasure Maps to open the map list.</li>
 <li>Put the <strong>map you want to use for the Map Method</strong> at the bottom of any page.<br><span class=c888>This is the eighth map on a full page, or the last map on the final page.<br>Press Select to change the sort order, discard unwanted maps or collect more maps to move it into place.</span></li>
 <li>Go to <strong>a spot where your target monster can appear</strong>. Open the map list, turn to the page with your chosen map and press B to close the list.<br><span class=c888>In a grotto, <strong>the spot you need</strong> is an area where the AT sequence stops advancing. Players call it an <strong style=color:#f6f>Invincible Zone</strong>.</span></li>
-<li>Use the encounter method that works with your map.<br>① Walk in the specified direction. When the target monster appears, touch it to start the battle.<br><strong style=color:magenta>② Stand still and use the Warrior skill Whistle to summon the monster determined by the map.</strong><br><span class=c888>If the target monster doesn’t appear, repeat from step 4.</span><br>Older maps require ① and newer ones require ②. This tool supports only ②.</li>
+<li>Use the encounter method that works with your map.<br>① Walk in the specified direction. When the target monster appears, touch it to start the battle.<br><strong style=color:#c018a0>② Stand still and use the Warrior skill Whistle to summon the monster determined by the map.</strong><br><span class=c888>If the target monster doesn’t appear, repeat from step 4.</span><br>Older maps require ① and newer ones require ②. This tool supports only ②.</li>
 <li>Use the <strong>combination of moves required by the map</strong> to defeat all enemies and collect the drops.</li>
 <li>Repeat steps 4–6. When you have nearly 99 of an item, use some of them (for example, eat the seeds), or leave to sell them and start again at step 3.</li>
 </ol>
@@ -2187,7 +2187,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>Check for a Rare or Normal auto-steal with Thief’s Theory 4.</li></ol>
 <p class=k49>② If you defeat two or more groups</p>
 <p class=k49>　The game checks each defeated group in order, from group 1 to group 3, before moving on to the next check. The order is Drop → Thief’s Theory 1 → Thief’s Theory 2 → Thief’s Theory 3 → Thief’s Theory 4. Each check covers Rare and Normal items.</p>
-<p class=k49>Each check <strong style=color:magenta>tests Rare first. If it succeeds, the game skips Normal. Only a failed Rare check triggers a Normal check.</strong><br>The following formulas determine success.</p>
+<p class=k49>Each check <strong style=color:#c018a0>tests Rare first. If it succeeds, the game skips Normal. Only a failed Rare check triggers a Normal check.</strong><br>The following formulas determine success.</p>
 <ul class=k11>
 <li><strong>Drop (D)</strong>　<code>AT ≤ Drop Rate × 32768</code></li>
 <li><strong>Thief’s Theory (B)</strong>　<code>AT ≤ int[32767 ÷ int(1 ÷ Drop Rate × 100 ÷ Lv)] + 1</code></li>
@@ -2304,7 +2304,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </tr>
 <tr>
 <td class="tl">DETAIL</td>
-<td class="cc">Enter <strong style=color:#FFAEC9>the map Seed, ① Type, ② FloorMR, ④ maximum Deftness, ⑤ Zoom, ⑧ Drop Pattern and ⑥ Max Steps</strong>. In the <strong style=color:#99D9EA>Solver settings, Stats applies the vocations and stats of all four party members, and Multi lets multiple players use Egg On and scroll skills</strong>. Specify <strong style=color:#B5E61D>the number of enemy groups, the support monsters and the level of the Thief’s Theory holders</strong>. DETAIL then calculates <strong style=color:magenta>which moves to use in battle to get the exact drops you want</strong>.<br>DETAIL is a separate calculator. A guide for the DETAIL screen is planned, but work on it has yet to start.</td>
+<td class="cc">Enter <strong style=color:#FFAEC9>the map Seed, ① Type, ② FloorMR, ④ maximum Deftness, ⑤ Zoom, ⑧ Drop Pattern and ⑥ Max Steps</strong>. In the <strong style=color:#99D9EA>Solver settings, Stats applies the vocations and stats of all four party members, and Multi lets multiple players use Egg On and scroll skills</strong>. Specify <strong style=color:#B5E61D>the number of enemy groups, the support monsters and the level of the Thief’s Theory holders</strong>. DETAIL then calculates <strong style=color:#c018a0>which moves to use in battle to get the exact drops you want</strong>.<br>DETAIL is a separate calculator. A guide for the DETAIL screen is planned, but work on it has yet to start.</td>
 </tr>
 </table>
 <h4 class="h1h4" id=param-desc-EN>Search settings</h4>
@@ -2430,7 +2430,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>どうぐ → たからのちず を選び、地図一覧を開く</li>
 <li><strong>地図法用の地図</strong>を、いずれかのページの一番下に並べる<br><span class=c888>(つまり、上から 8 枚目か、最後のページの最後の 1 枚)<br>(並べ方は 3 通り：Select ボタンで並べ替える／いらない地図を捨てる／新しい地図を何枚か手に入れる)</span></li>
 <li><strong>目当てのモンスターが出る特定のエリア</strong>まで行き、地図一覧を開いて地図法用の地図のあるページを表示し、B ボタンで閉じる<br><span class=c888>(宝の地図の中では、<strong>目当てのモンスターが出る特定のエリア</strong>＝AT が止まっているエリア、通称<strong style=color:#f6f>無敵ゾーン</strong>)</span></li>
-<li>ここからの手順は 2 通り。<br>① 決まった方向に歩き、目当てのモンスターが現れたら、接触して戦闘に入る。<br><strong style=color:magenta>② その場から動かずに戦士の特技「くちぶえ」を使い、地図法用の地図で決まるモンスターを呼び出して戦闘に入る。</strong><br><span class=c888>目当てのモンスターが出なければ、手順 4 からやり直す。</span><br>古い地図では ①、新しい地図では ② だけが使える。本ツールが対応しているのは ② のみ。</li>
+<li>ここからの手順は 2 通り。<br>① 決まった方向に歩き、目当てのモンスターが現れたら、接触して戦闘に入る。<br><strong style=color:#c018a0>② その場から動かずに戦士の特技「くちぶえ」を使い、地図法用の地図で決まるモンスターを呼び出して戦闘に入る。</strong><br><span class=c888>目当てのモンスターが出なければ、手順 4 からやり直す。</span><br>古い地図では ①、新しい地図では ② だけが使える。本ツールが対応しているのは ② のみ。</li>
 <li><strong>地図法用の地図で決まった技の組み合わせ</strong>で攻撃し、敵を全滅させてアイテムを手に入れる</li>
 <li>4～6 を繰り返す。アイテムが 99 個に近づいたら、使い切るか (種なら食べるなど)、いったんその場を離れて売り払ってから 3 に戻る</li>
 </ol>
@@ -2447,7 +2447,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 <li>盗賊の秘伝書 4 による「オート盗む」のレア・通常判定</li></ol>
 <p class=k49>② 倒した敵が 2 グループ以上の場合</p>
 <p class=k49>　まずドロップを 1 グループ目から順に、最大 3 グループ目まで判定する。次に盗賊の秘伝書 1、2、3、4 の順で、1 冊ごとに同じ順序で各グループを判定する。いずれもレアと通常が判定の対象になる。</p>
-<p class=k49>どの判定でも、<strong style=color:magenta>先にレアを判定する。成功すれば通常の判定を飛ばし、失敗したときだけ通常を判定する。</strong><br>それぞれの成功条件は次の通り。</p>
+<p class=k49>どの判定でも、<strong style=color:#c018a0>先にレアを判定する。成功すれば通常の判定を飛ばし、失敗したときだけ通常を判定する。</strong><br>それぞれの成功条件は次の通り。</p>
 <ul class=k11>
 <li><strong>ドロップ（落）</strong>　<code>AT ≤ ドロップ率 × 32768</code></li>
 <li><strong>盗賊の秘伝書（盗）</strong>　<code>AT ≤ int[32767 ÷ int(ドロップ率の逆数 × 100 ÷ Lv)] + 1</code></li>
@@ -2564,7 +2564,7 @@ Finally, the remaining 12 floors of the <strong>effective upper-bound Seed</stro
 </tr>
 <tr>
 <td class="tl">DETAIL</td>
-<td class="cc"><strong style=color:#FFAEC9>地図の Seed、①地形、②FloorMR、④きようさの上限、⑤ルーラ、⑧ドロップパターン、⑥最大ステップ数</strong>を指定する。<strong style=color:#99D9EA>Solver で Stats をオンにすると 4 人の職業とステータスが反映され、Multi をオンにするとマルチプレイで複数人が「おうえん」や秘伝書の技を使える</strong>。さらに<strong style=color:#B5E61D>敵のグループ数、お供の種類、盗賊の秘伝書を持つキャラクターの Lv</strong> を指定すると、<strong style=color:magenta>狙ったアイテムを落とさせるために、戦闘でどの技をどう組み合わせればよいか</strong>が分かる。<br>DETAIL は検索とは独立した補助ツール。専用の説明書は今後 DETAIL の画面内に用意する予定で、まだ作成には着手していない。</td>
+<td class="cc"><strong style=color:#FFAEC9>地図の Seed、①地形、②FloorMR、④きようさの上限、⑤ルーラ、⑧ドロップパターン、⑥最大ステップ数</strong>を指定する。<strong style=color:#99D9EA>Solver で Stats をオンにすると 4 人の職業とステータスが反映され、Multi をオンにするとマルチプレイで複数人が「おうえん」や秘伝書の技を使える</strong>。さらに<strong style=color:#B5E61D>敵のグループ数、お供の種類、盗賊の秘伝書を持つキャラクターの Lv</strong> を指定すると、<strong style=color:#c018a0>狙ったアイテムを落とさせるために、戦闘でどの技をどう組み合わせればよいか</strong>が分かる。<br>DETAIL は検索とは独立した補助ツール。専用の説明書は今後 DETAIL の画面内に用意する予定で、まだ作成には着手していない。</td>
 </tr>
 </table>
 <h4 class="h1h4" id=param-desc-JP>パネルの項目</h4>
